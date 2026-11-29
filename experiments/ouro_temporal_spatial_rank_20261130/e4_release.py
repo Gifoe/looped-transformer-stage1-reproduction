@@ -23,7 +23,27 @@ def cell_name(cell):
     return f"k{cell['K']}_r{cell['rank']}_q{cell['q']}"
 
 
-def write_report(path,rows,contrasts):
+def adjacent_site_effects(stage,k,data,layout,rng):
+    result={}
+    cells=data["cells"]
+    for name,cell in layout.items():
+        if name not in cells or cell["q"]==1:
+            continue
+        previous=f"k{k}_r{cell['rank']}_q{cell['q']-1}"
+        a,b=(cells[key] for key in (previous,name))
+        bounds,repairs=paired_utility(a["calibrated_rows"],b["calibrated_rows"],rng)
+        x,y=(r["matched_dose_development"] for r in (a,b))
+        gap=y["mean_dose"]-x["mean_dose"]
+        target=data["target_calibration_dose"]
+        result[f"{stage}/{name}_minus_{previous}"]={"stage":stage,"K":k,"rank":cell["rank"],"q":cell["q"],
+              "task_utility_delta":y["equal_task_mean_gain"]-x["equal_task_mean_gain"],"paired_ci95":bounds,
+              "task_changes":repairs,"wiki_delta_nll_difference":y["wiki"]["delta_nll"]-x["wiki"]["delta_nll"],
+              "held_development_mean_dose_difference":gap,"within_held_development_dose_tolerance":target>0 and abs(gap)<=.02*target,
+              "both_meet_calibration_dose_tolerance":a["dose_match_on_calibration"] and b["dose_match_on_calibration"]}
+    return result
+
+
+def write_report(path,rows,contrasts,adjacent):
     text=["# E4 空间秩与时序站点的替代检验", "",
           "在同一原生循环深度下校准各臂的平均实际剂量。冻结条件使用同一历史 Rank-1。"
           "训练条件均使用 860 道 ARC 题、840 次更新、batch 4 和种子 42。下表的任务效用是三项候选任务等权平均负损失变化。", "",
@@ -40,6 +60,15 @@ def write_report(path,rows,contrasts):
         if row["rank"]==1 and row["form"]=="matched":
             text.append(f"| {row['K']} | {row['stage']} | {row['sites']} | {row['realized_dose']:.5f} | "
                         f"{row['utility_gain']:+.5f} | {row['wiki_delta_nll']:+.5f} |")
+    text.extend(["", "增加一个站点的配对效用变化如下。置信区间跨零时，当前数据无法判定增加站点带来的效用变化方向。", "",
+                 "| 深度 | 状态 | 站点变化 | 效用差（配对 95% 区间） | Wiki ΔNLL 差 | 平均实际剂量差 |",
+                 "| ---: | --- | ---: | ---: | ---: | ---: |"])
+    for row in adjacent.values():
+        if row["rank"]==1:
+            lo,hi=row["paired_ci95"]
+            text.append(f"| {row['K']} | {row['stage']} | {row['q']-1} → {row['q']} | "
+                        f"{row['task_utility_delta']:+.5f} [{lo:+.5f}, {hi:+.5f}] | {row['wiki_delta_nll_difference']:+.5f} | "
+                        f"{row['held_development_mean_dose_difference']:+.6f} |")
     text.extend(["", "完整表保留每个空间秩、实际站点数和参数开销。`E4_JACOBIAN_PRODUCTS.json` 保存沿原生轨迹的投影导数、"
                  "有限剂量误差和零脉冲差。K4 候选在 E6 完成后由开发数据封存，随后才运行未见深度与正式基准。", ""])
     path.write_text("\n".join(text),encoding="utf-8")
@@ -72,6 +101,8 @@ def package(results,atlas,log,out):
             raise ValueError(f"Wrong E4 checkpoint for {key}")
         raw_files.extend((fit,directory/"RUN_LOCK.json"))
     contrasts={}
+    adjacent={}
+    rng_adjacent=np.random.default_rng(SEED)
     for stage in ("frozen","trained"):
         for k in (4,8):
             path=results/stage/f"k{k}"/"MATCHED_DEVELOPMENT.json"
@@ -79,6 +110,7 @@ def package(results,atlas,log,out):
             data=json_read(path)
             if set(data["cells"])!={key for key,c in cells.items() if c["K"]==k and (stage=="trained" or c["rank"]==1)}:
                 raise ValueError(f"E4 missing factorial cells for {stage} K{k}")
+            adjacent.update(adjacent_site_effects(stage,k,data,cells,rng_adjacent))
             for key,cell in data["cells"].items():
                 for source,metrics,schedule in (("unscaled_rows","full_development","full_schedule"),
                                                 ("calibrated_rows","matched_dose_development","matched_schedule")):
@@ -112,9 +144,9 @@ def package(results,atlas,log,out):
     temp.replace(raw)
     for source in (config,summary,log,results/"E4_JACOBIAN_PRODUCTS.json"):
         shutil.copy2(source,out/source.name)
-    write_report(out/"REPORT_ZH.md",rows,contrasts)
+    write_report(out/"REPORT_ZH.md",rows,contrasts,adjacent)
     atomic(out/"E4_RELEASE.json",{"status":"COMPLETE_E4","jointly_trained_cells":len(cells),
-           "matched_rank_time_contrasts":contrasts,"development_sizes":{t:len(v) for t,v in ids.items()},
+           "matched_rank_time_contrasts":contrasts,"adjacent_site_effects":adjacent,"development_sizes":{t:len(v) for t,v in ids.items()},
            "raw_members":{name:identity(p) for name,p in members.items()},
            "files":{p.name:identity(p) for p in out.iterdir() if p.is_file() and p.name!="E4_RELEASE.json"}})
     print("E4_RELEASE_READY",len(cells),len(rows),raw.stat().st_size,flush=True)
