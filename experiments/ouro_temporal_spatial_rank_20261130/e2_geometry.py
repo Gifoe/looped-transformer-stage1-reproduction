@@ -1,7 +1,7 @@
 """E2 same-input finite-difference geometry and real two-pulse echo."""
 import argparse
-from collections import defaultdict
 from pathlib import Path
+from types import SimpleNamespace
 
 import torch
 import torch.nn.functional as F
@@ -173,12 +173,17 @@ def run(args):
             sites = roles["up_to_four_response_sites"]
             for st in range(0, len(rows), size):
                 slot = args.output/f"{task}_k{depth}_{st:04d}.json"
-                if slot.exists():
-                    continue
-                plan = {"task": task, "depth": depth, "sites": sites, "items": [],
-                        "population": args.population, "arms": {}}
                 items = rows[st:st+size]
-                plan["items"] = [item["id"] for item in items]
+                ids = [item["id"] for item in items]
+                if slot.exists():
+                    old = json_read(slot)
+                    if (old["task"], old["depth"], old["sites"], old["population"], old["items"], set(old["arms"])) != (
+                        task,depth,sites,args.population,ids,set(keys)
+                    ) or bool(old.get("geometry_only")) != args.geometry_only:
+                        raise ValueError(f"Cannot resume from an incompatible E2 shard: {slot}")
+                    continue
+                plan = {"task": task, "depth": depth, "sites": sites, "items": ids,
+                        "population": args.population, "geometry_only": args.geometry_only, "arms": {}}
                 pack = make_pack(items, task, model)
                 intervals = [] if args.geometry_only else [(1,1+gap) for gap in (1,2,3) if 1+gap < depth]
                 cap = {b: None for _,b in intervals}
@@ -221,6 +226,12 @@ def run(args):
                                           variants[keys[0]],lp0,cap) for interval in intervals]
                 atomic(slot,plan)
                 print("E2_SHARD", slot.name, len(items), flush=True)
+    if args.population == "mechanism_holdout" and not args.geometry_only:
+        from e2_summary import launch_summary
+
+        launch_summary(SimpleNamespace(atlas=args.atlas, results=args.output,
+                                       output=args.output/"E2_MECHANISM_SUMMARY.json"))
+        print("E2_MECHANISM_MEASUREMENTS_COMPLETE", flush=True)
 
 
 if __name__=="__main__":

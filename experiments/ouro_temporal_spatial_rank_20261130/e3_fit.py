@@ -1,9 +1,9 @@
 """Fit candidate E3 schedules using development responses and the locked archive only."""
 import argparse
+from itertools import product
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import minimize
 
 from e1_atlas import atomic, json_read, TASKS
 
@@ -12,25 +12,58 @@ NAME = "Best_ZeroLabel_4096"
 
 
 def fit_linear_kl(b, gram, ceiling, signed):
-    # Use a single nonnegative variable per sign. Their sum upper bounds
-    # the actual L1 norm even if primal coordinates overlap.
-    d = len(b)
-    A = np.concatenate((np.eye(d), -np.eye(d)), axis=1) if signed else np.eye(d)
-    qform = A.T @ (gram/2) @ A
-    gain = A.T @ b
-    constraints = [
-        {"type": "ineq", "fun": lambda x: 1-x.sum(),
-         "jac": lambda x: -np.ones_like(x)},
-        {"type": "ineq", "fun": lambda x: ceiling-x @ qform @ x,
-         "jac": lambda x: -2*qform @ x},
-    ]
-    fit = minimize(lambda x: -gain @ x, np.zeros(A.shape[1]), jac=lambda x: -gain,
-                   bounds=[(0,1)]*A.shape[1], constraints=constraints,
-                   method="SLSQP", options={"ftol":1e-12, "maxiter":500})
-    x = A @ fit.x
-    if not fit.success or abs(x).sum() > 1+1e-8 or x @ gram @ x / 2 > ceiling+1e-8:
-        raise RuntimeError(f"Cannot fit a feasible temporal schedule: {fit.message}")
-    return x
+    """Maximize the linear gain by enumerating orthant faces for q <= 4.
+
+    On each sign/support face either the Fisher ellipsoid is active,
+    the simplex is active, or both are active. A candidate violating
+    nonnegativity is covered by its smaller feasible support face.
+    """
+    radius_sq = 2 * ceiling
+    n = len(b)
+    best = np.zeros(n)
+    best_value = 0.0
+    signs = (-1, 0, 1) if signed else (0, 1)
+    for pattern in product(signs, repeat=n):
+        active = np.flatnonzero(pattern)
+        if not len(active):
+            continue
+        s = np.asarray(pattern)[active]
+        g = gram[np.ix_(active, active)] * np.outer(s, s)
+        objective = s * b[active]
+        ones = np.ones(len(active))
+        gin_b = np.linalg.solve(g, objective)
+        gin_1 = np.linalg.solve(g, ones)
+        trial = []
+        energy = objective @ gin_b
+        if energy > 0:
+            trial.append(gin_b * (radius_sq/energy)**.5)
+        # All nondegenerate simplex-only maxima are vertices. Tied optima
+        # with a binding ellipsoid are handled by the affine candidate.
+        if len(active) == 1:
+            trial.append(ones)
+        min_variance = gin_1/(ones @ gin_1)
+        left = radius_sq - (min_variance @ g @ min_variance)
+        if left >= -1e-13:
+            tangent = gin_b - gin_1*((ones @ gin_b)/(ones @ gin_1))
+            tangent_energy = tangent @ g @ tangent
+            both = min_variance if tangent_energy <= 1e-24 else (
+                min_variance + max(0.0, left)**.5 * tangent / tangent_energy**.5)
+            trial.append(both)
+        for x in trial:
+            if x.min() < -1e-10 or x.sum() > 1+1e-10:
+                continue
+            x = x.clip(min=0)
+            used = float(x @ g @ x)
+            if used > radius_sq + max(1e-13, radius_sq*1e-9):
+                continue
+            # Roundoff is corrected without improving the objective.
+            x /= max(1., x.sum(), (used/radius_sq)**.5)
+            value = objective @ x
+            if value > best_value:
+                best.fill(0)
+                best[active] = s*x
+                best_value = value
+    return best
 
 
 def analyze(atlas, fit_directory):

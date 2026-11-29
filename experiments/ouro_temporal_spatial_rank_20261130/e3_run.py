@@ -1,0 +1,302 @@
+"""Calibrate one global amplitude per E3 arm, then evaluate the frozen holdout."""
+import argparse
+from dataclasses import dataclass
+from itertools import product
+from pathlib import Path
+from statistics import mean
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+from e1_atlas import TASKS, atomic, json_read, make_pack, score
+from e2_geometry import update_metrics
+from e2_summary import outcomes
+
+
+@dataclass(frozen=True)
+class Shape:
+    alpha: tuple
+    echo: tuple | None = None
+
+    @staticmethod
+    def make(sites, coefficients, echo=None):
+        coefficients = np.asarray(coefficients, dtype=float)
+        mag = float(abs(coefficients).sum())
+        normalized = coefficients / mag if mag > 1e-9 else coefficients*0.
+        pulse = tuple((int(s),float(a)) for s,a in sorted(zip(sites,normalized)) if abs(a)>1e-9)
+        return Shape(pulse, echo if pulse else None)
+
+    def schedule(self, gain):
+        return {s:a*gain for s,a in self.alpha if gain>0}
+
+    def record(self, gain):
+        return {"schedule":self.schedule(gain),"echo":self.echo}
+
+
+class Measure:
+    def __init__(self, args, rows, depth):
+        from temporal import Ouro, controls
+
+        self.model = Ouro(args.model)
+        self.op = controls(args.weights, self.model.device)["Best_ZeroLabel_4096"]
+        self.depth = depth
+        self.packs = {}
+        for task, items in rows.items():
+            batch = args.batch_wiki if task=="wiki" else args.batch
+            self.packs[task]=[]
+            for start in range(0,len(items),batch):
+                chunk=items[start:start+batch]
+                pack=make_pack(chunk,task,self.model)
+                z,_=self.model.forward(*pack["input"],depth)
+                lp0=F.log_softmax(z,-1)
+                self.packs[task].append((chunk,pack,lp0,score(z,pack,chunk,task)))
+        self.native = {k:[row for _,_,_,base in chunks for row in base] for k,chunks in self.packs.items()}
+        self.memo = {}
+
+    def run(self, shape, gain):
+        pair = shape,gain
+        if pair in self.memo:
+            return self.memo[pair]
+        result={}
+        schedule=shape.schedule(gain)
+        for task, chunks in self.packs.items():
+            result[task]=[]
+            for items,pack,lp0,base in chunks:
+                if not schedule:
+                    result[task].extend(base)
+                    continue
+                z,h,_,rr=update_metrics(self.model,pack,items,task,self.depth,schedule,
+                                        self.op,lp0,echo_sites=shape.echo)
+                del z,h
+                for r,b in zip(rr,base):
+                    if task=="wiki":
+                        r["delta_nll"]=r["nll"]-b["nll"]
+                    else:
+                        r["delta_loss"]=r["loss"]-b["loss"]
+                        r["native_pred"]=b["pred"]
+                result[task].extend(rr)
+        self.memo[pair]=result
+        return result
+
+
+def mean_dose(rows):
+    return mean(r["dose"] for items in rows.values() for r in items)
+
+
+def utility(rows):
+    return -mean(mean(r.get("delta_loss",0) for r in rows[t]) for t in TASKS[:-1])
+
+
+def fidelity(rows):
+    wiki=rows["wiki"]
+    count=sum(r["observed_tokens"] for r in wiki)
+    return {key:sum(r.get(key,0)*r["observed_tokens"] for r in wiki)/count for key in ("kl","delta_nll")}
+
+
+def calibrate(measure, shape, target):
+    if not shape.alpha:
+        r=measure.run(shape,0.)
+        return 0.,r,False
+    hi=1.
+    lo=0.
+    full=measure.run(shape,hi)
+    capacity=mean_dose(full)
+    if capacity<target:
+        return hi,full,abs(capacity-target)<=.02*target
+    guess=min(1.,target/capacity)
+    best=(hi,full)
+    for _ in range(11):
+        r=measure.run(shape,guess)
+        dose=mean_dose(r)
+        if abs(dose-target)<abs(mean_dose(best[1])-target):
+            best=guess,r
+        if abs(dose-target)<=.009*target:
+            break
+        if dose>target:
+            hi=guess
+        else:
+            lo=guess
+        guess=(lo+hi)/2
+    return best[0],best[1],abs(mean_dose(best[1])-target)<=.02*target
+
+
+def library(sites, slopes, positive):
+    # Direct finite-dose search on a declared, small grid. At q=2 the
+    # ratios are 1:1, 1:3, and 3:1. At larger q the response-slope scale
+    # provides an extra magnitude profile, retaining every sign pattern.
+    q=len(sites)
+    patterns=[np.ones(q)]
+    if q==2:
+        patterns.extend(([1,3],[3,1]))
+    else:
+        patterns.append(np.maximum(abs(slopes),max(abs(slopes).max(),1e-9)/4))
+    signs=[(1,)*q] if positive else list(product((-1,1),repeat=q))
+    return list(dict.fromkeys(Shape.make(sites,m*np.asarray(sig)) for m in patterns for sig in signs))
+
+
+def dev_rows(args):
+    cohorts=json_read(args.atlas/"COHORTS.json")
+    data={}
+    for task in TASKS:
+        # Prefix of the independently registered development order. No
+        # test or mechanism-holdout outcome enters this candidate search.
+        wanted=cohorts[task]["development"][:args.dev_items]
+        current=json_read(args.atlas/f"{task}.json")[:len(wanted)]
+        if [r["id"] for r in current]!=wanted:
+            raise ValueError(f"E3 development cohort changed for {task}")
+        data[task]=current
+    return data
+
+
+def make_plan(measure, atlas, k, report):
+    result=[]
+    metrics=json_read(atlas/"E1_ATLAS_SUMMARY.json")["wiki"]
+    old=next(x for x in metrics if x["depth"]==k and x["last_loop"] and
+             x["alpha"]==1 and x["method"]=="Pareto_ZeroNLL_4096")
+    for block in report["candidates"]:
+        sites=block["sites"]
+        q=block["q"]
+        b=np.asarray(report["b"][:q])
+        g=np.asarray(report["regularized_fisher_gram"])[:q,:q]
+        variants=block["predicted_candidates"]
+        analytic=[(v,Shape.make(sites,v["schedules"]["signed"]["alpha"])) for v in variants]
+        pos_fisher=[Shape.make(sites,v["schedules"]["dev_positive"]["alpha"]) for v in variants]
+        equal=Shape.make(sites,np.ones(q))
+        a,d=sorted(sites[:2])
+        cached=Shape.make((a,d),(1,-1),echo=(a,d))
+        reread=Shape.make((a,d),(1,-1))
+        singles=[Shape.make((s,),(sign,)) for s in range(1,k) for sign in (1,-1)]
+        pos=library(sites,b,True)+pos_fisher
+        direct=library(sites,b,False)+[p[1] for p in analytic]
+        candidates=list(dict.fromkeys(singles+pos+direct+[equal,cached,reread]))
+        cap={arm:mean_dose(measure.run(arm,1.)) for arm in candidates if arm.alpha}
+        # Set the highest common target up to 0.15, keeping margin for BF16
+        # quantization. Zero shapes are retained as degeneracies.
+        target=min(.15,.90*min(cap.values()))
+        selected=[]
+        for trial in range(3):
+            observed = {arm:calibrate(measure,arm,target) for arm in candidates}
+            def metric(arm):
+                return utility(observed[arm][1])
+            def best(pool, constrain):
+                if constrain:
+                    ok=[arm for arm in pool if observed[arm][2] and
+                        fidelity(observed[arm][1])["kl"] <= variants[-1]["predicted_KL_limit"] and
+                        fidelity(observed[arm][1])["delta_nll"] <= old["delta_nll"]]
+                    if ok:
+                        return max(ok,key=metric),True
+                    return min(pool,key=lambda arm:(fidelity(observed[arm][1])["kl"],-metric(arm))),False
+                return max(pool,key=metric),None
+            analytic_ok=[(v,s) for v,s in analytic if observed[s][2] and
+                         fidelity(observed[s][1])["kl"]<=v["predicted_KL_limit"] and
+                         fidelity(observed[s][1])["delta_nll"]<=old["delta_nll"]]
+            v,signed = (max(analytic_ok,key=lambda a:metric(a[1])) if analytic_ok else
+                        min(analytic,key=lambda a:(fidelity(observed[a[1]][1])["kl"],-metric(a[1]))))
+            single,_=best(singles,False)
+            p,feasible_p=best(pos,True)
+            d_finite,feasible_d=best(direct,True)
+            picked={"best_single":single,"equal_positive":equal,"dev_positive":p,"fisher_signed":signed,
+                    "direct_signed":d_finite,"cached_echo":cached,"reread_feedback":reread}
+            svec=np.asarray([dict(signed.alpha).get(s,0.) for s in sites])
+            key_index=int(np.abs(b*svec).argmax())
+            active=bool(np.any(svec))
+            deleted=svec.copy()
+            deleted[key_index]=0.
+            flipped=svec.copy()
+            flipped[key_index]*=-1.
+            chronological=np.argsort(sites)
+            swapped=np.zeros_like(svec)
+            swapped[chronological]=svec[chronological[::-1]]
+            ablations={name:Shape.make(sites,coeff) for name,coeff in (
+                ("remove_key_pulse",deleted),("flip_key_pulse",flipped),("swap_time_order",swapped))}
+            required=[x for x in (*picked.values(),*ablations.values()) if x.alpha]
+            if all(calibrate(measure,x,target)[2] for x in required):
+                selected=[v,picked,ablations,active,key_index,feasible_p,feasible_d,len(analytic_ok)]
+                break
+            # Restore dose match of the altered schedules by using the
+            # same smaller target for every arm, then repeat development selection.
+            target*=.65
+        if not selected:
+            raise ValueError(f"Could not match the development doses for K{k}/q{q}")
+        v,picked,ablations,active,key_index,feas_p,feas_d,n_signed=selected
+        packed={}
+        for name,shape in {**picked,**ablations}.items():
+            gain,rows,matched=calibrate(measure,shape,target)
+            vector=np.asarray([shape.schedule(gain).get(s,0.) for s in sites])
+            analytic_only=all(s in sites for s,_ in shape.alpha) and shape.echo is None
+            packed[name]={**shape.record(gain),"development_mean_dose":mean_dose(rows),
+                          "development_max_single_token_peak":max(r["peak"] for items in rows.values() for r in items),
+                          "development_dose_match_within_2pct":matched,
+                          "development_gain":utility(rows),"development_fidelity":fidelity(rows),
+                          "predicted_gain":float(b@vector) if analytic_only else None,
+                          "predicted_local_kl":float(vector@g@vector/2) if analytic_only else None,
+                          "reason_if_unmatched":"zero intervention after deletion or optimum" if not shape.alpha else None}
+        result.append({"q":q,"sites":sites,"common_development_dose":target,
+                       "declared_relative_dose_tolerance":.02,
+                       "selected_pareto_reference_fraction":v["reference_fraction"],
+                       "pareto_dev_delta_nll_reference":old["delta_nll"],"positive_met_fidelity":feas_p,
+                       "direct_signed_met_fidelity":feas_d,"n_fisher_candidates_met_fidelity":n_signed,
+                       "key_site":int(sites[key_index]) if active else None,"arms":packed})
+    return result
+
+
+def from_arm(arm):
+    coefficients={int(k):v for k,v in arm["schedule"].items()}
+    echo=tuple(arm["echo"]) if arm["echo"] is not None else None
+    return Shape.make(coefficients.keys(),list(coefficients.values()),echo), sum(abs(a) for a in coefficients.values())
+
+
+@torch.inference_mode()
+def run(args):
+    if args.phase=="calibrate":
+        if args.output.exists():
+            raise FileExistsError("Refusing to replace existing E3 pre-outcome predictions")
+        local=json_read(args.fit)
+        rows=dev_rows(args)
+        confirmation=json_read(args.holdout/"E3_CONFIRMATION_COHORT.json")
+        plan={"status":"E3_PRE_OUTCOME_FREEZE","seed":42,"calibration_ids":{t:[r["id"] for r in x] for t,x in rows.items()},
+              "confirmation_ids":{t:v["ids"] for t,v in confirmation["tasks"].items()},"depths":{}}
+        for k,fit in local["depths"].items():
+            measure=Measure(args,rows,int(k))
+            plan["depths"][k]=make_plan(measure,args.atlas,int(k),fit)
+            del measure
+            print("E3_CALIBRATED",k,flush=True)
+        atomic(args.output,plan)
+    else:
+        lock=json_read(args.fit)
+        if lock["status"]!="E3_PRE_OUTCOME_FREEZE":
+            raise ValueError("E3 confirmation requires sealed calibration and forecasts")
+        rows={task:json_read(args.holdout/f"{task}.json") for task in TASKS}
+        if {task:[r["id"] for r in vv] for task,vv in rows.items()}!=lock["confirmation_ids"]:
+            raise ValueError("Reserved E3 identities differ from the calibration lock")
+        args.output.mkdir(parents=True,exist_ok=True)
+        for k,pairs in lock["depths"].items():
+            for p in pairs:
+                file=args.output/f"e3_k{k}_q{p['q']}.json"
+                if file.exists():
+                    old=json_read(file)
+                    if old["lock"] != p or {task:[r["id"] for r in vv] for task,vv in old["native"].items()} != lock["confirmation_ids"]:
+                        raise ValueError(f"E3 resume lock differs for {file}")
+                    continue
+                measure=Measure(args,rows,int(k))
+                payload={"depth":int(k),"q":p["q"],"lock":p,"native":measure.native,"arms":{}}
+                for method,arm in p["arms"].items():
+                    shape,gain=from_arm(arm)
+                    rr=measure.run(shape,gain)
+                    payload["arms"][method]={"summary":{t:outcomes(x,t) for t,x in rr.items()},
+                                             "gain":utility(rr),"fidelity":fidelity(rr),"rows":rr}
+                atomic(file,payload)
+                del measure
+                print("E3_CONFIRMED",k,p["q"],flush=True)
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("phase",choices=("calibrate","confirm"))
+    for name in ("atlas","fit","holdout","model","weights","output"):
+        parser.add_argument(f"--{name}",type=Path,required=True)
+    parser.add_argument("--dev-items",type=int,default=16)
+    parser.add_argument("--batch",type=int,default=16)
+    parser.add_argument("--batch-wiki",type=int,default=6)
+    run(parser.parse_args())
