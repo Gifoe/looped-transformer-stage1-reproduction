@@ -1,6 +1,8 @@
 """E5 prospective depth predictions and paired K1–K8 confirmation."""
 import argparse
+from hashlib import sha256
 from itertools import combinations
+import json
 from pathlib import Path
 from statistics import mean
 import time
@@ -12,6 +14,7 @@ import torch.nn.functional as F
 from e1_atlas import TASKS, atomic, json_read, make_pack, score
 from e2_geometry import update_metrics
 from e2_summary import outcomes
+from e3_run import digest
 from e4_train import Cell, SpatialWrites, fit, load_arc_encoder, training_batches
 from e5_item_forecast import freeze_predictions, score_predictions
 from e5_protocol import DEPTHS, SEEN, UNSEEN, load_frozen
@@ -55,6 +58,11 @@ def confirmation(atlas,reserve):
         if set(hold).intersection(e5["tasks"][t]["ids"]):
             raise ValueError("Duplicate input across prospective E5 tracks")
     return {"mechanism_bank_reprobed":first,"novel_examples":second}
+
+
+def cohort_digests(banks):
+    return {name:{task:sha256(json.dumps(rows,ensure_ascii=False,sort_keys=True,allow_nan=False).encode("utf-8")).hexdigest()
+                  for task,rows in cohorts.items()} for name,cohorts in banks.items()}
 
 
 def gain_rows(t,rows,baseline):
@@ -107,7 +115,7 @@ def finite_forward(model, pack, items, k, label, schedule, op, lp0, native, task
 
 
 @torch.inference_mode()
-def measure(args,model,bank,plan,op,depths,directory,*,name,derivatives=False,controls=None,archived=None):
+def measure(args,model,bank,plan,op,depths,directory,*,name,binding,derivatives=False,controls=None,archived=None):
     directory.mkdir(parents=True,exist_ok=True)
     for task in TASKS:
         size=args.batch_wiki if task=="wiki" else args.batch
@@ -116,11 +124,11 @@ def measure(args,model,bank,plan,op,depths,directory,*,name,derivatives=False,co
             ids=[r["id"] for r in items]
             if namefile.exists():
                 previous=json_read(namefile)
-                if (previous["name"],previous["ids"],previous["depths"])!=(name,ids,list(depths)):
+                if (previous["name"],previous["ids"],previous["depths"],previous.get("binding"))!=(name,ids,list(depths),binding):
                     raise ValueError("Incompatible E5 resume rows")
                 continue
             pack=make_pack(items,task,model)
-            result={"name":name,"task":task,"ids":ids,"depths":list(depths),"by_depth":{}}
+            result={"name":name,"task":task,"ids":ids,"depths":list(depths),"binding":binding,"by_depth":{}}
             anchor={}
             for k in depths:
                 if model.device.type=="cuda":
@@ -350,10 +358,11 @@ def plot_curves(outcome,directory):
     return output
 
 
-def existing_forecast(target,lock):
+def existing_forecast(target,lock,binding):
     frozen=json_read(target)
     if (frozen["protocol"]!="E5_DIRECT_PRE_OUTCOME" or frozen["controller_sha256"]!=lock["controller_sha256"] or
         frozen["unseen_depths"]!=list(UNSEEN) or frozen["timestamp_ns"]<lock["created_unix_ns"] or
+        frozen.get("binding")!=binding or
         frozen.get("input_conditioned",{}).get("protocol")!="text_features_seen_depth_ridge_residual"):
         raise ValueError("E5 forecast does not match its pre-outcome prediction and controller lock")
     return frozen
@@ -363,44 +372,56 @@ def run(args):
     lock,data,plan=load_frozen(args.freeze)
     args.output.mkdir(parents=True,exist_ok=True)
     target=args.output/"E5_PRE_OUTCOME_FORECAST.json"
+    bank=development(args.atlas,args.forecast_items)
+    held=confirmation(args.atlas,args.reserve)
+    binding={"candidate_freeze_sha256":digest(args.freeze/"CANDIDATE_FREEZE.json"),
+             "controller_sha256":lock["controller_sha256"],"native_revision":lock["base_revision"],
+             "cohort_contents_sha256":cohort_digests({"seen_depth_fit":bank,**held}),
+             "batch":args.batch,"batch_wiki":args.batch_wiki}
     if args.phase=="forecast":
         if target.exists():
-            existing_forecast(target,lock)
+            existing_forecast(target,lock,binding)
             print("E5_PRE_OUTCOME_FORECAST_COMPLETE",flush=True)
             return
         model=Ouro(args.model)
         op=Write("frozen_e5",data["w"].to(model.device),data["u"].to(model.device))
-        bank=development(args.atlas,args.forecast_items)
         directory=args.output/"seen_depth_fit"
-        measure(args,model,bank,plan,op,SEEN,directory,name="seen_depth_fit",derivatives=True)
+        measure(args,model,bank,plan,op,SEEN,directory,name="seen_depth_fit",binding=binding,derivatives=True)
         result=gather(bank,directory,SEEN,("native",*ARMS),"seen_depth_fit",with_probes=True)
         forecast=make_forecast(lock,plan,result)
-        condition=freeze_predictions(bank,confirmation(args.atlas,args.reserve),SEEN,UNSEEN,ARMS,result,forecast)
+        condition=freeze_predictions(bank,held,SEEN,UNSEEN,ARMS,result,forecast)
         atomic(target,{"protocol":"E5_DIRECT_PRE_OUTCOME","controller_sha256":lock["controller_sha256"],
                        "trained_K":4,"seen_depths":list(SEEN),"unseen_depths":list(UNSEEN),
                        "timestamp_ns":time.time_ns(),"uses_new_depth_trajectories":False,
+                       "binding":binding,"seen_shard_sha256":{p.name:digest(p) for p in directory.glob("*.json")},
                        "calibration_ids":{t:[r["id"] for r in items] for t,items in bank.items()},
                        "predictions":forecast,"input_conditioned":condition})
         print("E5_PRE_OUTCOME_FORECAST_COMPLETE",flush=True)
         return
     if not target.exists():
         raise ValueError("Cannot score any unseen depth before a frozen numeric forecast")
-    frozen=existing_forecast(target,lock)
+    frozen=existing_forecast(target,lock,binding)
+    default_archive=args.reserve.with_name("e5_archive")
+    archive=args.archived_controls or (default_archive if default_archive.is_dir() else None)
+    if archive is None or any(not (archive/f"K{k}.pt").is_file() for k in (2,3,4)):
+        raise ValueError("E5 requires the three pre-existing same-depth Rank-1 checkpoints")
     model=Ouro(args.model)
     op=Write("frozen_e5",data["w"].to(model.device),data["u"].to(model.device))
     control=train_controls(args,model)
-    default_archive=args.reserve.with_name("e5_archive")
-    archive=args.archived_controls or (default_archive if default_archive.is_dir() else None)
     historical=archived_weights(archive,model.device)
+    confirm_binding={**binding,"forecast_sha256":digest(target),
+                     "independent_refit_sha256":{str(k):digest(args.output/"same_depth_old_rule_fits"/f"k{k}_r1_q1"/"COMPLETED.pt")
+                                                 for k in DEPTHS},
+                     "archived_checkpoint_sha256":{str(k):digest(archive/f"K{k}.pt") for k in historical}}
     evaluated={}
-    for bank_name,bank in confirmation(args.atlas,args.reserve).items():
+    for bank_name,bank in held.items():
         directory=args.output/bank_name
-        measure(args,model,bank,plan,op,DEPTHS,directory,name=bank_name,controls=control,archived=historical)
+        measure(args,model,bank,plan,op,DEPTHS,directory,name=bank_name,binding=confirm_binding,controls=control,archived=historical)
         evaluated[bank_name]=gather(bank,directory,DEPTHS,OUTPUT_ARMS,bank_name,archive_depths=historical)
     item_scores=score_predictions(frozen["input_conditioned"],frozen["predictions"],evaluated,UNSEEN,ARMS)
     atomic(args.output/"E5_ITEM_FORECAST_RESULTS.json",{"status":"E5_FROZEN_ITEM_FORECAST_SCORED",
                 "controller_sha256":lock["controller_sha256"],"metrics":item_scores})
-    atomic(args.output/"E5_DEPTH_SUMMARY.json",{"frozen_selection":lock["selection"],"depth_curves":evaluated,
+    atomic(args.output/"E5_DEPTH_SUMMARY.json",{"frozen_selection":lock["selection"],"binding":confirm_binding,"depth_curves":evaluated,
             "accuracy_and_device_time_curves":plot_curves(evaluated,args.output),
             "prediction_errors":score_forecasts(frozen["predictions"],evaluated),
             "input_conditioned_prediction_errors":item_scores,
