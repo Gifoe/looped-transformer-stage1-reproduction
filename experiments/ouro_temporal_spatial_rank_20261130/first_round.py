@@ -127,6 +127,11 @@ def synthesize(published,stage):
     selection=published.record("results/e5/CANDIDATE_FREEZE.json")["selection"]
     utility=published.record("results/e3/E3_CONFIRMATION_SUMMARY.json")["cells"]
     primary=[r for c in utility for r in c["fisher_signed_contrasts"] if r["contrast"]=="fisher_signed_minus_best_single"]
+    e3_choices=[choice for depth in published.record("results/e3/E3_PRE_OUTCOME_FREEZE.json")["depths"].values()
+                for choice in depth]
+    choices_with_negative=sum(any(value<0. for value in choice["arms"]["fisher_signed"]["schedule"].values())
+                              for choice in e3_choices)
+    choices_with_feasible_fidelity=sum(choice["n_fisher_candidates_met_fidelity"]>0 for choice in e3_choices)
     geometry=published.record("results/e2/E2_MECHANISM_SUMMARY.json")["cells"]
     ranks={task:next(v["q05_q50_q95"][1] for v in geometry[task]["8"]["spectra"] if (
            v["method"],v["scale"],v["metric"],v["stat"])==("Best_ZeroLabel_4096","raw","fisher_logits","effective_rank")) for task in TASKS}
@@ -150,7 +155,9 @@ def synthesize(published,stage):
           f"这为末端观测空间中的多方向响应提供证据。任务可用性需结合有限剂量结果。{citations[0]} {citations[1]}", "",
           f"E3 有 {sum(r['heldout_dose_gap_within_2pct_of_dev_target'] for r in primary)}/{len(primary)} 个对照达到留出剂量容差。"
           f"Fisher 组合相对最强单站点有 {sum(r['paired_utility_ci95'][0]>0. for r in primary)} 组效用区间全为正，"
-          f"有 {sum(r['paired_utility_ci95'][1]<0. for r in primary)} 组全为负。{citations[2]}", ""]
+          f"有 {sum(r['paired_utility_ci95'][1]<0. for r in primary)} 组全为负。"
+          f"{choices_with_negative}/{len(e3_choices)} 个 Fisher 方案含负系数。"
+          f"有 {choices_with_feasible_fidelity}/{len(e3_choices)} 组能找到同时满足两条开发保真上限的 Fisher 候选。{citations[2]}", ""]
     for name,row in stage["e4"]["matched_rank_time_contrasts"].items():
         lo,hi=row["paired_ci95"]
         accuracy=row["paired_accuracy"]
