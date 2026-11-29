@@ -146,6 +146,12 @@ def synthesize(published,stage):
     mark=lambda ok:"达标" if ok else "未达标"
     baselines=("Native",e7["best_historical_rank1"],e7["fixed_b0_best_comparable_member"])
     references=dict.fromkeys(name.removesuffix("_same_V6_replay") for name in baselines)
+    comparison_to_native=e7_core["paired"]["Temporal_Rank1_vs_Native"]
+    best_rank1=e7["best_historical_rank1"].removesuffix("_same_V6_replay")
+    rank1_pair=e7_core["paired"][f"Temporal_Rank1_vs_{best_rank1}"]
+    ranking_gap_task=min(OFFICIAL7,key=lambda t:rank1_pair[t]["delta_pp"])
+    rank1_native=e7_core["paired"][f"{best_rank1}_vs_Native"][ranking_gap_task]
+    temporal_native=comparison_to_native[ranking_gap_task]
     pairs=["| 同协议复跑对照 | Official7 差（pp，配对 95% 区间） | 救回 | 退化 | 最弱任务及差值（pp） |",
            "| --- | ---: | ---: | ---: | --- |"]
     for reference in references:
@@ -172,6 +178,9 @@ def synthesize(published,stage):
           f"{e7['math_accuracy_delta_pp']['gsm8k']:+.4f} 和 {e7['math_accuracy_delta_pp']['math500']:+.4f} pp。"
           f"实际最大写入 {e7['physical_peak']:.7f}，部署约束 {mark(e7['D_deployment'])}。{citations[6]}", "",
           *pairs,"",f"救回和退化为七项逐题总计。Official7 差保留七项等权。{citations[6]}","",
+          f"相对 `{best_rank1}` 差值最低的任务为 {ranking_gap_task}。"
+          f"该任务中，原生答错的题由旧 Rank-1 和时序候选分别救回 {rank1_native['rescued']} 和 {temporal_native['rescued']} 道，"
+          f"原生答对的题分别丢失 {rank1_native['damaged']} 和 {temporal_native['damaged']} 道。{citations[6]}","",
           "## 时间响应、任务效用和保真", "",
           f"E1 对照固定第一轮实际写入张量，只改变后续循环长度。E2 在 K8 测得同输入 Fisher 有效秩中位数 {', '.join(f'{t} {v:.3f}' for t,v in ranks.items())}。"
           f"这为末端观测空间中的多方向响应提供证据。任务可用性需结合有限剂量结果。{citations[0]} {citations[1]}", "",
