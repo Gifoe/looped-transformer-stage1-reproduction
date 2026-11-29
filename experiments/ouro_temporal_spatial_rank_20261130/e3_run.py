@@ -2,6 +2,7 @@
 import argparse
 from dataclasses import dataclass
 from itertools import product
+from math import isclose
 from pathlib import Path
 from statistics import mean
 
@@ -9,7 +10,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from e1_atlas import TASKS, atomic, json_read, make_pack, score
+from e1_atlas import TASKS, atomic, json_read, make_pack, score, write_dose
 from e2_geometry import update_metrics
 from e2_summary import outcomes
 
@@ -35,13 +36,15 @@ class Shape:
 
 
 class Measure:
-    def __init__(self, args, rows, depth, model=None, pack_transform=None):
+    def __init__(self, args, rows, depth, model=None, pack_transform=None, *, score_native=True):
         from temporal import Ouro, controls
 
         self.model = model if model is not None else Ouro(args.model)
         self.op = controls(args.weights, self.model.device)["Best_ZeroLabel_4096"]
         self.depth = depth
+        self.score_native=score_native
         self.packs = {}
+        self.work={"native_scored_forwards":0,"dose_only_forwards":0,"edited_scored_forwards":0}
         for task, items in rows.items():
             batch = args.batch_wiki if task=="wiki" else args.batch
             self.packs[task]=[]
@@ -50,17 +53,44 @@ class Measure:
                 pack=make_pack(chunk,task,self.model)
                 if pack_transform is not None:
                     pack=pack_transform(task,pack)
-                z,_=self.model.forward(*pack["input"],depth)
-                lp0=F.log_softmax(z,-1)
-                self.packs[task].append((chunk,pack,lp0,score(z,pack,chunk,task)))
-        self.native = {k:[row for _,_,_,base in chunks for row in base] for k,chunks in self.packs.items()}
+                if score_native:
+                    z,_=self.model.forward(*pack["input"],depth)
+                    self.work["native_scored_forwards"]+=1
+                    lp0=F.log_softmax(z,-1)
+                    base=score(z,pack,chunk,task)
+                else:
+                    lp0=base=None
+                self.packs[task].append((chunk,pack,lp0,base))
+        self.native = ({k:[row for _,_,_,base in chunks for row in base] for k,chunks in self.packs.items()}
+                       if score_native else None)
         self.memo = {}
+        self.dose_memo = {}
 
     def set_operator(self, op):
         self.op = op
         self.memo.clear()
+        self.dose_memo.clear()
+
+    def dose(self,shape,gain):
+        schedule=shape.schedule(gain)
+        if not schedule:
+            return 0.
+        pair=shape,gain
+        if pair not in self.dose_memo:
+            values=[]
+            for chunks in self.packs.values():
+                for _,pack,_,_ in chunks:
+                    rec=self.model.forward(*pack["input"],self.depth,schedule,self.op,
+                                           echo_sites=shape.echo,records_only=True)
+                    self.work["dose_only_forwards"]+=1
+                    d,_=write_dose(sum(r["ratio"] for r in rec.values()),pack)
+                    values.extend(d.tolist())
+            self.dose_memo[pair]=mean(values)
+        return self.dose_memo[pair]
 
     def run(self, shape, gain):
+        if not self.score_native:
+            raise ValueError("A dose-only panel does not generate task or language scores")
         pair = shape,gain
         if pair in self.memo:
             return self.memo[pair]
@@ -74,6 +104,7 @@ class Measure:
                     continue
                 z,h,_,rr=update_metrics(self.model,pack,items,task,self.depth,schedule,
                                         self.op,lp0,echo_sites=shape.echo)
+                self.work["edited_scored_forwards"]+=1
                 del z,h
                 for r,b in zip(rr,base):
                     if task=="wiki":
@@ -83,6 +114,10 @@ class Measure:
                         r["native_pred"]=b["pred"]
                 result[task].extend(rr)
         self.memo[pair]=result
+        full_dose=mean_dose(result)
+        if pair in self.dose_memo and not isclose(self.dose_memo[pair],full_dose,rel_tol=1e-6,abs_tol=1e-8):
+            raise ValueError("Dose-only and scored forward passes disagree on actual write strength")
+        self.dose_memo[pair]=full_dose
         return result
 
 
@@ -100,23 +135,29 @@ def fidelity(rows):
     return {key:sum(r.get(key,0)*r["observed_tokens"] for r in wiki)/count for key in ("kl","delta_nll")}
 
 
-def calibrate(measure, shape, target, maximum=1.):
+def realized_dose(measure,shape,gain):
+    if hasattr(measure,"dose"):
+        return measure.dose(shape,gain)
+    return mean_dose(measure.run(shape,gain))
+
+
+def find_gain(measure, shape, target, maximum=1., *, capacity=None):
     if not shape.alpha:
-        r=measure.run(shape,0.)
-        return 0.,r,False
+        return 0.,0.,False
     hi=maximum
     lo=0.
-    full=measure.run(shape,hi)
-    capacity=mean_dose(full)
+    if capacity is None:
+        capacity=realized_dose(measure,shape,hi)
     if capacity<target:
-        return hi,full,abs(capacity-target)<=.02*target
+        return hi,capacity,abs(capacity-target)<=.02*target
+    if capacity==0.:
+        return hi,capacity,target==0.
     guess=min(hi,hi*target/capacity)
-    best=(hi,full)
+    best=(hi,capacity)
     for _ in range(11):
-        r=measure.run(shape,guess)
-        dose=mean_dose(r)
-        if abs(dose-target)<abs(mean_dose(best[1])-target):
-            best=guess,r
+        dose=realized_dose(measure,shape,guess)
+        if abs(dose-target)<abs(best[1]-target):
+            best=guess,dose
         if abs(dose-target)<=.009*target:
             break
         if dose>target:
@@ -124,7 +165,12 @@ def calibrate(measure, shape, target, maximum=1.):
         else:
             lo=guess
         guess=(lo+hi)/2
-    return best[0],best[1],abs(mean_dose(best[1])-target)<=.02*target
+    return best[0],best[1],abs(best[1]-target)<=.02*target
+
+
+def calibrate(measure, shape, target, maximum=1.):
+    gain,_,matched=find_gain(measure,shape,target,maximum)
+    return gain,measure.run(shape,gain),matched
 
 
 def library(sites, slopes, positive):
@@ -176,7 +222,7 @@ def make_plan(measure, atlas, k, report):
         pos=library(sites,b,True)+pos_fisher
         direct=library(sites,b,False)+[p[1] for p in analytic]
         candidates=list(dict.fromkeys(singles+pos+direct+[equal,cached,reread]))
-        cap={arm:mean_dose(measure.run(arm,1.)) for arm in candidates if arm.alpha}
+        cap={arm:realized_dose(measure,arm,1.) for arm in candidates if arm.alpha}
         # Set the highest common target up to 0.15, keeping margin for BF16
         # quantization. Zero shapes are retained as degeneracies.
         target=min(.15,.90*min(cap.values()))
@@ -217,7 +263,7 @@ def make_plan(measure, atlas, k, report):
             ablations={name:Shape.make(sites,coeff) for name,coeff in (
                 ("remove_key_pulse",deleted),("flip_key_pulse",flipped),("swap_time_order",swapped))}
             required=[x for x in (*picked.values(),*ablations.values()) if x.alpha]
-            if all(calibrate(measure,x,target)[2] for x in required):
+            if all(find_gain(measure,x,target)[2] for x in required):
                 selected=[v,picked,ablations,active,key_index,feasible_p,feasible_d,len(analytic_ok)]
                 break
             # Restore dose match of the altered schedules by using the
@@ -257,6 +303,8 @@ def from_arm(arm):
 
 @torch.inference_mode()
 def run(args):
+    from temporal import Ouro
+
     if args.phase=="calibrate":
         if args.output.exists():
             raise FileExistsError("Refusing to replace existing E3 pre-outcome predictions")
@@ -264,12 +312,14 @@ def run(args):
         rows=dev_rows(args)
         confirmation=json_read(args.holdout/"E3_CONFIRMATION_COHORT.json")
         plan={"status":"E3_PRE_OUTCOME_FREEZE","seed":42,"calibration_ids":{t:[r["id"] for r in x] for t,x in rows.items()},
-              "confirmation_ids":{t:v["ids"] for t,v in confirmation["tasks"].items()},"depths":{}}
+              "confirmation_ids":{t:v["ids"] for t,v in confirmation["tasks"].items()},"depths":{},"execution":{}}
+        model=Ouro(args.model)
         for k,fit in local["depths"].items():
-            measure=Measure(args,rows,int(k))
+            measure=Measure(args,rows,int(k),model=model)
             plan["depths"][k]=make_plan(measure,args.atlas,int(k),fit)
+            plan["execution"][k]=measure.work
             del measure
-            print("E3_CALIBRATED",k,flush=True)
+            print("E3_CALIBRATED",k,plan["execution"][k],flush=True)
         atomic(args.output,plan)
     else:
         lock=json_read(args.fit)
@@ -279,7 +329,9 @@ def run(args):
         if {task:[r["id"] for r in vv] for task,vv in rows.items()}!=lock["confirmation_ids"]:
             raise ValueError("Reserved E3 identities differ from the calibration lock")
         args.output.mkdir(parents=True,exist_ok=True)
+        model=None
         for k,pairs in lock["depths"].items():
+            measure=None
             for p in pairs:
                 file=args.output/f"e3_k{k}_q{p['q']}.json"
                 if file.exists():
@@ -287,7 +339,10 @@ def run(args):
                     if old["lock"] != p or {task:[r["id"] for r in vv] for task,vv in old["native"].items()} != lock["confirmation_ids"]:
                         raise ValueError(f"E3 resume lock differs for {file}")
                     continue
-                measure=Measure(args,rows,int(k))
+                if model is None:
+                    model=Ouro(args.model)
+                if measure is None:
+                    measure=Measure(args,rows,int(k),model=model)
                 payload={"depth":int(k),"q":p["q"],"lock":p,"native":measure.native,"arms":{}}
                 for method,arm in p["arms"].items():
                     shape,gain=from_arm(arm)
@@ -295,8 +350,8 @@ def run(args):
                     payload["arms"][method]={"summary":{t:outcomes(x,t) for t,x in rr.items()},
                                              "gain":utility(rr),"fidelity":fidelity(rr),"rows":rr}
                 atomic(file,payload)
-                del measure
                 print("E3_CONFIRMED",k,p["q"],flush=True)
+            del measure
         print("E3_CONFIRMATION_COMPLETE",flush=True)
 
 

@@ -8,7 +8,7 @@ import torch
 
 from e1_atlas import TASKS, atomic, json_read
 from e2_summary import outcomes
-from e3_run import Measure, calibrate, mean_dose
+from e3_run import Measure, find_gain
 from e4_train import Cell, SpatialWrites, fit, load_arc_encoder, metrics, part, shape_for, training_batches
 from temporal import Ouro
 
@@ -99,6 +99,7 @@ def evaluation_rows(args):
     return dev,transfer
 
 
+@torch.inference_mode()
 def evaluate(args,model,arm,data,transfer,fits):
     calibration=part(data,0,args.calibration_items)
     development=part(data,args.calibration_items)
@@ -106,7 +107,7 @@ def evaluate(args,model,arm,data,transfer,fits):
     capacities={}
     for policy in MASKS:
         cal=Measure(args,calibration,4,model,
-                    pack_transform=lambda t,p:transform_mask(t,p,policy))
+                    pack_transform=lambda t,p:transform_mask(t,p,policy),score_native=False)
         for key,(spec,state) in fits.items():
             if spec.mask!=policy:
                 continue
@@ -114,7 +115,7 @@ def evaluate(args,model,arm,data,transfer,fits):
             op.load_state_dict(state["state"])
             sh,gain=shape_for(arm.sites,state["realized_alpha"].tolist())
             cal.set_operator(op)
-            capacities[key]=mean_dose(cal.run(sh,1.))
+            capacities[key]=cal.dose(sh,1.)
             plans[key]=(op,sh,gain)
         del cal
     positive=[v for v in capacities.values() if v>1e-8]
@@ -126,7 +127,7 @@ def evaluate(args,model,arm,data,transfer,fits):
             "common_calibration_dose":target,"capacity_by_arm":capacities,"arms":{}}
     for policy in MASKS:
         transform=lambda t,p:transform_mask(t,p,policy)
-        cal=Measure(args,calibration,4,model,pack_transform=transform)
+        cal=Measure(args,calibration,4,model,pack_transform=transform,score_native=False)
         val=Measure(args,development,4,model,pack_transform=transform)
         extra=Measure(args,{"cosmosqa":transfer},4,model,pack_transform=transform)
         for key,(spec,state) in fits.items():
@@ -135,13 +136,13 @@ def evaluate(args,model,arm,data,transfer,fits):
             op,shape,gain=plans[key]
             for engine in (cal,val,extra):
                 engine.set_operator(op)
-            scaled,dose_rows,ok=calibrate(cal,shape,target) if target>0 else (
-                0.,cal.run(shape,0.),False)
+            scaled,cal_dose,ok=(find_gain(cal,shape,target,capacity=capacities[key])
+                                if target>0 else (0.,0.,False))
             raw=val.run(shape,gain)
             matched=val.run(shape,scaled)
             moved=extra.run(shape,scaled)["cosmosqa"]
             result["arms"][key]={"n":spec.n,"supervision":spec.supervision,"mask_policy":policy,
-                "capacity":capacities[key],"dose_matched":ok,"calibration_dose":mean_dose(dose_rows),
+                "capacity":capacities[key],"dose_matched":ok,"calibration_dose":cal_dose,
                 "exposure":spec.n,"elapsed_training_seconds":state["elapsed_seconds"],
                 "raw":metrics(raw),"matched":metrics(matched),"rows":matched,
                 "cosmosqa_transfer":outcomes(moved,"cosmosqa"),"transfer_rows":moved}

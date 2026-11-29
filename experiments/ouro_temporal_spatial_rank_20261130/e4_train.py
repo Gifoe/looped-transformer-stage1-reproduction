@@ -14,7 +14,7 @@ import torch.nn.functional as F
 
 from e1_atlas import TASKS, atomic, json_read
 from e3_fit import fit_linear_kl
-from e3_run import Measure, Shape, calibrate, fidelity, mean_dose, utility
+from e3_run import Measure, Shape, fidelity, find_gain, mean_dose, utility
 from e2_summary import outcomes
 from temporal import Ouro, controls
 
@@ -259,12 +259,12 @@ def compare(args,model,rows,layout,budget,frozen):
                 op=op.to(model.device).eval()
                 seq=saved["realized_alpha"].tolist()
             selected[arm.key]=(op,*shape_for(arm.sites,seq))
-        cal=Measure(args,part(rows,0,args.calibration_items),k,model=model)
+        cal=Measure(args,part(rows,0,args.calibration_items),k,model=model,score_native=False)
         val=Measure(args,part(rows,args.calibration_items),k,model=model)
         calib={}
         for key,(op,shape,gain) in selected.items():
             cal.set_operator(op)
-            calib[key]=mean_dose(cal.run(shape,budget)) if shape.alpha else 0.
+            calib[key]=cal.dose(shape,budget)
         # Keep degenerate zero operators visible. They cannot meet a
         # positive comparator dose, but do not erase the dose-matched grid.
         positive=[p for p in calib.values() if p>1e-8]
@@ -273,14 +273,14 @@ def compare(args,model,rows,layout,budget,frozen):
         for key,(op,shape,gain) in selected.items():
             cal.set_operator(op)
             val.set_operator(op)
-            matched_gain,cal_rows,matched=calibrate(cal,shape,target,maximum=budget) if target>0 else (
-                0.,cal.run(shape,0.),False)
+            matched_gain,cal_dose,matched=(find_gain(cal,shape,target,maximum=budget,capacity=calib[key])
+                                            if target>0 else (0.,0.,False))
             raw=val.run(shape,gain)
             matched_rows=val.run(shape,matched_gain)
             cells[key]={"full_development":metrics(raw),"full_schedule":shape.record(gain),
                         "matched_dose_development":metrics(matched_rows),
                         "matched_schedule":shape.record(matched_gain),"dose_match_on_calibration":matched,
-                        "mean_calibration_dose":mean_dose(cal_rows),"unscaled_rows":raw,"calibrated_rows":matched_rows}
+                        "mean_calibration_dose":cal_dose,"unscaled_rows":raw,"calibrated_rows":matched_rows}
         atomic(combined,{"cohort":"E1 development only, split further for common-dose calibration",
                          "K":k,"part":"A_frozen" if frozen else "B_joint",
                          "target_calibration_dose":target,"positive_capacity_by_cell":calib,"cells":cells})

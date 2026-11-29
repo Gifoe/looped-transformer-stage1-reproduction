@@ -117,6 +117,13 @@ def merge_options(values, groups):
     return torch.stack([v.sum() for v in values.split(groups)]) if groups else values
 
 
+def write_dose(ratios, pack):
+    rows, groups, n = pack["write_rows"], pack["groups"], pack["n_sequences"]
+    sums = merge_options(by_seq(ratios, rows, n), groups)
+    counts = merge_options(torch.bincount(rows, minlength=n), groups)
+    return sums / counts, counts
+
+
 def score(z, pack, items, task, lp0=None, writes=None):
     ri, n, groups = pack["observed_rows"], pack["n_sequences"], pack["groups"]
     lp = F.log_softmax(z, dim=-1) if lp0 is not None or task != "mmlu" else None
@@ -132,9 +139,7 @@ def score(z, pack, items, task, lp0=None, writes=None):
     if writes:
         rec = next(iter(writes.values()))
         wr = pack["write_rows"]
-        sums = merge_options(by_seq(rec["ratio"], wr, n), groups)
-        counts = merge_options(torch.bincount(wr, minlength=n), groups)
-        dose = sums / counts
+        dose, counts = write_dose(rec["ratio"], pack)
         peak = rec["ratio"].new_zeros(n).scatter_reduce_(0, wr, rec["ratio"], reduce="amax")
         peak = torch.stack([v.max() for v in peak.split(groups)]) if groups else peak
         sat = merge_options(by_seq(rec["saturated"].float(), wr, n), groups) / counts

@@ -63,7 +63,7 @@ class Ouro:
     def forward(self, ids, attention, mask, positions, depth, schedule=None, write=None,
                 anchor=None, fix_actual=False, return_hidden=False, adapter=None,
                 echo_sites=None, capture_pre_norm=None, external_pulses=None,
-                same_boundary_cancel=False):
+                same_boundary_cancel=False, records_only=False):
         """Site 1 means after the first loop, before its RMSNorm.
 
         K1 site 0 is the historic after-layer-21 control. For an anchored E1
@@ -154,6 +154,8 @@ class Ouro:
                 final, states, _ = self.core(input_ids=ids, attention_mask=attention, use_cache=False)
             if len(states) != depth or records.keys() != schedule.keys():
                 raise RuntimeError("Native recurrence did not execute the specified boundaries")
+            if records_only:
+                return records
             hidden = final.last_hidden_state[positions]
             logits = self.model.lm_head(hidden).float()
             return (logits, hidden, records) if return_hidden else (logits, records)
