@@ -49,12 +49,15 @@ def plot(rows,contrasts,directory):
         cell=contrasts[f"r1q{q}_minus_r{q}q1"]
         v=cell["delta_gain"]
         lo,hi=cell["paired_ci95"]
-        color="#0F4D92" if cell["both_meet_calibration_dose_tolerance"] else "#75839a"
+        matched=cell["both_meet_calibration_dose_tolerance"] and cell["within_held_development_dose_tolerance"]
+        color="#0F4D92" if matched else "#75839a"
         paired.hlines(i,lo,hi,color=color,linewidth=2.3)
         paired.scatter(v,i,s=61,color=color,zorder=3)
     paired.set_yticks([0,1],["Rank 1, 2 sites\nvs rank 2, 1 site","Rank 1, 4 sites\nvs rank 4, 1 site"])
     paired.set(title="C   Paired substitutions",xlabel="Task gain difference (95% paired interval)",ylim=(1.55,-.55))
     paired.grid(axis="x",alpha=.20,linewidth=.6)
+    paired.text(.98,.025,"Gray marks a dose mismatch",transform=paired.transAxes,color="#586477",
+                ha="right",va="bottom",fontsize=9)
     fig.suptitle("Ouro-1.4B at K8 on the matched-dose development comparison")
     for suffix in ("pdf","png"):
         fig.savefig(directory/f"E4_RANK_TIME.{suffix}",dpi=300,facecolor="white")

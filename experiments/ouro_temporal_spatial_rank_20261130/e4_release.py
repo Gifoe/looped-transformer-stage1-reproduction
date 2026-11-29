@@ -23,6 +23,19 @@ def cell_name(cell):
     return f"k{cell['K']}_r{cell['rank']}_q{cell['q']}"
 
 
+def paired_accuracy(first,second,rng):
+    values=[]
+    simulations=[]
+    for task in TASKS[:-1]:
+        delta=np.array([int(y["pred"]==y["gold"])-int(x["pred"]==x["gold"])
+                        for x,y in zip(first[task],second[task],strict=True)])
+        values.append(delta)
+        simulations.append(delta[rng.integers(0,len(delta),(10000,len(delta)))].mean(axis=1))
+    return {"delta_pp":100.*float(np.mean([d.mean() for d in values])),
+            "ci95_pp":(100.*np.quantile(np.mean(simulations,axis=0),[.025,.975])).tolist(),
+            "correct_delta":int(sum(d.sum() for d in values)),"n":sum(len(d) for d in values)}
+
+
 def adjacent_site_effects(stage,k,data,layout,rng):
     result={}
     cells=data["cells"]
@@ -47,12 +60,18 @@ def write_report(path,rows,contrasts,adjacent):
     text=["# E4 空间秩与时序站点的替代检验", "",
           "在同一原生循环深度下校准各臂的平均实际剂量。冻结条件使用同一历史 Rank-1。"
           "训练条件均使用 860 道 ARC 题、840 次更新、batch 4 和种子 42。下表的任务效用是三项候选任务等权平均负损失变化。", "",
-          "| K8 配对对照 | 任务效用差（配对 95% 区间） | Wiki ΔNLL 差 | Wiki KL 差 | 留出平均剂量差 |",
+          "| K8 配对对照 | 任务效用差（配对 95% 区间） | 正确率差 pp（配对 95% 区间） | Wiki ΔNLL 差 | 实测剂量差占目标 |",
           "| --- | ---: | ---: | ---: | ---: |"]
     for name,record in contrasts.items():
         lo,hi=record["paired_ci95"]
-        text.append(f"| {name} | {record['delta_gain']:+.5f} [{lo:+.5f}, {hi:+.5f}] | {record['delta_wiki_nll']:+.5f} | "
-                    f"{record['delta_wiki_kl']:+.5f} | {record['held_development_mean_dose_difference']:+.5f} |")
+        acc=record["paired_accuracy"]
+        alo,ahi=acc["ci95_pp"]
+        flag="达标" if record["within_held_development_dose_tolerance"] else "未达标"
+        gap=record["held_development_dose_gap_fraction"]
+        dose="—" if gap is None else f"{100*gap:+.2f}%"
+        text.append(f"| {name} | {record['delta_gain']:+.5f} [{lo:+.5f}, {hi:+.5f}] | "
+                    f"{acc['delta_pp']:+.2f} [{alo:+.2f}, {ahi:+.2f}] | {record['delta_wiki_nll']:+.5f} | "
+                    f"{dose}（{flag}） |")
     text.extend(["", "## Rank-1 随站点数变化", "",
                  "| 深度 | 状态 | 站点数 | 实际剂量 | 任务效用收益 | Wiki ΔNLL |",
                  "| ---: | --- | ---: | ---: | ---: | ---: |"])
@@ -71,7 +90,9 @@ def write_report(path,rows,contrasts,adjacent):
                         f"{row['held_development_mean_dose_difference']:+.6f} |")
     text.extend(["", "完整表保留每个空间秩、实际站点数和参数开销。`E4_JACOBIAN_PRODUCTS.json` 保存沿原生轨迹的投影导数、"
                  "有限剂量误差和零脉冲差。K4 候选在 E6 完成后由开发数据封存，随后才运行未见深度与正式基准。", "",
-                 "[K8 全网格及两项配对替代对照](E4_RANK_TIME.pdf)。虚线单元格表示校准阶段未达到剂量公差。", ""])
+                 "两个配对差值均为多站点 Rank-1 减去单站点高秩。剂量公差为共同校准目标的 2%。"
+                 "[K8 全网格及两项配对替代对照](E4_RANK_TIME.pdf)。虚线单元格表示校准阶段未达到剂量公差。"
+                 "灰色配对区间表示至少一个剂量检查未通过。", ""])
     path.write_text("\n".join(text),encoding="utf-8")
 
 
@@ -127,11 +148,19 @@ def package(results,atlas,log,out):
                         **{f"{task}_correct":m["details"][task]["correct"] for task in TASKS[:-1]}})
             if stage=="trained" and k==8:
                 rng=np.random.default_rng(SEED)
+                rng_accuracy=np.random.default_rng(SEED)
                 for q in (2,4):
                     left=f"r1q{q}_minus_r{q}q1"
                     a,b=(data["cells"][name]["calibrated_rows"] for name in (f"k8_r{q}_q1",f"k8_r1_q{q}"))
                     ci,repairs=paired_utility(a,b,rng)
-                    contrasts[left]={**report["K8_rank_time_contrasts"][left],"paired_ci95":ci,"task_repairs":repairs}
+                    record=report["K8_rank_time_contrasts"][left]
+                    target=data["target_calibration_dose"]
+                    gap=record["held_development_mean_dose_difference"]
+                    fraction=gap/target if target>0. else None
+                    contrasts[left]={**record,"paired_ci95":ci,"task_repairs":repairs,
+                                     "paired_accuracy":paired_accuracy(a,b,rng_accuracy),
+                                     "held_development_dose_gap_fraction":fraction,
+                                     "within_held_development_dose_tolerance":fraction is not None and abs(fraction)<=.02}
     table=out/"E4_RANK_TIME_CELLS.csv"
     with table.open("w",encoding="utf-8",newline="") as source:
         writer=csv.DictWriter(source,fieldnames=list(rows[0]),lineterminator="\n")
