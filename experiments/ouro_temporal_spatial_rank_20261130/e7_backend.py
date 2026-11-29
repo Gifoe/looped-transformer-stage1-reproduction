@@ -157,20 +157,29 @@ def collapse_dose(stats,groups):
     peak=torch.zeros(n,dtype=torch.float64)
     total_peak=torch.zeros(n,dtype=torch.float64)
     verified=True
-    for event in stats["events"]:
-        if not event:
-            continue
-        totals=event["totals"]
-        rows=event.get("rows")
-        if rows is None:
-            if len(totals)!=n:
-                raise ValueError("V6 evaluated an unexpected inner sequence cardinality")
-            rows=slice(None)
-        dose[rows]+=totals.sum(-1).cpu().double()
-        tokens[rows]+=event["tokens"].cpu()
-        peak[rows]=torch.maximum(peak[rows],event["peak"].cpu().double())
-        total_peak[rows]=torch.maximum(total_peak[rows],totals.amax(-1).cpu().double())
-        verified=verified and event["mask_known"]
+    measured=[event for event in stats["events"] if event]
+    if measured:
+        # Reduce each event on its original device and transfer the compact
+        # traces together. Keep CPU accumulation in the original event order.
+        quantities=torch.cat([torch.stack((e["totals"].sum(-1),e["peak"],e["totals"].amax(-1)))
+                              for e in measured],dim=1).cpu().double()
+        counts=torch.cat([e["tokens"] for e in measured]).cpu()
+        start=0
+        for event in measured:
+            size=len(event["totals"])
+            rows=event.get("rows")
+            if rows is None:
+                if size!=n:
+                    raise ValueError("V6 evaluated an unexpected inner sequence cardinality")
+                rows=slice(None)
+            stop=start+size
+            sums,max_single,max_total=quantities[:,start:stop]
+            dose[rows]+=sums
+            tokens[rows]+=counts[start:stop]
+            peak[rows]=torch.maximum(peak[rows],max_single)
+            total_peak[rows]=torch.maximum(total_peak[rows],max_total)
+            verified=verified and event["mask_known"]
+            start=stop
     result=[]
     for a,b,c,d in zip(dose.split(groups),tokens.split(groups),peak.split(groups),total_peak.split(groups),strict=True):
         result.append({"normalized_dose_mean":float(a.sum()/b.sum()) if int(b.sum()) else 0.,

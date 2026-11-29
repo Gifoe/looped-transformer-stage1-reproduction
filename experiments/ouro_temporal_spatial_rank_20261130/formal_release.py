@@ -97,7 +97,8 @@ def prediction_bundle(root,arm,summary,panels,out,mode):
             if lock["panels"][name]!=expected_lock:
                 raise ValueError(f"E7 lock no longer binds the full ordered payload of {name}")
         path=directory/name
-        by_task[name]=validate_panel(path,panel,summary["tasks"][name],{"arm":arm,"kind":kind,"mode":score,**common},batch)
+        requested={"request_batch_size":batch} if not base else {}
+        by_task[name]=validate_panel(path,panel,summary["tasks"][name],{"arm":arm,"kind":kind,"mode":score,**common,**requested},batch)
         extras.update({f"{name}/{p.name}":p for p in path.glob("*.json")})
     archive(out,extras)
     return by_task
@@ -208,6 +209,11 @@ def run_e8(args,panels):
         if identity(summary)["sha256"]!=report["source_sha256"][summary.relative_to(args.e8).as_posix()]:
             raise ValueError(f"E8 mechanism changed after aggregation for {name}")
         archive(args.output/name/"MECHANISM.tar.gz",{p.relative_to(base).as_posix():p for p in base.rglob("*.json")})
+    packing=args.archive/"E8_HUGINN_GENERATION_PACKING.json"
+    dut=SimpleNamespace(name="huginn-0125",kind="huginn")
+    if json_read(packing)["locked_request_window"]!=batch_size(dut,"generate",64):
+        raise ValueError("E8 Huginn generation release differs from the frozen request packing")
+    shutil.copy2(packing,args.output/packing.name)
     shutil.copy2(args.log,args.output/args.log.name)
     return {"nonbase_depth_panels":anchors,"weight_identity":weight_checks,"base_reuse":"../e7/E7_RELEASE.json"}
 

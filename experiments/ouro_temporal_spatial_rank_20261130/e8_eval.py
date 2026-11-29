@@ -19,6 +19,7 @@ from temporal import Write
 
 OLD_WEIGHT={"ouro-2.6b":"rank1_t1.pt","ouro-1.4b-thinking":"rank1_t1.pt",
             "ouro-2.6b-thinking":"rank1_t1.pt","huginn-0125":"rank1_huginn.pt"}
+HUGINN_GENERATION_WINDOW=128
 
 
 def historical_arm(args,backend):
@@ -70,6 +71,10 @@ def models(args,backend,freeze,anchor):
 
 def batch_size(backend,kind,original):
     if backend.kind=="huginn":
+        if kind=="generate":
+            # Only the length-bucketing window grows. The native decoder
+            # retains its per-group cache limit and same-length input policy.
+            return HUGINN_GENERATION_WINDOW
         return min(original,16 if kind=="mc" else 8)
     if backend.name=="ouro-2.6b":
         return min(original,{"cloze":20,"wg":20,"mc":32}.get(kind,original))
@@ -88,7 +93,7 @@ def eval_one(args,backend,config,arm,weight):
             sub=population[start:start+size]
             path=root/f"batch_{start:06d}.json"
             keys={"arm":arm.name,"backbone":args.backbone,"revision":args.revision,"depth":backend.default_depth,
-                  "kind":kind,"mode":mode,"controller_sha256":weight}
+                  "kind":kind,"mode":mode,"controller_sha256":weight,"request_batch_size":size}
             if path.exists():
                 prior=json_read(path)
                 if any(prior.get(k)!=v for k,v in keys.items()) or [r["id"] for r in prior["rows"]]!=[str(r["id"]) for r in sub]:

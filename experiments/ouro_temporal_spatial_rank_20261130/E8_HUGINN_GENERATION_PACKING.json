@@ -1,0 +1,23 @@
+{
+  "model_revision": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+  "phase": "before_E8_model_outcomes",
+  "measurement": "Tokenize the existing full E7 generation prompts with the pinned Huginn tokenizer, truncate to 1536, then build exact-length decoder groups in each sequential request window.",
+  "decoder_rows_per_group_max": 8,
+  "decoder_cache_tokens_per_group_max": 4096,
+  "window_sizes_compared": [8, 64, 128],
+  "locked_request_window": 128,
+  "decode_groups": {
+    "mmlu_pro_generated": [11696, 10417, 9305],
+    "gsm8k": [1247, 874, 644],
+    "svamp": [279, 151, 106],
+    "math500": [490, 394, 319],
+    "squad_v6_first1000": [798, 606, 560],
+    "squad_full": [9072, 7520, 6604],
+    "prontoqa_6": [362, 116, 94],
+    "prontoqa_8": [378, 127, 97],
+    "prontoqa_12": [387, 131, 98],
+    "total": [24709, 20336, 17827]
+  },
+  "decoder_step_upper_bounds": [948024, 725176, 593296],
+  "notes": "The counts precede EOS and matched-prefix reuse. They count scheduling groups and capped steps, without any wall-time claim. All Huginn arms use identical grouping and matched random initial states. Prediction IDs stay in source order. Prompt, cap, stopping rules, and KV cache group limit remain fixed."
+}
