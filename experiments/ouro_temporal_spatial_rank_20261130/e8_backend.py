@@ -16,6 +16,24 @@ from v6_wave3_generation_and_12bench import patch_ouro_kv_cache
 
 
 HUGINN_DEPTHS=(8,16,32)
+HUGINN_CACHE_TOKENS=4096
+HUGINN_DECODE_ROWS=8
+
+
+def huginn_prompt_ids(tokenizer,prompt):
+    return tokenizer(prompt,add_special_tokens=False,truncation=True,max_length=1536)["input_ids"]
+
+
+def huginn_decode_groups(lengths,max_new):
+    by_length=defaultdict(list)
+    for i,width in enumerate(lengths):
+        if width<=0 or width+max_new>HUGINN_CACHE_TOKENS:
+            raise ValueError("Huginn prompt cannot fit its fixed decode cache")
+        by_length[width].append(i)
+    for width,indices in by_length.items():
+        slab=min(HUGINN_DECODE_ROWS,HUGINN_CACHE_TOKENS//(width+max_new))
+        for start in range(0,len(indices),slab):
+            yield indices[start:start+slab]
 
 
 def verify_snapshot(key,snapshot,revision):
@@ -285,39 +303,34 @@ class CrossBackend(OfficialBackend):
     def generate_huginn(self,prompts,net,max_new,stop_strings):
         # Official Raven attention ignores its external padding argument. Bucket by exact token length.
         tok=self.tokenizer
-        buckets=defaultdict(list)
-        for pos,text in enumerate(prompts):
-            ids=tok(text,add_special_tokens=False,truncation=True,max_length=1536)["input_ids"]
-            buckets[len(ids)].append((pos,ids))
+        tokens=[huginn_prompt_ids(tok,text) for text in prompts]
         cache_type=sys.modules[type(self.model).__module__].HuginnStaticCache
         config=self.model.config
         out=[None]*len(prompts)
-        for width,examples in buckets.items():
-            slab=max(1,min(8,4096//(width+max_new)))
-            for start in range(0,len(examples),slab):
-                members=examples[start:start+slab]
-                incoming=torch.tensor([ids for _,ids in members],device=self.device)
-                rr=torch.arange(len(members),device=self.device)
-                rows=torch.tensor([i for i,_ in members])
-                cache=cache_type(max_length=width+max_new,max_num_steps=4+4*self.default_depth,
-                                 num_heads=config.num_key_value_heads,hidden_dim=self.d//config.num_attention_heads,
-                                 batch_size=len(members),device=self.device,dtype=torch.bfloat16)
-                pos=torch.arange(width,device=self.device)
-                done=torch.zeros(len(members),dtype=torch.bool,device=self.device)
-                generated=[]
-                for step in range(max_new):
-                    predictor=(rr,rr.new_full(rr.shape,incoming.shape[1]-1))
-                    mask=torch.ones_like(incoming,dtype=torch.bool)
-                    logits=self.huginn_forward(incoming,self.default_depth,net,mask,predictor,42+step,
-                                               cache=cache,cache_position=pos,rows=rows)
-                    next_ids=logits.argmax(-1).masked_fill(done,tok.eos_token_id)
-                    generated.append(next_ids)
-                    done|=next_ids==tok.eos_token_id
-                    if bool(done.all()):
-                        break
-                    incoming=next_ids[:,None]
-                    pos=rr.new_tensor([width+step])
-                sequences=torch.stack(generated,dim=1).tolist()
-                for row,ids in zip(rows.tolist(),sequences,strict=True):
-                    out[row]=finish_text(tok,ids,stop_strings)
+        for group in huginn_decode_groups(map(len,tokens),max_new):
+            width=len(tokens[group[0]])
+            incoming=torch.tensor([tokens[i] for i in group],device=self.device)
+            rr=torch.arange(len(group),device=self.device)
+            rows=torch.tensor(group)
+            cache=cache_type(max_length=width+max_new,max_num_steps=4+4*self.default_depth,
+                             num_heads=config.num_key_value_heads,hidden_dim=self.d//config.num_attention_heads,
+                             batch_size=len(group),device=self.device,dtype=torch.bfloat16)
+            pos=torch.arange(width,device=self.device)
+            done=torch.zeros(len(group),dtype=torch.bool,device=self.device)
+            generated=[]
+            for step in range(max_new):
+                predictor=(rr,rr.new_full(rr.shape,incoming.shape[1]-1))
+                mask=torch.ones_like(incoming,dtype=torch.bool)
+                logits=self.huginn_forward(incoming,self.default_depth,net,mask,predictor,42+step,
+                                           cache=cache,cache_position=pos,rows=rows)
+                next_ids=logits.argmax(-1).masked_fill(done,tok.eos_token_id)
+                generated.append(next_ids)
+                done|=next_ids==tok.eos_token_id
+                if bool(done.all()):
+                    break
+                incoming=next_ids[:,None]
+                pos=rr.new_tensor([width+step])
+            sequences=torch.stack(generated,dim=1).tolist()
+            for row,ids in zip(group,sequences,strict=True):
+                out[row]=finish_text(tok,ids,stop_strings)
         return out

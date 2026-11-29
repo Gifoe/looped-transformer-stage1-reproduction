@@ -1,5 +1,7 @@
 """Run all E7 panels with one set of frozen directions for an E8 backbone."""
 import argparse
+from hashlib import sha256
+import json
 from pathlib import Path
 from statistics import mean
 
@@ -9,17 +11,17 @@ import torch
 from e1_atlas import atomic, json_read
 from e5_protocol import load_frozen
 from e7_backend import TimedWrite
-from e7_eval import Arm, NATIVE, OFFICIAL, batches, reduce_task, reuse_prefix, score_choice, score_generation, wiki_scores
+from e7_eval import (Arm, GENERATE, MEASURED, NATIVE, OFFICIAL, batches, generation_prompt, reduce_task,
+                     reuse_prefix, score_choice, score_generation, wiki_scores)
 from e7_report import pairing, predictions, wiki_pair
 from e8_archive import BACKBONES, BASE, LEGACY_COMMIT
-from e8_backend import CrossBackend
+from e8_backend import CrossBackend, HUGINN_CACHE_TOKENS, HUGINN_DECODE_ROWS, huginn_decode_groups, huginn_prompt_ids
 from e8_fit import ARMS, FIXW, TEMPORAL, RankOne, digest, old_site
 from temporal import Write
 
 
 OLD_WEIGHT={"ouro-2.6b":"rank1_t1.pt","ouro-1.4b-thinking":"rank1_t1.pt",
             "ouro-2.6b-thinking":"rank1_t1.pt","huginn-0125":"rank1_huginn.pt"}
-HUGINN_GENERATION_WINDOW=128
 
 
 def historical_arm(args,backend):
@@ -69,16 +71,69 @@ def models(args,backend,freeze,anchor):
         yield history
 
 
-def batch_size(backend,kind,original):
+def batch_size(backend,kind,original,population_size):
     if backend.kind=="huginn":
         if kind=="generate":
-            # Only the length-bucketing window grows. The native decoder
-            # retains its per-group cache limit and same-length input policy.
-            return HUGINN_GENERATION_WINDOW
+            return population_size
         return min(original,16 if kind=="mc" else 8)
     if backend.name=="ouro-2.6b":
         return min(original,{"cloze":20,"wg":20,"mc":32}.get(kind,original))
     return original
+
+
+def full_huginn_generation(backend,arm,task,mode,population,root,identity):
+    cap,_=GENERATE[mode]
+    lengths=[]
+    prompt_hash=sha256()
+    ordered_ids=[str(row["id"]) for row in population]
+    for row in population:
+        tokens=huginn_prompt_ids(backend.tokenizer,generation_prompt(row,mode))
+        lengths.append(len(tokens))
+        prompt_hash.update(json.dumps([str(row["id"]),tokens],separators=(",",":")).encode())
+    groups=list(huginn_decode_groups(lengths,cap))
+    plan={"layout":"full_task_exact_length","task":task,"mode":mode,"count":len(ordered_ids),"max_new_tokens":cap,
+          "max_cache_tokens":HUGINN_CACHE_TOKENS,"max_parallel_rows":HUGINN_DECODE_ROWS,"first_decode_seed":42,
+          "prompt_token_sha256":prompt_hash.hexdigest(),"groups":groups}
+    plan_path=root/"GENERATION_GROUPS.json"
+    if plan_path.exists() and json_read(plan_path)!=plan:
+        raise ValueError(f"E8 Huginn request layout changed for {task}")
+    if not plan_path.exists():
+        atomic(plan_path,plan)
+    identity={**identity,"generation_plan_sha256":digest(plan_path)}
+    final=root/"batch_000000.json"
+    if final.exists():
+        previous=json_read(final)
+        if any(previous.get(k)!=v for k,v in identity.items()) or [r["id"] for r in previous["rows"]]!=ordered_ids:
+            raise ValueError(f"E8 Huginn final predictions no longer match {task}")
+        return
+    chunks=root/"groups"
+    chunks.mkdir(exist_ok=True)
+    merged=[None]*len(population)
+    total={k:0 for k in MEASURED}
+    for index,group in enumerate(groups):
+        file=chunks/f"group_{index:06d}.json"
+        scope={**identity,"positions":group}
+        if file.exists():
+            record=json_read(file)
+            if any(record.get(k)!=v for k,v in scope.items()):
+                raise ValueError(f"E8 Huginn resume inputs differ at {file}")
+        else:
+            rows,cost=score_generation(backend,arm,[population[i] for i in group],mode)
+            record={**scope,"rows":rows,"cost":cost}
+            atomic(file,record)
+        for i,row in zip(group,record["rows"],strict=True):
+            if merged[i] is not None or row["id"]!=ordered_ids[i]:
+                raise ValueError(f"E8 generated an unexpected or duplicate row at {task}/{i}")
+            merged[i]=row
+        if record["cost"].keys()!=total.keys():
+            raise ValueError(f"E8 Huginn group has incomplete measured cost at {file}")
+        for field,value in record["cost"].items():
+            total[field]=max(total[field],value) if field=="peak_device_bytes" else total[field]+value
+        if (index+1)%64==0 or index+1==len(groups):
+            print("E8_HUGINN_GENERATION_GROUP",backend.default_depth,arm.name,task,index+1,len(groups),flush=True)
+    if any(row is None for row in merged):
+        raise ValueError(f"Incomplete E8 Huginn predictions for {task}")
+    atomic(final,{**identity,"rows":merged,"cost":total})
 
 
 def eval_one(args,backend,config,arm,weight):
@@ -88,12 +143,15 @@ def eval_one(args,backend,config,arm,weight):
             continue
         root=args.output/arm.name/task
         root.mkdir(parents=True,exist_ok=True)
-        size=batch_size(backend,kind,initial)
-        for start in range(0,len(population),size):
+        size=batch_size(backend,kind,initial,len(population))
+        keys={"arm":arm.name,"backbone":args.backbone,"revision":args.revision,"depth":backend.default_depth,
+              "kind":kind,"mode":mode,"controller_sha256":weight,"request_batch_size":size}
+        huginn_grouped=kind=="generate" and backend.kind=="huginn"
+        if huginn_grouped:
+            full_huginn_generation(backend,arm,task,mode,population,root,keys)
+        for start in (() if huginn_grouped else range(0,len(population),size)):
             sub=population[start:start+size]
             path=root/f"batch_{start:06d}.json"
-            keys={"arm":arm.name,"backbone":args.backbone,"revision":args.revision,"depth":backend.default_depth,
-                  "kind":kind,"mode":mode,"controller_sha256":weight,"request_batch_size":size}
             if path.exists():
                 prior=json_read(path)
                 if any(prior.get(k)!=v for k,v in keys.items()) or [r["id"] for r in prior["rows"]]!=[str(r["id"]) for r in sub]:

@@ -11,6 +11,7 @@ from e1_atlas import atomic, json_read
 from e7_eval import CORE_NAMES, NATIVE, TEMPORAL, batches
 from e7_report import PEFT_NAMES, SPATIAL_NAMES, V6_REFIT_NAMES
 from e8_archive import BACKBONES, BASE
+from e8_backend import HUGINN_CACHE_TOKENS, HUGINN_DECODE_ROWS
 from e8_eval import OLD_WEIGHT, batch_size
 from e8_report import cross_model
 
@@ -98,7 +99,17 @@ def prediction_bundle(root,arm,summary,panels,out,mode):
                 raise ValueError(f"E7 lock no longer binds the full ordered payload of {name}")
         path=directory/name
         requested={"request_batch_size":batch} if not base else {}
-        by_task[name]=validate_panel(path,panel,summary["tasks"][name],{"arm":arm,"kind":kind,"mode":score,**common,**requested},batch)
+        grouped=not base and summary["backbone"]=="huginn-0125" and kind=="generate"
+        if grouped:
+            plan_path=path/"GENERATION_GROUPS.json"
+            plan=json_read(plan_path)
+            if (plan["layout"]!="full_task_exact_length" or plan["count"]!=len(pop) or plan["mode"]!=score
+                or any(not 0<len(group)<=HUGINN_DECODE_ROWS for group in plan["groups"])
+                or sorted(i for group in plan["groups"] for i in group)!=list(range(len(pop)))):
+                raise ValueError(f"Incomplete E8 Huginn decoded groups at {path}")
+            requested["generation_plan_sha256"]=identity(plan_path)["sha256"]
+        checked=validate_panel(path,panel,summary["tasks"][name],{"arm":arm,"kind":kind,"mode":score,**common,**requested},batch)
+        by_task[name]=(*checked,requested.get("generation_plan_sha256"))
         extras.update({f"{name}/{p.name}":p for p in path.glob("*.json")})
     archive(out,extras)
     return by_task
@@ -120,7 +131,7 @@ def audit_arms(root,arms,panels,out,stage):
             native=evidence
         elif evidence!=native:
             raise ValueError(f"Formal arms differ in paired gold or input IDs at {root}/{name}")
-        print("FORMAL_PREDICTIONS_ARCHIVED",stage,root.name,name,sum(n for _,n in evidence.values()),flush=True)
+        print("FORMAL_PREDICTIONS_ARCHIVED",stage,root.name,name,sum(n for _,n,_ in evidence.values()),flush=True)
     return native
 
 
@@ -200,7 +211,7 @@ def run_e8(args,panels):
             raise ValueError(f"E8 alternate depth did not reuse the same weights for {name}")
         target=args.output/name/label
         model=SimpleNamespace(name=name,kind=BACKBONES[name][1])
-        resized=[(t,rr,kind,score,batch_size(model,kind,b)) for t,rr,kind,score,b in panels]
+        resized=[(t,rr,kind,score,batch_size(model,kind,b,len(rr))) for t,rr,kind,score,b in panels]
         anchors[f"{name}/{label}"]=audit_arms(part,result["arms"],resized,target/"predictions","E8")
         shutil.copy2(result_path,target/result_path.name)
     for name in report["representative_and_negative_result_diagnostics"]:
@@ -210,8 +221,9 @@ def run_e8(args,panels):
             raise ValueError(f"E8 mechanism changed after aggregation for {name}")
         archive(args.output/name/"MECHANISM.tar.gz",{p.relative_to(base).as_posix():p for p in base.rglob("*.json")})
     packing=args.archive/"E8_HUGINN_GENERATION_PACKING.json"
-    dut=SimpleNamespace(name="huginn-0125",kind="huginn")
-    if json_read(packing)["locked_request_window"]!=batch_size(dut,"generate",64):
+    policy=json_read(packing)
+    if (policy["locked_layout"],policy["decoder_rows_per_group_max"],policy["decoder_cache_tokens_per_group_max"])!=(
+            "full_task_exact_length",HUGINN_DECODE_ROWS,HUGINN_CACHE_TOKENS):
         raise ValueError("E8 Huginn generation release differs from the frozen request packing")
     shutil.copy2(packing,args.output/packing.name)
     shutil.copy2(args.log,args.output/args.log.name)
