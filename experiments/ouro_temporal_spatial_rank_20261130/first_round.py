@@ -13,7 +13,7 @@ GITHUB="https://github.com/Gifoe/looped-transformer-stage1-reproduction"
 TASKS=("arc","csqa","mmlu","wiki")
 CODE={1:("e1_atlas.py","e1_summary.py","run_e1.sh"),2:("e2_geometry.py","e2_summary.py","e2_release.py"),
       3:("e3_fit.py","e3_run.py","e3_release.py"),4:("e4_train.py","e4_transport.py","e4_release.py"),
-      5:("e5_protocol.py","e5_depth.py","e5_item_forecast.py","e5_release.py"),
+      5:("e5_protocol.py","e5_deployment.py","e5_depth.py","e5_item_forecast.py","e5_release.py"),
       6:("e6_supervision.py","e6_mechanism.py","e6_release.py"),7:("e7_eval.py","e7_report.py","formal_release.py"),
       8:("e8_fit.py","e8_eval.py","e8_mechanism.py","e8_report.py","formal_release.py")}
 
@@ -110,6 +110,13 @@ def audit(published):
     candidate=stages["e5"]["controller_sha256"]
     if stages["e7"]["candidate_performance"]["controller_sha256"]!=candidate:
         raise ValueError("The formal evaluation and prospective depth tests used different checkpoints")
+    selection=published.record("results/e5/CANDIDATE_FREEZE.json")
+    measured=stages["e6"]["files"]["E6_K4_DEPLOYMENT_DEVELOPMENT.json"]["sha256"]
+    selected=selection["selection"]
+    expected_peak=stages["e6"]["k4_candidate_physical_peaks"][f"{selected['key']}/{selected['variant']}"]
+    if (selection["development_deployment_sha256"]!=measured
+        or selected["dev_physical_total_token_peak"]!=expected_peak):
+        raise ValueError("The selected candidate does not match its published K4 development dose evidence")
     return stages
 
 
@@ -128,6 +135,7 @@ def synthesize(published,stage):
     mark=lambda ok:"达标" if ok else "未达标"
     text=["# E1–E8 首轮总报告", "",
           f"冻结候选 `{selection['key']}`，版本 `{selection['variant']}`，K4 活跃站点数 {selection['q']}。"
+          f"开发集最大实写剂量 {selection['dev_physical_total_token_peak']:.7f}。"
           f"检查点 SHA-256 `{e7['controller_sha256']}`。报告核验了 [GitHub 上的取证提交]({GITHUB}/commit/{published.revision})。", "",
           "## 性能和部署", "",
           f"Official7 为 {100*e7['official7_macro']:.5f}%，相对历史最强 Rank-1 {mark(e7['beats_best_historical_rank1'])}。"

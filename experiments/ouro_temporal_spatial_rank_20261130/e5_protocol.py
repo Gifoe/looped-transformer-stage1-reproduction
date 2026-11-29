@@ -15,6 +15,24 @@ DEPTHS = tuple(range(1,9))
 SEEN = (2,4,6,8)
 UNSEEN = (3,5,7)
 REVISION = "574fa66cb8bf5abdc979642d01cf2b79b16bfab1"
+PHYSICAL_CAP = .45
+VARIANTS = (("unscaled","full_schedule","unscaled_rows"),
+            ("development_scaled","matched_schedule","calibrated_rows"))
+
+
+def candidate_schedules(dev_table,held):
+    for q in (1,2,3):
+        key=f"k4_r1_q{q}"
+        res=dev_table["cells"][key]
+        for variant,kind,rows in VARIANTS:
+            if {t:[r["id"] for r in res[rows][t]] for t in TASKS}!=held:
+                raise ValueError("K4 candidate development IDs changed")
+            schedule={int(k):float(v) for k,v in res[kind]["schedule"].items() if abs(v)>1e-9}
+            if not schedule:
+                continue
+            if not set(schedule)<=set((1,2,3)) or not sum(abs(v) for v in schedule.values())<=1+1e-8:
+                raise ValueError("Candidate violates the K4 rank/time budget")
+            yield key,variant,schedule
 
 
 def replay_schedule(anchor, depth):
@@ -71,41 +89,40 @@ def freeze(args):
     if lock.exists():
         load_frozen(args.output)
         return
-    val=json_read(args.e4/"trained"/"k4"/"MATCHED_DEVELOPMENT.json")
+    validation_file=args.e4/"trained"/"k4"/"MATCHED_DEVELOPMENT.json"
+    val=json_read(validation_file)
     config=json_read(args.e4/"E4_CONFIG.json")
     cohorts=json_read(args.atlas/"COHORTS.json")
     cal=config["calibration_items_per_task"]
     held={k:v["development"][cal:] for k,v in cohorts.items()}
     budget_nll=compare_nll(args.atlas,held["wiki"])
+    audit_path=args.e6/"E6_K4_DEPLOYMENT_DEVELOPMENT.json"
+    audit=json_read(audit_path)
+    if (audit["development_ids"]!=held or audit["validation_sha256"]!=sha256(validation_file.read_bytes()).hexdigest()
+        or audit["status"]!="E6_K4_DEPLOYMENT_DEVELOPMENT_COMPLETE" or audit["physical_cap"]!=PHYSICAL_CAP):
+        raise ValueError("The K4 development deployment evidence does not match the frozen E4 comparison")
     candidates=[]
-    for q in (1,2,3):
-        key=f"k4_r1_q{q}"
-        for desc,metr,sched,rows in (
-            ("unscaled","full_development","full_schedule","unscaled_rows"),
-            ("development_scaled","matched_dose_development","matched_schedule","calibrated_rows"),
-        ):
-            res=val["cells"][key]
-            if {t:[r["id"] for r in res[rows][t]] for t in TASKS}!=held:
-                raise ValueError("K4 candidate development IDs changed")
-            sched={int(k):float(v) for k,v in res[sched]["schedule"].items() if abs(v)>1e-9}
-            if not sched:
-                # Retain the measured zero intervention in the E4 report.
-                continue
-            l1=sum(abs(v) for v in sched.values())
-            if l1>1+1e-8 or len(sched)>3 or not set(sched)<=set((1,2,3)):
-                raise ValueError("Candidate violates the K4 rank/time budget")
-            summary=res[metr]
-            accuracy=mean(summary["details"][t]["correct"]/len(held[t]) for t in TASKS[:-1])
-            nll=summary["wiki"]["delta_nll"]
-            candidates.append({"key":key,"variant":desc,"q":len(sched),"alpha":sched,
-                               "dev_macro3":accuracy,"dev_gain":summary["equal_task_mean_gain"],
-                               "dev_delta_wiki_nll":nll,"dev_wiki_excess_over_pareto":nll-budget_nll,
-                               "active_l1_mass":l1})
+    for key,variant,schedule in candidate_schedules(val,held):
+        measured=audit["arms"][f"{key}/{variant}"]
+        source=args.e4/"fits"/key/"COMPLETED.pt"
+        if (measured["schedule"]!={str(k):v for k,v in schedule.items()}
+            or measured["weight_sha256"]!=sha256(source.read_bytes()).hexdigest()):
+            raise ValueError("The measured K4 deployment used different operator bytes")
+        metrics=measured["metrics"]
+        accuracy=mean(metrics["details"][t]["correct"]/len(held[t]) for t in TASKS[:-1])
+        nll=metrics["wiki"]["delta_nll"]
+        peak=measured["physical_total_token_peak"]
+        candidates.append({"key":key,"variant":variant,"q":len(schedule),"alpha":schedule,
+                           "dev_macro3":accuracy,"dev_gain":metrics["equal_task_mean_gain"],
+                           "dev_delta_wiki_nll":nll,"dev_wiki_excess_over_pareto":nll-budget_nll,
+                           "dev_physical_total_token_peak":peak,"dev_physical_excess":max(0.,peak-PHYSICAL_CAP),
+                           "active_l1_mass":sum(abs(v) for v in schedule.values())})
     if not candidates:
         raise ValueError("No active learned K4 Rank-1 control to freeze")
     def order(arm):
         excess=arm["dev_wiki_excess_over_pareto"]
-        return (excess<=0.,-max(excess,0.),arm["dev_macro3"],arm["dev_gain"],-arm["q"])
+        physical=arm["dev_physical_excess"]
+        return (physical==0.,-physical,excess<=0.,-max(excess,0.),arm["dev_macro3"],arm["dev_gain"],-arm["q"])
     winner=max(candidates,key=order)
     original=torch.load(args.e4/"fits"/winner["key"]/"COMPLETED.pt",map_location="cpu",weights_only=True)
     st=original["state"]
@@ -121,6 +138,8 @@ def freeze(args):
                  "train_depth":4,"base_revision":REVISION,"selection":winner,
                  "dev_pareto_same_rows_delta_wiki_nll":budget_nll,"dev_candidates":candidates,
                  "strict_dev_fidelity_met":winner["dev_wiki_excess_over_pareto"]<=0.,
+                 "strict_dev_dose_met":winner["dev_physical_excess"]==0.,
+                 "development_deployment_sha256":sha256(audit_path.read_bytes()).hexdigest(),
                  "allocation_parameters":4096+int(winner["key"][-1]),"deployed_nonzero_sites_K4":winner["q"],
                  "controller_sha256":sha256(weights.read_bytes()).hexdigest(),"schedules":schedules,
                  "depth_rule":"linear interpolation in boundary progress with half-up ties; combine collisions",

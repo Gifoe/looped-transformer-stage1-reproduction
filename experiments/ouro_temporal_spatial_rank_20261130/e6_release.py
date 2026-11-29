@@ -86,6 +86,16 @@ def run(args):
     reservation=json_read(reserved)
     s,read,context,gen=(results[k] for k in files)
     dev=s["development_ids"]
+    deployment_path=args.results/"E6_K4_DEPLOYMENT_DEVELOPMENT.json"
+    deployment=json_read(deployment_path)
+    validation=args.e4/"trained"/"k4"/"MATCHED_DEVELOPMENT.json"
+    if (deployment["status"]!="E6_K4_DEPLOYMENT_DEVELOPMENT_COMPLETE" or deployment["development_ids"]!=dev
+        or deployment["validation_sha256"]!=identity(validation)["sha256"] or not deployment["arms"]):
+        raise ValueError("E6 K4 deployment comparison is absent or uses different development rows")
+    for name,arm in deployment["arms"].items():
+        if (any(ids(arm["rows"][t])!=dev[t] for t in TASKS) or arm["physical_total_token_peak"]!=
+            max(row["peak"] for rows in arm["rows"].values() for row in rows)):
+            raise ValueError(f"E6 K4 deployment trace changed for {name}")
     if (s["fixed_sites"]!=list(plan.sites) or read["sites"]!=list(plan.sites)
         or set(s["arms"])!={spec.key for spec in specs} or s["transfer_ids"]!=reservation["transfer_ids"]
         or context["context"]["pairs"]!=reservation["pairs"] or set(read["variants"])!=set(READS)
@@ -152,7 +162,7 @@ def run(args):
                       "mean_native_nll_on_model_text":mean(r["native_nll_on_completion"] for r in rows)}
                      for arm,rows in gen.items()}
     args.output.mkdir(parents=True,exist_ok=True)
-    for path in (*files.values(),args.log,reserved):
+    for path in (*files.values(),args.log,reserved,deployment_path):
         shutil.copy2(path,args.output/path.name)
     bundle=args.output/"E6_CONTROLLER_WEIGHTS.tar.gz"
     tmp=bundle.with_suffix(".partial")
@@ -163,6 +173,7 @@ def run(args):
     report(args.output/"REPORT_ZH.md",training,readings,relevance,generation)
     atomic(args.output/"E6_RELEASE.json",{"status":"COMPLETE_E6","training":training,"read_at_equal_dose":readings,
            "paired_supervision_and_mask_contrasts":fit_pairs,
+           "k4_candidate_physical_peaks":{name:arm["physical_total_token_peak"] for name,arm in deployment["arms"].items()},
            "native_lesions":lesions,"matched_context":relevance,"greedy_continuations":generation,
            "files":{p.name:identity(p) for p in args.output.iterdir() if p.is_file() and p.name!="E6_RELEASE.json"}})
     print("E6_RELEASE_READY",len(training),len(readings),len(pairs),flush=True)

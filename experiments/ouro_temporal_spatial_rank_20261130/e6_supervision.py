@@ -175,6 +175,9 @@ def run(args):
             raise ValueError("Unexpected training population or intervention mask")
         fits[spec.key]=spec,state
         print("E6_SUPERVISION_FIT_READY",spec.key,flush=True)
+    from e5_deployment import audit
+
+    audit(args,model,part(data,args.calibration_items))
     output=evaluate(args,model,arm,data,transfer,fits)
     atomic(args.output/"E6_SUPERVISION_AND_MASKS.json",output)
     print("E6_SUPERVISION_AND_MASKS_COMPLETE",flush=True)
