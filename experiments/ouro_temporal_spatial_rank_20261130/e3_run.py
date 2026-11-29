@@ -1,6 +1,7 @@
 """Calibrate one global amplitude per E3 arm, then evaluate the frozen holdout."""
 import argparse
 from dataclasses import dataclass
+from hashlib import file_digest
 from itertools import product
 from math import isclose
 from pathlib import Path
@@ -301,6 +302,21 @@ def from_arm(arm):
     return Shape.make(coefficients.keys(),list(coefficients.values()),echo), sum(abs(a) for a in coefficients.values())
 
 
+def digest(path):
+    with path.open("rb") as f:
+        return file_digest(f,"sha256").hexdigest()
+
+
+def binding(args):
+    return {"batch":args.batch,"batch_wiki":args.batch_wiki,"base_revision":json_read(args.atlas/"E1_CONFIG.json")["revision"],
+            "best_zero_label_sha256":digest(args.weights/"Best_ZeroLabel_4096.pt"),
+            "plan_inputs_sha256":digest(args.fit)}
+
+
+def inputs_by_task(rows):
+    return {task:[r["id"] for r in vv] for task,vv in rows.items()}
+
+
 @torch.inference_mode()
 def run(args):
     from temporal import Ouro
@@ -311,24 +327,44 @@ def run(args):
         local=json_read(args.fit)
         rows=dev_rows(args)
         confirmation=json_read(args.holdout/"E3_CONFIRMATION_COHORT.json")
-        plan={"status":"E3_PRE_OUTCOME_FREEZE","seed":42,"calibration_ids":{t:[r["id"] for r in x] for t,x in rows.items()},
-              "confirmation_ids":{t:v["ids"] for t,v in confirmation["tasks"].items()},"depths":{},"execution":{}}
-        model=Ouro(args.model)
+        scope={**binding(args),"pareto_source_sha256":digest(args.atlas/"E1_ATLAS_SUMMARY.json"),
+               "dev_payloads_sha256":{t:digest(args.atlas/f"{t}.json") for t in TASKS}}
+        plan={"status":"E3_PRE_OUTCOME_FREEZE","seed":42,"calibration_ids":inputs_by_task(rows),
+              "confirmation_ids":{t:v["ids"] for t,v in confirmation["tasks"].items()},"depths":{},"execution":{},
+              "calibration_binding":scope}
+        checkpoints=args.output.parent/"calibration_checkpoints"
+        checkpoints.mkdir(parents=True,exist_ok=True)
+        model=None
         for k,fit in local["depths"].items():
-            measure=Measure(args,rows,int(k),model=model)
-            plan["depths"][k]=make_plan(measure,args.atlas,int(k),fit)
-            plan["execution"][k]=measure.work
-            del measure
-            print("E3_CALIBRATED",k,plan["execution"][k],flush=True)
+            step=checkpoints/f"K{k}.json"
+            expected={"K":int(k),"scope":scope,"dev_ids":plan["calibration_ids"],"confirmation_ids":plan["confirmation_ids"]}
+            if step.exists():
+                payload=json_read(step)
+                if payload["binding"]!=expected or [v["q"] for v in payload["plans"]]!=[v["q"] for v in fit["candidates"]]:
+                    raise ValueError(f"E3 calibration resume inputs differ at {step}")
+                print("E3_REUSED_CALIBRATION",k,flush=True)
+            else:
+                if model is None:
+                    model=Ouro(args.model)
+                measure=Measure(args,rows,int(k),model=model)
+                payload={"binding":expected,"plans":make_plan(measure,args.atlas,int(k),fit),"execution":measure.work}
+                atomic(step,payload)
+                del measure
+                print("E3_CALIBRATED",k,payload["execution"],flush=True)
+            plan["depths"][k]=payload["plans"]
+            plan["execution"][k]=payload["execution"]
         atomic(args.output,plan)
     else:
         lock=json_read(args.fit)
         if lock["status"]!="E3_PRE_OUTCOME_FREEZE":
             raise ValueError("E3 confirmation requires sealed calibration and forecasts")
         rows={task:json_read(args.holdout/f"{task}.json") for task in TASKS}
-        if {task:[r["id"] for r in vv] for task,vv in rows.items()}!=lock["confirmation_ids"]:
+        if inputs_by_task(rows)!=lock["confirmation_ids"]:
             raise ValueError("Reserved E3 identities differ from the calibration lock")
         args.output.mkdir(parents=True,exist_ok=True)
+        checkpoints=args.output/"per_arm"
+        checkpoints.mkdir(exist_ok=True)
+        scope={**binding(args),"heldout_payloads_sha256":{t:digest(args.holdout/f"{t}.json") for t in TASKS}}
         model=None
         for k,pairs in lock["depths"].items():
             measure=None
@@ -336,19 +372,31 @@ def run(args):
                 file=args.output/f"e3_k{k}_q{p['q']}.json"
                 if file.exists():
                     old=json_read(file)
-                    if old["lock"] != p or {task:[r["id"] for r in vv] for task,vv in old["native"].items()} != lock["confirmation_ids"]:
+                    if (old["lock"]!=p or old["binding"]!=scope or inputs_by_task(old["native"])!=lock["confirmation_ids"] or
+                        set(old["arms"])!=set(p["arms"]) or any(inputs_by_task(a["rows"])!=lock["confirmation_ids"]
+                                                                  for a in old["arms"].values())):
                         raise ValueError(f"E3 resume lock differs for {file}")
                     continue
                 if model is None:
                     model=Ouro(args.model)
                 if measure is None:
                     measure=Measure(args,rows,int(k),model=model)
-                payload={"depth":int(k),"q":p["q"],"lock":p,"native":measure.native,"arms":{}}
+                payload={"depth":int(k),"q":p["q"],"lock":p,"native":measure.native,"binding":scope,"arms":{}}
                 for method,arm in p["arms"].items():
-                    shape,gain=from_arm(arm)
-                    rr=measure.run(shape,gain)
-                    payload["arms"][method]={"summary":{t:outcomes(x,t) for t,x in rr.items()},
-                                             "gain":utility(rr),"fidelity":fidelity(rr),"rows":rr}
+                    dest=checkpoints/f"K{k}_q{p['q']}_{method}.json"
+                    arm_lock={"K":int(k),"q":p["q"],"name":method,"schedule":arm,"scope":scope}
+                    if dest.exists():
+                        saved=json_read(dest)
+                        if saved["binding"]!=arm_lock or inputs_by_task(saved["result"]["rows"])!=lock["confirmation_ids"]:
+                            raise ValueError(f"E3 arm resume differs for {dest}")
+                        report=saved["result"]
+                    else:
+                        shape,gain=from_arm(arm)
+                        rr=measure.run(shape,gain)
+                        report={"summary":{t:outcomes(x,t) for t,x in rr.items()},"gain":utility(rr),"fidelity":fidelity(rr),"rows":rr}
+                        atomic(dest,{"binding":arm_lock,"result":report})
+                        print("E3_CONFIRMED_ARM",k,p["q"],method,flush=True)
+                    payload["arms"][method]=report
                 atomic(file,payload)
                 print("E3_CONFIRMED",k,p["q"],flush=True)
             del measure

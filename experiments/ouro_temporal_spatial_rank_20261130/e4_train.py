@@ -14,7 +14,7 @@ import torch.nn.functional as F
 
 from e1_atlas import TASKS, atomic, json_read
 from e3_fit import fit_linear_kl
-from e3_run import Measure, Shape, fidelity, find_gain, mean_dose, utility
+from e3_run import Measure, Shape, digest, fidelity, find_gain, mean_dose, utility
 from e2_summary import outcomes
 from temporal import Ouro, controls
 
@@ -181,6 +181,9 @@ def fit(model, teacher, order, arm, path, archive, fixed_cap, *, supervision="ps
     seen,logs,start_at,tokens,t_elapsed=0,[],0,0,0.
     if resume.exists():
         state=torch.load(resume,map_location="cpu",weights_only=True)
+        if (state["lock"]!=lock or not 0<state["step"]<=STEPS or len(state["logs"])!=state["step"] or
+            state["seen"]!=state["step"]*BATCH or state["padded_token_loops"]<=0):
+            raise ValueError(f"Invalid optimizer resume state for {arm.key}")
         net.load_state_dict(state["weights"])
         optimizer.load_state_dict(state["optimizer"])
         logs,start_at,seen,tokens,t_elapsed=(state[k] for k in ("logs","step","seen","padded_token_loops","elapsed"))
@@ -217,7 +220,7 @@ def fit(model, teacher, order, arm, path, archive, fixed_cap, *, supervision="ps
                       "mean_last_update_token_dose":float(doses.mean()),
                       "last_update_dose_max":float(doses.max()),"seen":seen,"padded_token_loops":tokens,
                       "elapsed":elapsed}
-                state={"weights":{k:v.detach().cpu() for k,v in net.state_dict().items()},"optimizer":optimizer.state_dict(),
+                state={"lock":lock,"weights":{k:v.detach().cpu() for k,v in net.state_dict().items()},"optimizer":optimizer.state_dict(),
                        "logs":logs,"step":step,"seen":seen,"padded_token_loops":tokens,"elapsed":elapsed}
                 save_weights(resume,state)
                 print("E4_TRAIN",arm.key,json.dumps(last),flush=True)
@@ -295,6 +298,12 @@ def metrics(rows):
 def reduce_grid(output,layout):
     report={"planned_cells": [arm.receipt() for arm in layout],
             "K4_final_candidate_frozen":False,"cohort":"development","stages":{}}
+    transport=json_read(output/"E4_JACOBIAN_PRODUCTS.json")
+    if (transport["status"]!="E4_PROJECTED_JACOBIAN_PRODUCTS_COMPLETE" or
+        set(transport["depths"])!={"4","8"} or any(set(tasks)!=set(TASKS)
+            for arms in transport["depths"].values() for tasks in arms.values())):
+        raise ValueError("E4 is missing actual-trajectory Jacobian products")
+    report["projected_jacobian_products"]=transport
     for label in ("frozen","trained"):
         stage={}
         for k in (8,4):
@@ -371,6 +380,20 @@ def run(args):
     for arm in layout:
         fit(model,teacher,order,arm,args.output/"fits"/arm.key,archive,args.budget)
     compare(args,model,data,layout,args.budget,False)
+    from e4_transport import run as transport
+
+    old=controls(args.weights,model.device)["Best_ZeroLabel_4096"]
+    old_identity=digest(args.weights/"Best_ZeroLabel_4096.pt")
+    operators={}
+    for k,key in ((4,"k4_r1_q2"),(8,"k8_r1_q4")):
+        spec=next(a for a in layout if a.key==key)
+        path=args.output/"fits"/key/"COMPLETED.pt"
+        saved=torch.load(path,map_location="cpu",weights_only=True)
+        op=SpatialWrites(spec.rank,spec.init).to(model.device).requires_grad_(False).eval()
+        op.load_state_dict(saved["state"])
+        operators[k]=[("archived",old,old_identity),(key,op,digest(path))]
+    transport(args.output,model,data,e1,{"base_revision":json_read(args.atlas/"E1_CONFIG.json")["revision"],
+                                       "atlas_source_sha256":{t:digest(args.atlas/f"{t}.json") for t in TASKS}},operators)
     reduce_grid(args.output,layout)
     print("E4_FIXED_AND_TRAINED_GRID_COMPLETE",flush=True)
 
