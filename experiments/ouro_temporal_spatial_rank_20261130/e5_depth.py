@@ -13,6 +13,7 @@ from e1_atlas import TASKS, atomic, json_read, make_pack, score
 from e2_geometry import update_metrics
 from e2_summary import outcomes
 from e4_train import Cell, SpatialWrites, fit, load_arc_encoder, training_batches
+from e5_item_forecast import freeze_predictions, score_predictions
 from e5_protocol import DEPTHS, SEEN, UNSEEN, load_frozen
 from temporal import Ouro, Write
 
@@ -135,13 +136,21 @@ def measure(args,model,bank,plan,op,depths,directory,*,name,derivatives=False,co
                 native=[dict(x,gain_in_native_objective=0.) for x in native]
                 lp0=F.log_softmax(z,-1)
                 block={"native":{"rows":native,"seconds":elapsed,"peak_device_bytes":peak},"site_probes":{}}
+                equivalent={}
                 for label in ARMS:
                     mix=plan[k][label]
+                    key=tuple(sorted(mix.items())) if label!="fixed_original_site" else None
+                    if key is not None and key in equivalent:
+                        source=equivalent[key]
+                        block[label]={**block[source],"reused_identical_operator":source}
+                        continue
                     r,se,mem,ab=finite_forward(model,pack,items,k,label,mix,op,lp0,native,task,
                                               anchor if label=="fixed_original_site" and k>=2 else None)
                     if not mix:
                         se,mem=elapsed,peak
                     block[label]={"rows":r,"seconds":se,"peak_device_bytes":mem,"alpha":mix,"exact_origin":ab}
+                    if key is not None:
+                        equivalent[key]=label
                 if controls is not None:
                     baseline={max(0,k-1):1.}
                     label="independent_old_rule_refit"
@@ -341,35 +350,44 @@ def plot_curves(outcome,directory):
     return output
 
 
+def existing_forecast(target,lock):
+    frozen=json_read(target)
+    if (frozen["protocol"]!="E5_DIRECT_PRE_OUTCOME" or frozen["controller_sha256"]!=lock["controller_sha256"] or
+        frozen["unseen_depths"]!=list(UNSEEN) or frozen["timestamp_ns"]<lock["created_unix_ns"] or
+        frozen.get("input_conditioned",{}).get("protocol")!="text_features_seen_depth_ridge_residual"):
+        raise ValueError("E5 forecast does not match its pre-outcome prediction and controller lock")
+    return frozen
+
+
 def run(args):
     lock,data,plan=load_frozen(args.freeze)
     args.output.mkdir(parents=True,exist_ok=True)
     target=args.output/"E5_PRE_OUTCOME_FORECAST.json"
-    model=Ouro(args.model)
-    op=Write("frozen_e5",data["w"].to(model.device),data["u"].to(model.device))
     if args.phase=="forecast":
         if target.exists():
-            if json_read(target)["controller_sha256"]!=lock["controller_sha256"]:
-                raise ValueError("E5 forecast binds different weights")
+            existing_forecast(target,lock)
+            print("E5_PRE_OUTCOME_FORECAST_COMPLETE",flush=True)
             return
+        model=Ouro(args.model)
+        op=Write("frozen_e5",data["w"].to(model.device),data["u"].to(model.device))
         bank=development(args.atlas,args.forecast_items)
         directory=args.output/"seen_depth_fit"
         measure(args,model,bank,plan,op,SEEN,directory,name="seen_depth_fit",derivatives=True)
         result=gather(bank,directory,SEEN,("native",*ARMS),"seen_depth_fit",with_probes=True)
+        forecast=make_forecast(lock,plan,result)
+        condition=freeze_predictions(bank,confirmation(args.atlas,args.reserve),SEEN,UNSEEN,ARMS,result,forecast)
         atomic(target,{"protocol":"E5_DIRECT_PRE_OUTCOME","controller_sha256":lock["controller_sha256"],
                        "trained_K":4,"seen_depths":list(SEEN),"unseen_depths":list(UNSEEN),
                        "timestamp_ns":time.time_ns(),"uses_new_depth_trajectories":False,
                        "calibration_ids":{t:[r["id"] for r in items] for t,items in bank.items()},
-                       "predictions":make_forecast(lock,plan,result)})
+                       "predictions":forecast,"input_conditioned":condition})
         print("E5_PRE_OUTCOME_FORECAST_COMPLETE",flush=True)
         return
     if not target.exists():
         raise ValueError("Cannot score any unseen depth before a frozen numeric forecast")
-    frozen=json_read(target)
-    if frozen["protocol"]!="E5_DIRECT_PRE_OUTCOME" or frozen["controller_sha256"]!=lock["controller_sha256"] or (
-        frozen["unseen_depths"]!=list(UNSEEN) or frozen["timestamp_ns"]<lock["created_unix_ns"]
-    ):
-        raise ValueError("Unseen depth evaluation does not match its pre-outcome forecast")
+    frozen=existing_forecast(target,lock)
+    model=Ouro(args.model)
+    op=Write("frozen_e5",data["w"].to(model.device),data["u"].to(model.device))
     control=train_controls(args,model)
     default_archive=args.reserve.with_name("e5_archive")
     archive=args.archived_controls or (default_archive if default_archive.is_dir() else None)
@@ -379,9 +397,13 @@ def run(args):
         directory=args.output/bank_name
         measure(args,model,bank,plan,op,DEPTHS,directory,name=bank_name,controls=control,archived=historical)
         evaluated[bank_name]=gather(bank,directory,DEPTHS,OUTPUT_ARMS,bank_name,archive_depths=historical)
+    item_scores=score_predictions(frozen["input_conditioned"],frozen["predictions"],evaluated,UNSEEN,ARMS)
+    atomic(args.output/"E5_ITEM_FORECAST_RESULTS.json",{"status":"E5_FROZEN_ITEM_FORECAST_SCORED",
+                "controller_sha256":lock["controller_sha256"],"metrics":item_scores})
     atomic(args.output/"E5_DEPTH_SUMMARY.json",{"frozen_selection":lock["selection"],"depth_curves":evaluated,
             "accuracy_and_device_time_curves":plot_curves(evaluated,args.output),
             "prediction_errors":score_forecasts(frozen["predictions"],evaluated),
+            "input_conditioned_prediction_errors":item_scores,
             "archived_original_same_depth_weights":{"source_git_commit":"e4d2d219a995b0380b875da547f2db3f40353e8d",
                                                      "K":list(historical)},
             "K8_had_even_depth_mechanism_calibration":True,
