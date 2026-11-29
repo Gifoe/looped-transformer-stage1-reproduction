@@ -34,4 +34,6 @@ E3 writes each completed calibration depth and each confirmation arm atomically.
 
 ## First-round gate
 
+`publish_releases.py` can follow the completed server manifests and push each release to this research branch. It expects an external Python SSH transport exposing `connect()` and an explicit server work directory. The transport stays outside the repository. The publisher verifies the copied bytes, the Git objects and the GitHub branch before it confirms each upload.
+
 After publishing the complete E1–E8 result bundles, run `python first_round.py --revision HEAD --output FIRST_ROUND_REPORT_ZH.md` from the experiment directory. It reads the verified GitHub revision, checks the released experiment artifacts and verifies that the depth forecast and formal evaluation use the same frozen checkpoint. Publish the resulting synthesis before starting the open iteration. The independent Bank B inputs stay sealed for the final candidate.
