@@ -153,8 +153,13 @@ def synthesize(published,stage):
           f"有 {sum(r['paired_utility_ci95'][1]<0. for r in primary)} 组全为负。{citations[2]}", ""]
     for name,row in stage["e4"]["matched_rank_time_contrasts"].items():
         lo,hi=row["paired_ci95"]
+        accuracy=row["paired_accuracy"]
+        accuracy_lo,accuracy_hi=accuracy["ci95_pp"]
+        dose_gap=100*row["held_development_dose_gap_fraction"]
         text.extend([f"E4 `{name}` 的任务效用差为 {row['delta_gain']:+.5f}，配对区间 [{lo:+.5f}, {hi:+.5f}]，"
-                     f"实际剂量差 {row['held_development_mean_dose_difference']:+.6f}。{citations[3]}", ""])
+                     f"正确率差为 {accuracy['delta_pp']:+.2f} pp，配对区间 [{accuracy_lo:+.2f}, {accuracy_hi:+.2f}]。"
+                     f"留出样本的平均实际剂量差占共同目标 {dose_gap:+.2f}%，2% 公差"
+                     f"{mark(row['within_held_development_dose_tolerance'])}。{citations[3]}", ""])
     text.extend(["## 未见深度和逐题预测", ""])
     for bank,attempts in e5.items():
         n=sum(r["n"] for r in attempts)
