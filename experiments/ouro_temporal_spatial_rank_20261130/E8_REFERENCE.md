@@ -33,3 +33,5 @@ PYTHONPATH=/path/to/icml_v6 CUDA_VISIBLE_DEVICES="" python e8_report.py \
 ```
 
 The report verifies all 24 panel counts against E7 and all model revisions against the frozen inventory. Its ten rows cover eight backbones and two additional Huginn depths. The Official7 deltas use each backbone's paired Native as the reference. The output includes SHA-256 identities for the source result files and keeps archived protocol scores with their original provenance.
+
+After the aggregate exists, use `formal_release.py e8 --v6root /path/to/icml_v6 --inputs data/e7 --e8 results/e8 --archive data/e8 --log after_e7.log --output releases/e8`. This packages the original per-arm predictions and controller weights, verifies that alternate Huginn depths reuse the same controller, and retains the mechanism files. Ouro-1.4B Base references the audited E7 release.
