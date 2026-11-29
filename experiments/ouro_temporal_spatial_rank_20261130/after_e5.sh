@@ -27,7 +27,14 @@ control_fits=results/e7/spatial_control_fits
 spatial_args=(--control-fits "$control_fits" --arm Single_Site_Rank2 --arm Single_Site_Rank4 --arm Single_Site_Rank8)
 "$python" -u code/e7_eval.py "${eval_args[@]}" "${spatial_args[@]}" --official-only
 "$python" -u code/e7_report.py "${report_args[@]}" --control-fits "$control_fits" --official-only
+peft_fits=results/e7/peft_control_fits
+"$python" -u code/e7_peft.py --model "$snapshot" --teacher data/e4_original_arc/V4_TEACHER_REPLAY.json \
+    --encoder code/run_arc_archived.py --output "$peft_fits"
+peft_args=(--peft-fits "$peft_fits" --arm LoReFT_Rank1 --arm LoRA_AllQV_EqualWork --arm Loop_Dropout_AllQV)
+"$python" -u code/e7_eval.py "${eval_args[@]}" "${peft_args[@]}" --official-only
+"$python" -u code/e7_report.py "${report_args[@]}" --control-fits "$control_fits" --peft-fits "$peft_fits" --official-only
 "$python" -u code/e7_eval.py "${eval_args[@]}"
 "$python" -u code/e7_eval.py "${eval_args[@]}" "${spatial_args[@]}"
-"$python" -u code/e7_report.py "${report_args[@]}" --control-fits "$control_fits"
+"$python" -u code/e7_eval.py "${eval_args[@]}" "${peft_args[@]}"
+"$python" -u code/e7_report.py "${report_args[@]}" --control-fits "$control_fits" --peft-fits "$peft_fits"
 echo E7_CORE_REPLAY_COMPLETE

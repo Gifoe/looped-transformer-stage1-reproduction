@@ -103,8 +103,15 @@ class OfficialBackend(OuroBackend):
                         ratio=ratio.new_zeros(hidden.shape[:2]).index_put(selected,ratio)
                     else:
                         ratio=ratio.masked_fill(~valid,0.)
-                    state["frame"][site]=(ratio.sum(-1),valid.sum(-1),ratio.amax(-1),
-                                           bool(mask is not None or exact_attn))
+                    frame=state["frame"]
+                    if not frame:
+                        frame["totals"]=ratio
+                        frame["tokens"]=valid.sum(-1)
+                        frame["peak"]=ratio.amax(-1)
+                        frame["mask_known"]=bool(mask is not None or exact_attn)
+                    else:
+                        frame["totals"]=frame["totals"]+ratio
+                        frame["peak"]=torch.maximum(frame["peak"],ratio.amax(-1))
                     end.record()
                     self.audit["audit_cuda_events"].append((start,end))
                 return written
@@ -142,21 +149,23 @@ def collapse_dose(stats,groups):
     dose=torch.zeros(n,dtype=torch.float64)
     tokens=torch.zeros(n,dtype=torch.int64)
     peak=torch.zeros(n,dtype=torch.float64)
+    total_peak=torch.zeros(n,dtype=torch.float64)
     verified=True
     for event in stats["events"]:
-        first=True
-        for s,c,p,mask_known in event.values():
-            if len(s)!=n:
-                raise ValueError("V6 evaluated an unexpected inner sequence cardinality")
-            dose+=s.cpu().double()
-            if first:
-                tokens+=c.cpu()
-                first=False
-            peak=torch.maximum(peak,p.cpu().double())
-            verified=verified and mask_known
+        if not event:
+            continue
+        totals=event["totals"]
+        if len(totals)!=n:
+            raise ValueError("V6 evaluated an unexpected inner sequence cardinality")
+        dose+=totals.sum(-1).cpu().double()
+        tokens+=event["tokens"].cpu()
+        peak=torch.maximum(peak,event["peak"].cpu().double())
+        total_peak=torch.maximum(total_peak,totals.amax(-1).cpu().double())
+        verified=verified and event["mask_known"]
     result=[]
-    for a,b,c in zip(dose.split(groups),tokens.split(groups),peak.split(groups),strict=True):
+    for a,b,c,d in zip(dose.split(groups),tokens.split(groups),peak.split(groups),total_peak.split(groups),strict=True):
         result.append({"normalized_dose_mean":float(a.sum()/b.sum()) if int(b.sum()) else 0.,
                        "dose_denominator_tokens":int(b.sum()),"normalized_single_pulse_peak":float(c.max()),
+                       "normalized_total_token_peak":float(d.max()),
                        "real_write_mask_known":verified})
     return result

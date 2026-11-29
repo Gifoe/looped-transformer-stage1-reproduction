@@ -14,6 +14,7 @@ import v6_wave3_generation_and_12bench as wave3
 from e1_atlas import atomic, json_read
 from e5_protocol import load_frozen
 from e7_backend import OfficialBackend, TimedWrite, collapse_dose
+from e7_peft import REFT, load_controls as load_peft
 from e7_spatial import SITE, load_controls
 from temporal import Write
 
@@ -67,6 +68,13 @@ def roster(args,backend,checkpoint,plan):
         for name,op,parameters in load_controls(args.control_fits,backend.device):
             by[name]=Arm(name,TimedWrite({SITE:1.},op),parameters=parameters,
                          provenance="seed42_same_work_K4_single_site_refit")
+    if args.peft_fits is not None:
+        for name,op,parameters in load_peft(args.peft_fits,backend.model,backend.device):
+            if name==REFT:
+                by[name]=Arm(name,TimedWrite({SITE:1.},op),parameters=parameters,
+                             provenance="seed42_same_work_LoReFT")
+            else:
+                by[name]=Arm(name,adapter=op,parameters=parameters,provenance="seed42_same_work_shared_LoRA")
     return by
 
 
@@ -252,8 +260,12 @@ def reduce_task(output,data,kind,mode,arm,lock):
          "dose_audit_device_seconds":sum(v["dose_audit_device_seconds"] for v in costs)}
     physical=[r["dose"] for r in rows if r["dose"] is not None]
     if physical:
-        out["physical_dose_mean"]=mean(r["normalized_dose_mean"] for r in physical)
-        out["physical_dose_peak"]=max(r["normalized_single_pulse_peak"] for r in physical)
+        input_mean=[r["normalized_dose_mean"] for r in physical]
+        out["physical_dose_mean"]=mean(input_mean)
+        out["physical_dose_input_mean_peak"]=max(input_mean)
+        out["physical_dose_input_quantiles_05_50_95"]=torch.tensor(input_mean).quantile(torch.tensor([.05,.5,.95])).tolist()
+        out["physical_dose_single_pulse_peak"]=max(r["normalized_single_pulse_peak"] for r in physical)
+        out["physical_dose_total_token_peak"]=max(r["normalized_total_token_peak"] for r in physical)
         out["physical_write_masks_all_known"]=all(r["real_write_mask_known"] for r in physical)
     if kind=="wiki":
         tokens=sum(r["predicted_tokens"] for r in rows)
@@ -324,6 +336,9 @@ def run(args):
         packet={"arm":k,"scope":"E7_primary_only" if args.official_only else "E7_core_roster_full_task_panel",
                 "controller_sha256":lock["controller_sha256"],"K":4,"deployed_parameters":arm.parameters,
                 "weight_provenance":arm.provenance,"official7_macro":macro,"tasks":summaries}
+        if k==TEMPORAL:
+            packet["scheduled_l1_mass"]=sum(abs(v) for v in arm.net.schedule.values())
+            packet["nominal_per_token_bound"]=.45*packet["scheduled_l1_mass"]
         atomic(args.output/k/("OFFICIAL7_SUMMARY.json" if args.official_only else "PRIMARY_ARM_SUMMARY.json"),packet)
         print("E7_PRIMARY_ARM",k,macro,flush=True)
 
@@ -334,5 +349,6 @@ if __name__=="__main__":
         p.add_argument(f"--{name}",type=Path,required=True)
     p.add_argument("--arm",action="append")
     p.add_argument("--control-fits",type=Path)
+    p.add_argument("--peft-fits",type=Path)
     p.add_argument("--official-only",action="store_true")
     run(p.parse_args())
