@@ -40,7 +40,7 @@ def launch_summary(args):
     station_plan = json_read(args.atlas/"E1_DEVELOPMENT_SITE_LOCK.json")
     cohort = json_read(args.atlas/"COHORTS.json")
     out = {"cohort":"mechanism_holdout","cells":{}}
-    for task in TASKS:
+    for task in getattr(args,"tasks",TASKS):
         expected_ids = cohort[task]["mechanism_holdout"]
         out["cells"][task] = {}
         for depth, selection in station_plan.items():
