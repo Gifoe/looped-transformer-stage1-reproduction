@@ -35,10 +35,10 @@ class Shape:
 
 
 class Measure:
-    def __init__(self, args, rows, depth):
+    def __init__(self, args, rows, depth, model=None):
         from temporal import Ouro, controls
 
-        self.model = Ouro(args.model)
+        self.model = model if model is not None else Ouro(args.model)
         self.op = controls(args.weights, self.model.device)["Best_ZeroLabel_4096"]
         self.depth = depth
         self.packs = {}
@@ -53,6 +53,10 @@ class Measure:
                 self.packs[task].append((chunk,pack,lp0,score(z,pack,chunk,task)))
         self.native = {k:[row for _,_,_,base in chunks for row in base] for k,chunks in self.packs.items()}
         self.memo = {}
+
+    def set_operator(self, op):
+        self.op = op
+        self.memo.clear()
 
     def run(self, shape, gain):
         pair = shape,gain
@@ -94,17 +98,17 @@ def fidelity(rows):
     return {key:sum(r.get(key,0)*r["observed_tokens"] for r in wiki)/count for key in ("kl","delta_nll")}
 
 
-def calibrate(measure, shape, target):
+def calibrate(measure, shape, target, maximum=1.):
     if not shape.alpha:
         r=measure.run(shape,0.)
         return 0.,r,False
-    hi=1.
+    hi=maximum
     lo=0.
     full=measure.run(shape,hi)
     capacity=mean_dose(full)
     if capacity<target:
         return hi,full,abs(capacity-target)<=.02*target
-    guess=min(1.,target/capacity)
+    guess=min(hi,hi*target/capacity)
     best=(hi,full)
     for _ in range(11):
         r=measure.run(shape,guess)
@@ -235,6 +239,8 @@ def make_plan(measure, atlas, k, report):
         result.append({"q":q,"sites":sites,"common_development_dose":target,
                        "declared_relative_dose_tolerance":.02,
                        "selected_pareto_reference_fraction":v["reference_fraction"],
+                       "selected_fisher_ceiling":v["predicted_KL_limit"],
+                       "source_b_for_grid":report["b"],"source_G_for_grid":report["regularized_fisher_gram"],
                        "pareto_dev_delta_nll_reference":old["delta_nll"],"positive_met_fidelity":feas_p,
                        "direct_signed_met_fidelity":feas_d,"n_fisher_candidates_met_fidelity":n_signed,
                        "key_site":int(sites[key_index]) if active else None,"arms":packed})
@@ -289,6 +295,7 @@ def run(args):
                 atomic(file,payload)
                 del measure
                 print("E3_CONFIRMED",k,p["q"],flush=True)
+        print("E3_CONFIRMATION_COMPLETE",flush=True)
 
 
 if __name__=="__main__":
