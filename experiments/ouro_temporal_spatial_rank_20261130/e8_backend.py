@@ -198,7 +198,8 @@ class CrossBackend(OfficialBackend):
             if self.kind=="loop":
                 core.total_ut_steps=prev
 
-    def huginn_forward(self,ids,depth,net,mask,positions,seed,*,cache=None,cache_position=None,rows=None):
+    def huginn_forward(self,ids,depth,net,mask,positions,seed,*,cache=None,cache_position=None,rows=None,
+                       return_hidden=False):
         schedule,op=self.operator(net,depth)
         original=self.model.core_block_forward
         seen=[]
@@ -215,7 +216,15 @@ class CrossBackend(OfficialBackend):
         # Prefix iterations precede every write. The entire affected suffix keeps gradients.
         pre=min(schedule) if schedule and torch.is_grad_enabled() else depth
         parts=(pre,depth-pre)
-        head=self.model.lm_head.register_forward_pre_hook(lambda _,args:(args[0][positions],)) if positions is not None else None
+        observed=[]
+
+        def readout(_,args):
+            selected=args[0] if positions is None else args[0][positions]
+            if return_hidden:
+                observed.append(selected)
+            return (selected,*args[1:])
+
+        head=self.model.lm_head.register_forward_pre_hook(readout) if positions is not None or return_hidden else None
         self.model.core_block_forward=recurrence
         try:
             with torch.random.fork_rng(devices=[self.device.index]):
@@ -225,29 +234,34 @@ class CrossBackend(OfficialBackend):
                                       "return_latents":False,"return_head":False,"return_stats":False})
             if seen!=list(range(depth)):
                 raise ValueError("The native Huginn recurrence trace differs from the E8 lock")
-            return result.logits.float()
+            return (result.logits.float(),observed[0]) if return_hidden else result.logits.float()
         finally:
             del self.model.core_block_forward
             if head is not None:
                 head.remove()
 
     def forward_logits(self,ids,attn,net=None,token_mask=None,depth=None,hook_site=None,
-                       select_positions=None,adapter=None,*,seed=42):
+                       select_positions=None,adapter=None,*,seed=42,return_hidden=False):
         depth=self.default_depth if depth is None else depth
         self.require_depth(depth)
         if self.kind=="huginn":
             if hook_site is not None or adapter is not None or token_mask is None and net is not None and attn is None:
                 raise ValueError("Huginn requires a known right-padded causal write layout")
             mask=token_mask if token_mask is not None else (attn.bool() if attn is not None else None)
-            z=self.huginn_forward(ids,depth,net,mask,select_positions,seed)
+            result=self.huginn_forward(ids,depth,net,mask,select_positions,seed,return_hidden=return_hidden)
+            if return_hidden:
+                z,hidden=result
+            else:
+                z=result
         else:
             with self.attach_controller(net,token_mask,depth,hook_site,adapter):
                 result=self.model.model(input_ids=ids,attention_mask=attn,use_cache=False)
             hidden=result[1][-1] if self.kind=="loop" else result.last_hidden_state
-            z=self.model.lm_head(hidden if select_positions is None else hidden[select_positions]).float()
+            hidden=hidden if select_positions is None else hidden[select_positions]
+            z=self.model.lm_head(hidden).float()
         if self.letter_scores is not None:
             self.letter_scores.append(z[:,self.letter_ids].detach().cpu().tolist())
-        return z
+        return (z,hidden) if return_hidden else z
 
     def generate_text(self,prompts,net,adapter,max_new_tokens,stop_strings):
         if adapter is not None:

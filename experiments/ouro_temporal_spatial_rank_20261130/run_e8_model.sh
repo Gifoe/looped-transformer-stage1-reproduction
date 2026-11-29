@@ -32,4 +32,12 @@ for depth in "${depths[@]}"; do
                --inputs data/e7 --output "results/e8/$key/$label" --fits "$fits")
     "$python" -u code/e8_eval.py "${model_args[@]}" "${depth_args[@]}" "${eval_args[@]}"
 done
+primary=primary
+if [ "$key" = 'huginn-0125' ]; then
+    primary=k32
+fi
+"$python" -u code/e8_mechanism.py --backbone "$key" --model "$snapshot" --revision "$revision" \
+    --freeze results/final_freeze --fits "$fits" --archived-weights data/e8 --atlas results/e1 \
+    --holdout data/e3_confirmation --formal "results/e8/$key/$primary/E8_PANEL_COMPLETE.json" \
+    --output "results/e8/$key/mechanism"
 printf 'E8_BACKBONE_PANEL_COMPLETE %s\n' "$key"
