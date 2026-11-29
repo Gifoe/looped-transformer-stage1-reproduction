@@ -11,6 +11,7 @@ import tarfile
 BRANCH="refs/heads/research/temporal-spatial-rank-20261130"
 GITHUB="https://github.com/Gifoe/looped-transformer-stage1-reproduction"
 TASKS=("arc","csqa","mmlu","wiki")
+OFFICIAL7=("arc_challenge","arc_easy","sciq","mmlu","hellaswag","winogrande","piqa")
 CODE={1:("e1_atlas.py","e1_summary.py","run_e1.sh"),2:("e2_geometry.py","e2_summary.py","e2_release.py"),
       3:("e3_fit.py","e3_run.py","e3_release.py"),4:("e4_train.py","e4_transport.py","e4_release.py"),
       5:("e5_protocol.py","e5_deployment.py","e5_depth.py","e5_item_forecast.py","e5_release.py"),
@@ -124,6 +125,9 @@ def synthesize(published,stage):
     ref=f"{GITHUB}/tree/{published.revision}/{published.prefix}/results"
     citations=[f"[E{i}]({ref}/e{i})" for i in range(1,9)]
     e7=stage["e7"]["candidate_performance"]
+    e7_core=published.record("results/e7/E7_CORE_REPORT.json")
+    if e7_core["checkpoint_performance_checks"]!=e7:
+        raise ValueError("E7 core report and evidence manifest have different performance verdicts")
     freeze=published.record("results/e5/CANDIDATE_FREEZE.json")
     selection=freeze["selection"]
     utility=published.record("results/e3/E3_CONFIRMATION_SUMMARY.json")["cells"]
@@ -140,6 +144,19 @@ def synthesize(published,stage):
     e5_depth=published.record("results/e5/E5_DEPTH_SUMMARY.json")
     cross=published.record("results/e8/E8_COMPLETE.json")
     mark=lambda ok:"达标" if ok else "未达标"
+    baselines=("Native",e7["best_historical_rank1"],e7["fixed_b0_best_comparable_member"])
+    references=dict.fromkeys(name.removesuffix("_same_V6_replay") for name in baselines)
+    pairs=["| 同协议复跑对照 | Official7 差（pp，配对 95% 区间） | 救回 | 退化 | 最弱任务及差值（pp） |",
+           "| --- | ---: | ---: | ---: | --- |"]
+    for reference in references:
+        matched=e7_core["paired"][f"Temporal_Rank1_vs_{reference}"]
+        macro=matched["Official7_macro"]
+        lo,hi=macro["stratified_paired_ci95_pp"]
+        rescued=sum(matched[t]["rescued"] for t in OFFICIAL7)
+        damaged=sum(matched[t]["damaged"] for t in OFFICIAL7)
+        weakest=min(OFFICIAL7,key=lambda t:matched[t]["delta_pp"])
+        pairs.append(f"| {reference} | {macro['delta_pp']:+.3f} [{lo:+.3f}, {hi:+.3f}] | {rescued} | {damaged} | "
+                     f"{weakest} {matched[weakest]['delta_pp']:+.3f} |")
     text=["# E1–E8 首轮总报告", "",
           f"冻结候选 `{selection['key']}`，版本 `{selection['variant']}`，K4 活跃站点数 {selection['q']}。"
           f"开发集最大实写剂量 {selection['dev_physical_total_token_peak']:.7f}。"
@@ -154,6 +171,7 @@ def synthesize(published,stage):
           f"数学生成 {mark(e7['C_generation'])}，GSM8K 与 MATH500 的差值分别为 "
           f"{e7['math_accuracy_delta_pp']['gsm8k']:+.4f} 和 {e7['math_accuracy_delta_pp']['math500']:+.4f} pp。"
           f"实际最大写入 {e7['physical_peak']:.7f}，部署约束 {mark(e7['D_deployment'])}。{citations[6]}", "",
+          *pairs,"",f"救回和退化为七项逐题总计。Official7 差保留七项等权。{citations[6]}","",
           "## 时间响应、任务效用和保真", "",
           f"E1 对照固定第一轮实际写入张量，只改变后续循环长度。E2 在 K8 测得同输入 Fisher 有效秩中位数 {', '.join(f'{t} {v:.3f}' for t,v in ranks.items())}。"
           f"这为末端观测空间中的多方向响应提供证据。任务可用性需结合有限剂量结果。{citations[0]} {citations[1]}", "",
