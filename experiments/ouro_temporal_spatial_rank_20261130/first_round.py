@@ -137,6 +137,7 @@ def synthesize(published,stage):
     ranks={task:next(v["q05_q50_q95"][1] for v in geometry[task]["8"]["spectra"] if (
            v["method"],v["scale"],v["metric"],v["stat"])==("Best_ZeroLabel_4096","raw","fisher_logits","effective_rank")) for task in TASKS}
     e5=published.record("results/e5/E5_ITEM_FORECAST_RESULTS.json")["metrics"]
+    e5_depth=published.record("results/e5/E5_DEPTH_SUMMARY.json")
     cross=published.record("results/e8/E8_COMPLETE.json")
     mark=lambda ok:"达标" if ok else "未达标"
     text=["# E1–E8 首轮总报告", "",
@@ -174,9 +175,20 @@ def synthesize(published,stage):
     for bank,attempts in e5.items():
         n=sum(r["n"] for r in attempts)
         averages=[sum(r["n"]*r[k] for r in attempts)/n for k in ("conditional_item_mae","task_constant_item_mae")]
+        rankings=[]
+        for estimator in ("relative_boundary_response_forecast","even_depth_interpolation_forecast"):
+            rows=[r for r in e5_depth["prediction_errors"][bank] if r["estimator"]==estimator]
+            rankings.append(f"{sum(r['top_predicted']==r['top_measured'] for r in rows)}/{len(rows)}")
+        curves=e5_depth["accuracy_and_device_time_curves"][bank]
+        accuracy={name:{r["K"]:r["equal_task_mean_accuracy"] for r in curves[name]}
+                  for name in ("temporal","independent_old_rule_refit")}
+        gaps=[100*(accuracy["temporal"][k]-accuracy["independent_old_rule_refit"][k]) for k in (3,5,7)]
         text.extend([f"`{bank}` 的条件逐题模型和任务常量模型 MAE 分别为 {averages[0]:.5f}、{averages[1]:.5f}，"
                      f"符号命中分别为 {sum(r['conditional_temporal_sign_hits'] for r in attempts)}/{n}、"
-                     f"{sum(r['constant_temporal_sign_hits'] for r in attempts)}/{n}。{citations[4]}", ""])
+                     f"{sum(r['constant_temporal_sign_hits'] for r in attempts)}/{n}。"
+                     f"机制模型和简单深度插值的最优方案命中分别为 {rankings[0]}、{rankings[1]}。"
+                     f"K3、K5、K7 相对同深度独立重训的单站点方法的准确率差依次为 "
+                     f"{'、'.join(f'{gap:+.2f}' for gap in gaps)} pp。{citations[4]}", ""])
     context=stage["e6"]["matched_context"]
     learned,fisher=(stage["e6"]["read_at_equal_dose"][k] for k in ("learned_read","fisher_axis"))
     learned_response,fisher_response=(sum(a["hidden_response"][t] for t in TASKS[:-1])/3 for a in (learned,fisher))
