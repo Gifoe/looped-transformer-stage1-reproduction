@@ -1,0 +1,42 @@
+{
+  "archive_git_commit": "43ccfe78ad182cf32051a05f69fc82b8e37d7427",
+  "official7_source": "results/W2_FAIR_PEFT_NLL_AND_2K.json",
+  "generation_and_wiki_source": "results/W3_CAPABILITY_TAXONOMY_AND_GENERATION.json",
+  "official7_depth": 4,
+  "historical_official7_scores": {
+    "Native": 0.7072706790379566,
+    "Best_ZeroLabel_4096": 0.7693757416734373,
+    "Pareto_ZeroNLL_4096": 0.762182723387663,
+    "FixW_MeanMu_2048": 0.7605437490548211,
+    "LoRA_AllQV_NLLReg_197K": 0.7806646753722764,
+    "LoRA_AllQV_BestDev_197K": 0.7864506957544012,
+    "IA3_All_NLLReg_147K": 0.7693812908743813,
+    "RMSNorm_PreLoop_2048": 0.7255108030022718,
+    "RMSNorm_Final_2048": 0.7441617489145074,
+    "VeRA_AllQV_2432": 0.7366416363851005
+  },
+  "locked_historical_maximum": {
+    "method": "LoRA_AllQV_BestDev_197K",
+    "value": 0.7864506957544012
+  },
+  "pareto_native_wiki": {
+    "n_docs": 64,
+    "n_tokens": 9276,
+    "nll_nat": 2.425718135595219,
+    "nll_ctrl": 2.4435796174266926,
+    "delta_nll": 0.017861481831473736,
+    "ppl_ratio": 1.0180219520864826,
+    "kl_nat_to_ctrl": 0.02966033142668875,
+    "eos_abs_shift": 0.0001162673302923312
+  },
+  "pareto_generation": {
+    "gsm8k": 0.800606520090978,
+    "svamp": 0.85,
+    "math500": 0.412
+  },
+  "known_comparability_gap": {
+    "LoopCDT/T1": "Historical archives use Stage2 / legacy protocols. Keep T1 in B0 and fill same-V6 comparison before verdict.",
+    "other_baselines": "E7 requires missing comparable controls including ReFT-r1, Loop Dropout, and single-site r=2/4/8."
+  },
+  "notes": "Fixed historical arms; missing protocol-matched scores remain missing. The B0 maximum includes future recoveries of pre-existing arms only if their protocols match."
+}

@@ -1,0 +1,23 @@
+# Temporal–spatial rank in Ouro · fixed first round
+
+The first round follows E1 → E2 → E3 → E4 → E6 → candidate and prediction freeze, then E5/E7 and the new-method arms of E8. All new training uses seed 42. Official comparisons use one checkpoint and the unchanged V6 Official-7 scorer. E1 is a development atlas and its arms do not select on official results. The open-ended Goal begins after all eight experiments and the first-round report are archived.
+
+## Basis
+
+- Ouro-1.4B Base, ByteDance/Ouro-1.4B revision 574fa66cb8bf5abdc979642d01cf2b79b16bfab1. The exact V6 snapshot correspondence is documented in the previous archive's V6 comparison audit.
+- V6 scoring: ARC and CSQA use complete answer content and character normalization. MMLU uses the native V6 letter prompt and final-predictor mask. Wiki uses active-token writes with teacher-forced next-token observation, and FP32 native probabilities for E1 KL. These E1 metrics retain the cohort and protocol that generated them.
+- A boundary indexed k occurs after k native loops and before the shared RMSNorm at that boundary. For K>1 E1 considers k=1,…,K−1. The historical K1 control intervenes after physical layer 21 and stays outside the recurrent-time analysis.
+- Each paired fixed-origin condition starts from the same receiver state and adds the same representable BF16 tensor before the remaining native suffix. State and physical write differences are measured on the actual receiver tensors. The other two views index the same measurements by relative depth and by the final-loop-history rule. They are separate views with shared observations.
+- Dynamical Transport documented rotation and a retained task-useful orthogonal component for some single-pulse controls. Minimal Functional Feedback documented prediction-token masks and the last-loop injection benefit. Neither establishes same-input full-vocabulary temporal rank, task–Fisher complementarity under matched dose, or causal cancellation with an exact cached echo. Those are measured separately here.
+- Historical pseudo-label training selected the ARC `self_arc_hardpseudo.s26112681` checkpoint. The source recipe uses the first 860 accepted items of the frozen ARC teacher bank, 840 updates, a rotating MC teacher and confidence weights with floor 0.05. Exact input order and pseudo-label payload must be recovered from the source pipeline before launching any newly seeded training arm.
+
+## E1 execution
+
+```bash
+bash run_e1.sh /path/to/icml_v6 /path/to/pinned-ouro-model /path/to/csqa-train.parquet results/e1
+PYTHONPATH=/path/to/icml_v6 python e1_summary.py results/e1
+```
+
+CSQA comes from the pinned `tau/commonsense_qa` training split; the V6 CSQA validation split is an Official-9 task and remains reserved for evaluation. ARC and MMLU draw labeled development records from their validation splits. E1 uses 96 items per task and 72 documents from the V6 WikiText fit pool after index 383. The mechanisms have separate reserved IDs. Goal confirmation bank B is a further independent freeze, and these E1 development and mechanism selections cannot substitute for it.
+
+The E1 checkpoint publishes one JSON shard per physical batch. Each completed shard contains all predeclared depths and interventions. E1 runs all five coefficient values: the shared native computation supplies the exact zero coefficient at every station. E1 score ribbons include signed coefficients, fixed amplitude, and a fixed random seed-42 direction that matches the learned nominal-write norm at each receiver. The random and constant controls report actual write norms, which can differ from unrounded nominal norms under BF16.
