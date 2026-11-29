@@ -155,12 +155,15 @@ def collapse_dose(stats,groups):
         if not event:
             continue
         totals=event["totals"]
-        if len(totals)!=n:
-            raise ValueError("V6 evaluated an unexpected inner sequence cardinality")
-        dose+=totals.sum(-1).cpu().double()
-        tokens+=event["tokens"].cpu()
-        peak=torch.maximum(peak,event["peak"].cpu().double())
-        total_peak=torch.maximum(total_peak,totals.amax(-1).cpu().double())
+        rows=event.get("rows")
+        if rows is None:
+            if len(totals)!=n:
+                raise ValueError("V6 evaluated an unexpected inner sequence cardinality")
+            rows=slice(None)
+        dose[rows]+=totals.sum(-1).cpu().double()
+        tokens[rows]+=event["tokens"].cpu()
+        peak[rows]=torch.maximum(peak[rows],event["peak"].cpu().double())
+        total_peak[rows]=torch.maximum(total_peak[rows],totals.amax(-1).cpu().double())
         verified=verified and event["mask_known"]
     result=[]
     for a,b,c,d in zip(dose.split(groups),tokens.split(groups),peak.split(groups),total_peak.split(groups),strict=True):

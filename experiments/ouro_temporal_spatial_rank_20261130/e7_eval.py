@@ -123,18 +123,18 @@ def score_choice(backend,arm,data,kind,mode):
     try:
         with backend.measure() as stats:
             if kind=="mc":
-                _,check=v6.evaluate_mc_items(backend,data,net=arm.net,adapter=arm.adapter,depth=4,batch_size=96)
+                _,check=v6.evaluate_mc_items(backend,data,net=arm.net,adapter=arm.adapter,depth=backend.default_depth,batch_size=96)
                 scores=backend.letter_scores[0]
                 vectors=[s[:len(row["options"])] for s,row in zip(scores,data,strict=True)]
                 raw=vectors
                 groups=[1]*len(data)
             elif kind=="wg":
                 vectors=[s.tolist() for s in v6.score_winogrande_batch(
-                    backend,data,net=arm.net,adapter=arm.adapter,depth=4)]
+                    backend,data,net=arm.net,adapter=arm.adapter,depth=backend.default_depth)]
                 raw=vectors
                 groups=[len(row["opt_raw"]) for row in data]
             else:
-                _,c,r=v6.cloze_logits_batch(backend,data,net=arm.net,adapter=arm.adapter,depth=4,mode=mode)
+                _,c,r=v6.cloze_logits_batch(backend,data,net=arm.net,adapter=arm.adapter,depth=backend.default_depth,mode=mode)
                 vectors,raw=([s.tolist() for s in bank] for bank in (c,r))
                 groups=[len(row["options"]) for row in data]
     finally:
@@ -200,8 +200,12 @@ def score_generation(backend,arm,items,task):
     cap,stop=GENERATE[task]
     prompts=[generation_prompt(r,task) for r in items]
     with backend.measure() as stats:
-        pred=wave3.batched_generate(backend,prompts,net=arm.net,adapter=arm.adapter,
-                                    max_new_tokens=cap,batch_size=64,stop_strings=stop,use_cache=True)
+        cross_generate=getattr(backend,"generate_text",None)
+        if cross_generate is None:
+            pred=wave3.batched_generate(backend,prompts,net=arm.net,adapter=arm.adapter,
+                                        max_new_tokens=cap,batch_size=64,stop_strings=stop,use_cache=True)
+        else:
+            pred=cross_generate(prompts,arm.net,arm.adapter,cap,stop)
     dose=collapse_dose(stats,[1]*len(items))
     output=[]
     for orig,row,d in zip(items,pred,dose,strict=True):
@@ -224,10 +228,10 @@ def wiki_scores(backend,arm,items):
     valid_predictors[r,c]=True
     with backend.measure() as stats:
         q=F.log_softmax(backend.forward_logits(
-            ids,mask,net=arm.net,adapter=arm.adapter,depth=4,select_positions=(r,c),
+            ids,mask,net=arm.net,adapter=arm.adapter,depth=backend.default_depth,select_positions=(r,c),
             token_mask=valid_predictors if isinstance(arm.net,TimedWrite) else None),dim=-1)
     native=(q if arm.name==NATIVE else
-            F.log_softmax(backend.forward_logits(ids,mask,depth=4,select_positions=(r,c)),dim=-1))
+            F.log_softmax(backend.forward_logits(ids,mask,depth=backend.default_depth,select_positions=(r,c)),dim=-1))
     legacy=native.half().float()
     nll0=-native.gather(-1,target).squeeze(-1)
     nll1=-q.gather(-1,target).squeeze(-1)
