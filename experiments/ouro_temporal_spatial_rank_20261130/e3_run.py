@@ -400,6 +400,9 @@ def run(args):
                 atomic(file,payload)
                 print("E3_CONFIRMED",k,p["q"],flush=True)
             del measure
+        from e3_report import build
+
+        build(args.output,lock)
         print("E3_CONFIRMATION_COMPLETE",flush=True)
 
 
