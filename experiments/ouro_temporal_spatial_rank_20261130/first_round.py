@@ -124,7 +124,8 @@ def synthesize(published,stage):
     ref=f"{GITHUB}/tree/{published.revision}/{published.prefix}/results"
     citations=[f"[E{i}]({ref}/e{i})" for i in range(1,9)]
     e7=stage["e7"]["candidate_performance"]
-    selection=published.record("results/e5/CANDIDATE_FREEZE.json")["selection"]
+    freeze=published.record("results/e5/CANDIDATE_FREEZE.json")
+    selection=freeze["selection"]
     utility=published.record("results/e3/E3_CONFIRMATION_SUMMARY.json")["cells"]
     primary=[r for c in utility for r in c["fisher_signed_contrasts"] if r["contrast"]=="fisher_signed_minus_best_single"]
     e3_choices=[choice for depth in published.record("results/e3/E3_PRE_OUTCOME_FREEZE.json")["depths"].values()
@@ -141,6 +142,8 @@ def synthesize(published,stage):
     text=["# E1–E8 首轮总报告", "",
           f"冻结候选 `{selection['key']}`，版本 `{selection['variant']}`，K4 活跃站点数 {selection['q']}。"
           f"开发集最大实写剂量 {selection['dev_physical_total_token_peak']:.7f}。"
+          f"同一批 WikiText 上，候选相对旧 Pareto 的 ΔNLL 差为 {selection['dev_wiki_excess_over_pareto']:+.6f}，"
+          f"开发保真约束{mark(freeze['strict_dev_fidelity_met'])}。"
           f"检查点 SHA-256 `{e7['controller_sha256']}`。报告核验了 [GitHub 上的取证提交]({GITHUB}/commit/{published.revision})。", "",
           "## 性能和部署", "",
           f"Official7 为 {100*e7['official7_macro']:.5f}%，相对历史最强 Rank-1 {mark(e7['beats_best_historical_rank1'])}。"
@@ -175,9 +178,15 @@ def synthesize(published,stage):
                      f"符号命中分别为 {sum(r['conditional_temporal_sign_hits'] for r in attempts)}/{n}、"
                      f"{sum(r['constant_temporal_sign_hits'] for r in attempts)}/{n}。{citations[4]}", ""])
     context=stage["e6"]["matched_context"]
+    learned,fisher=(stage["e6"]["read_at_equal_dose"][k] for k in ("learned_read","fisher_axis"))
+    learned_response,fisher_response=(sum(a["hidden_response"][t] for t in TASKS[:-1])/3 for a in (learned,fisher))
+    fisher_lo,fisher_hi=fisher["gain_minus_learned_ci95"]
     text.extend([f"E6 长度匹配上下文的干预差为 {context['related_minus_unrelated_treatment_loss']:+.5f}，"
                  f"配对区间 [{context['paired_ci95'][0]:+.5f}, {context['paired_ci95'][1]:+.5f}]。"
-                 f"读取、模块消融与方向放大结果构成进一步解释的对照。{citations[5]}", "", "## 跨骨干适用条件", ""])
+                 f"Fisher 与学得方向的平均实写剂量分别为 {fisher['dose']:.5f}、{learned['dose']:.5f}，"
+                 f"任务平均相对隐藏响应分别为 {fisher_response:.5f}、{learned_response:.5f}。"
+                 f"Fisher 的任务效用低 {learned['utility_gain']-fisher['utility_gain']:.5f}，"
+                 f"按 Fisher 减学得方向计算的配对区间为 [{fisher_lo:+.5f}, {fisher_hi:+.5f}]。{citations[5]}", "", "## 跨骨干适用条件", ""])
     for row in cross["main_table"]:
         name=row["model"]
         lo,hi=row["paired_ci95_pp"]
