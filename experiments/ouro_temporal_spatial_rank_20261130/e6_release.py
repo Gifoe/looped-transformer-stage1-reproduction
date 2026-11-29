@@ -61,10 +61,10 @@ def report(path,training,readings,relevance,generation):
     for name,row in readings.items():
         lo,hi=row["gain_minus_learned_ci95"]
         text.append(f"| {name} | {row['dose']:.5f} | {row['utility_gain']:+.5f} | [{lo:+.5f}, {hi:+.5f}] | {row['wiki']['delta_nll']:+.5f} |")
-    text.extend(["", "## 数据与掩码", "", "| 训练条件 | 题数 | 任务效用收益 | Wiki ΔNLL | CosmosQA 正确题数 |",
-                 "| --- | ---: | ---: | ---: | ---: |"])
+    text.extend(["", "## 数据与掩码", "", "| 训练条件 | 题数 | Padded token-loops | 任务效用收益 | Wiki ΔNLL | CosmosQA 正确题数 |",
+                 "| --- | ---: | ---: | ---: | ---: | ---: |"])
     for name,row in training.items():
-        text.append(f"| {name} | {row['n']} | {row['task_gain']:+.5f} | {row['wiki']['delta_nll']:+.5f} | {row['transfer_correct']}/96 |")
+        text.append(f"| {name} | {row['n']} | {row['padded_token_loops']:,} | {row['task_gain']:+.5f} | {row['wiki']['delta_nll']:+.5f} | {row['transfer_correct']}/96 |")
     lo,hi=relevance["paired_ci95"]
     text.extend(["", f"96 组长度匹配上下文的干预损失变化差为 {relevance['related_minus_unrelated_treatment_loss']:+.5f}，"
                  f"配对 95% 区间 [{lo:+.5f}, {hi:+.5f}]。差值以相关上下文减去无关上下文表示。", "",
@@ -150,6 +150,7 @@ def run(args):
     rng=np.random.default_rng(42)
     training={}
     weights={}
+    work={}
     for spec in specs:
         value=s["arms"][spec.key]
         if (value["n"],value["supervision"],value["mask_policy"])!=(spec.n,spec.supervision,spec.mask) or (
@@ -164,10 +165,18 @@ def run(args):
             or len(lock["ordered_train_ids"])!=spec.n or (lock["supervision"],lock["mask_policy"])!=(spec.supervision,spec.mask)):
             raise ValueError(f"E6 fit identity differs for {spec.key}")
         weights[f"fits/{spec.key}/COMPLETED.pt"]=file
+        work[spec.key]=(lock["ordered_train_ids"],checkpoint["padded_token_loops"])
         training[spec.key]={"n":spec.n,"supervision":spec.supervision,"mask":spec.mask,
                            "task_gain":value["matched"]["equal_task_mean_gain"],"wiki":value["matched"]["wiki"],
                            "dose":value["matched"]["mean_dose"],"transfer_correct":value["cosmosqa_transfer"]["correct"],
+                           "padded_token_loops":checkpoint["padded_token_loops"],
                            "train_seconds":value["elapsed_training_seconds"],"checkpoint":identity(file)}
+    for n in SUPERVISION_SIZES:
+        if work[f"pseudo_n{n}_official"]!=work[f"gold_n{n}_official"]:
+            raise ValueError(f"E6 supervision pairs must consume the same examples and token-loop budget at n={n}")
+    for policy in ("first_predictor","all_causal"):
+        if work[f"pseudo_n860_{policy}"]!=work["pseudo_n860_official"]:
+            raise ValueError(f"E6 changed the input examples or work for mask {policy}")
     fit_pairs={f"gold_minus_pseudo_n{n}":fit_contrast(s["arms"][f"pseudo_n{n}_official"],s["arms"][f"gold_n{n}_official"],rng)
                for n in SUPERVISION_SIZES}
     for policy in ("first_predictor","all_causal"):
