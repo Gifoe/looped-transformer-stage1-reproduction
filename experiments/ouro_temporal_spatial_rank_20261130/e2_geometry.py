@@ -82,10 +82,16 @@ def rel_error(delta, estimate, pack, probability=None):
             "relative_to_response": (diagonals[:,0]/diagonals[:,1].clamp_min(1e-12)).tolist()}
 
 
-def derivatives(model, pack, depth, site, op, eta):
+def derivatives(model, pack, depth, site, op, eta, items=None, task=None):
     pz, ph, _ = model.forward(*pack["input"], depth, {site: eta}, op, return_hidden=True)
     mz, mh, _ = model.forward(*pack["input"], depth, {site: -eta}, op, return_hidden=True)
-    return (pz-mz)/(2*eta), (ph.float()-mh.float())/(2*eta)
+    response = None
+    if items is not None:
+        plus = score(pz, pack, items, task)
+        minus = score(mz, pack, items, task)
+        metric = "nll" if task == "wiki" else "loss"
+        response = [(b[metric]-a[metric])/(2*eta) for a,b in zip(plus, minus)]
+    return (pz-mz)/(2*eta), (ph.float()-mh.float())/(2*eta), response
 
 
 def echo_probe(model, pack, items, task, depth, interval, op, lp0, native_boundary, control=True):
@@ -150,7 +156,8 @@ def run(args):
     stations = json_read(args.atlas/"E1_DEVELOPMENT_SITE_LOCK.json")
     model = Ouro(args.model)
     variants = controls(args.weights, model.device)
-    keys = ("Best_ZeroLabel_4096", "FixW_MeanMu_2048", "fixed_amplitude", "random_norm_matched")
+    keys = ("Best_ZeroLabel_4096",) if args.geometry_only else (
+        "Best_ZeroLabel_4096", "FixW_MeanMu_2048", "fixed_amplitude", "random_norm_matched")
     for task in TASKS:
         n_dev = len(cohort[task]["development"])
         all_rows = json_read(args.atlas/f"{task}.json")
@@ -173,7 +180,7 @@ def run(args):
                 items = rows[st:st+size]
                 plan["items"] = [item["id"] for item in items]
                 pack = make_pack(items, task, model)
-                intervals = [(1,1+gap) for gap in (1,2,3) if 1+gap < depth]
+                intervals = [] if args.geometry_only else [(1,1+gap) for gap in (1,2,3) if 1+gap < depth]
                 cap = {b: None for _,b in intervals}
                 nz, nh, _ = model.forward(*pack["input"], depth, return_hidden=True, capture_pre_norm=cap)
                 lp0 = F.log_softmax(nz, -1)
@@ -181,19 +188,22 @@ def run(args):
                 for key in keys:
                     op = variants[key]
                     r_z, r_h = [], []
-                    secant = {}
+                    secant, local_utility = {}, {}
                     for site in sites:
-                        z, h = derivatives(model, pack, depth, site, op, ETA)
-                        zh, hh = derivatives(model, pack, depth, site, op, ETA/2)
-                        secant[site] = {"logits": rel_error(zh,z,pack,prob), "hidden": rel_error(hh,h,pack)}
+                        z, h, b = derivatives(model, pack, depth, site, op, ETA, items, task)
+                        if not args.geometry_only:
+                            zh, hh, _ = derivatives(model, pack, depth, site, op, ETA/2)
+                            secant[site] = {"logits": rel_error(zh,z,pack,prob), "hidden": rel_error(hh,h,pack)}
+                        local_utility[site] = b
                         r_z.append(z)
                         r_h.append(h)
                     arm = {
                         "hidden": spectra(small_gram(r_h,pack)),
                         "fisher_logits": spectra(small_gram(r_z,pack,prob)),
                         "half_probe_response_check": secant,
+                        "utility_slope_by_item": local_utility,
                     }
-                    if len(roles["primary_sites"])==2:
+                    if not args.geometry_only and len(roles["primary_sites"])==2:
                         a,b = roles["primary_sites"]
                         i,j = sites.index(a),sites.index(b)
                         errors=[]
@@ -220,4 +230,6 @@ if __name__=="__main__":
     parser.add_argument("--batch",type=int,default=12)
     parser.add_argument("--batch-wiki",type=int,default=4)
     parser.add_argument("--population", choices=("development", "mechanism_holdout"), default="mechanism_holdout")
+    parser.add_argument("--geometry-only", action="store_true",
+                        help="Fit E3 development slopes and Fisher Gram without extra finite-dose outcomes")
     run(parser.parse_args())
