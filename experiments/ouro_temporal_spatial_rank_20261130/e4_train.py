@@ -125,7 +125,7 @@ def save_weights(path,payload):
     temp.replace(path)
 
 
-def pack_step(items, tokenizer, archive):
+def pack_step(items, tokenizer, archive, mask_policy="official"):
     encode,pack=archive
     rows=[]
     for it in items:
@@ -136,20 +136,31 @@ def pack_step(items, tokenizer, archive):
     packed,meta=encode(tokenizer,rows)
     inp,groups,positions,targets=pack(packed)
     write_mask=torch.zeros_like(inp,dtype=torch.bool)
-    write_mask[groups,positions]=True
+    if mask_policy=="all_causal":
+        length=inp.new_tensor([len(row[0])-1 for row in packed])
+        write_mask=torch.arange(inp.shape[1],device=inp.device)[None,:]<length[:,None]
+    elif mask_policy=="first_predictor":
+        first=torch.ones_like(groups,dtype=torch.bool)
+        first[1:]=groups[1:]!=groups[:-1]
+        write_mask[groups[first],positions[first]]=True
+    elif mask_policy=="official":
+        write_mask[groups,positions]=True
+    else:
+        raise ValueError(f"Unknown candidate write mask {mask_policy}")
     chars=targets.new_tensor([v for m in meta for v in m["characters"]])
     sizes=[len(m["characters"]) for m in meta]
     return inp,groups,positions,targets,write_mask,chars,sizes
 
 
-def fit(model, teacher, order, arm, path, archive, fixed_cap):
+def fit(model, teacher, order, arm, path, archive, fixed_cap, *, supervision="pseudo", mask_policy="official"):
     path.mkdir(parents=True,exist_ok=True)
     final=path/"COMPLETED.pt"
     receipt=arm.receipt()
     lock={"cell":receipt,"seed":SEED,"steps":STEPS,"batch_size":BATCH,
           "ordered_train_ids":[r["id"] for r in teacher],"historical_rank_loss_scale":16,
           "scheduled_l1_cap":fixed_cap,"optimizer":{"lr":.001,"weight_decay":.03,"clip":1.},
-          "training_score":"historical_V4_packed_cloze_16_sum_logp_div_raw_chars"}
+          "training_score":"historical_V4_packed_cloze_16_sum_logp_div_raw_chars",
+          "supervision":supervision,"mask_policy":mask_policy,"confidence_weight_rule":"historical_teacher_floor_0.05"}
     saved=path/"RUN_LOCK.json"
     if saved.exists() and json_read(saved)!=lock:
         raise ValueError(f"Training resume lock differs for {arm.key}")
@@ -175,7 +186,7 @@ def fit(model, teacher, order, arm, path, archive, fixed_cap):
         if step<=start_at:
             continue
         items=[teacher[i] for i in indices]
-        inp,group,pos,targets,mask,chars,sizes=pack_step(items,model.tokenizer,archive)
+        inp,group,pos,targets,mask,chars,sizes=pack_step(items,model.tokenizer,archive,mask_policy)
         optimizer.zero_grad(set_to_none=True)
         coeff=net.coefficients()*fixed_cap
         selected={site:coeff[i] for i,site in enumerate(arm.sites)}
@@ -184,7 +195,8 @@ def fit(model, teacher, order, arm, path, archive, fixed_cap):
         sums=token_lp.new_zeros(len(inp)).index_add_(0,group,token_lp)
         ranked=(16.*sums/chars).split(sizes)
         weights=[max(.05,it["conf"]) for it in items]
-        cost=sum(-w*F.log_softmax(values,-1)[i["pseudo_label"]]
+        label_field={"pseudo":"pseudo_label","gold":"gold_label"}[supervision]
+        cost=sum(-w*F.log_softmax(values,-1)[i[label_field]]
                  for w,values,i in zip(weights,ranked,items))/sum(weights)
         cost.backward()
         g=nn.utils.clip_grad_norm_(net.parameters(),1.)

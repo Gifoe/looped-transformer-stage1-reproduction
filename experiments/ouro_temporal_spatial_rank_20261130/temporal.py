@@ -93,7 +93,8 @@ class Ouro:
             nonlocal first_pulse
             state = hidden[selected]
             state32 = state.float()
-            base = write.delta(state)
+            site_delta = getattr(write, "delta_at_site", None)
+            base = site_delta(state, site) if site_delta is not None else write.delta(state)
             nominal = base * schedule[site]
             reference = None if anchor is None else anchor.get(site)
             if reference is not None and fix_actual:

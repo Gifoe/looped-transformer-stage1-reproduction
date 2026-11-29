@@ -35,7 +35,7 @@ class Shape:
 
 
 class Measure:
-    def __init__(self, args, rows, depth, model=None):
+    def __init__(self, args, rows, depth, model=None, pack_transform=None):
         from temporal import Ouro, controls
 
         self.model = model if model is not None else Ouro(args.model)
@@ -48,6 +48,8 @@ class Measure:
             for start in range(0,len(items),batch):
                 chunk=items[start:start+batch]
                 pack=make_pack(chunk,task,self.model)
+                if pack_transform is not None:
+                    pack=pack_transform(task,pack)
                 z,_=self.model.forward(*pack["input"],depth)
                 lp0=F.log_softmax(z,-1)
                 self.packs[task].append((chunk,pack,lp0,score(z,pack,chunk,task)))
