@@ -34,7 +34,13 @@ class SpatialWrites(nn.Module):
         self.alpha = nn.Parameter(torch.tensor(coefficients,dtype=torch.float32))
 
     def coefficients(self):
-        return self.alpha/self.alpha.abs().sum().clamp_min(1.)
+        projected=self.alpha/self.alpha.abs().sum().clamp_min(1.)
+        # Individual FP32 quotients can round out of the L1 ball. Preserve
+        # every already feasible coefficient and leave room for a final cast.
+        mass=projected.detach().double().abs().sum()
+        inward=(1.-torch.finfo(projected.dtype).eps)/mass.clamp_min(1.)
+        scale=torch.where(mass>1.,inward,1.).to(projected.dtype)
+        return projected*scale
 
     def delta(self,h):
         hh=h.float()

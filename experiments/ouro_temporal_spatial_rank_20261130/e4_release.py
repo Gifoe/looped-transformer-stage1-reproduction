@@ -145,6 +145,10 @@ def package(results,atlas,log,out):
     for source in (config,summary,log,results/"E4_JACOBIAN_PRODUCTS.json"):
         shutil.copy2(source,out/source.name)
     write_report(out/"REPORT_ZH.md",rows,contrasts,adjacent)
+    if "E4_RESTART_FP32_L1_ROUNDOFF" in log.read_text(encoding="utf-8"):
+        with (out/"REPORT_ZH.md").open("a",encoding="utf-8") as note:
+            note.write("\n首个 K8 Rank-1 三站点训练臂从第 700 步断点恢复。原始预算检查异常保留在日志中。"
+                       "训练耗时和 token-loop 统计覆盖成功保留的训练轨迹，异常前最多另有 69 步未封存更新，确切数量与耗时未记录。\n")
     atomic(out/"E4_RELEASE.json",{"status":"COMPLETE_E4","jointly_trained_cells":len(cells),
            "matched_rank_time_contrasts":contrasts,"adjacent_site_effects":adjacent,"development_sizes":{t:len(v) for t,v in ids.items()},
            "raw_members":{name:identity(p) for name,p in members.items()},

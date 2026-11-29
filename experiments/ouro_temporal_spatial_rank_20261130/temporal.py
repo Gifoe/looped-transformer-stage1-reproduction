@@ -71,7 +71,8 @@ class Ouro:
         """
         schedule = schedule or {}
         legal = {0} if depth == 1 else set(range(1, depth))
-        if not schedule.keys() <= legal or sum(abs(b) for b in schedule.values()) > 1 + 1e-8:
+        mass=sum(b.detach().double().abs() if torch.is_tensor(b) else abs(b) for b in schedule.values())
+        if not schedule.keys() <= legal or not bool(mass <= 1 + 1e-8):
             raise ValueError(f"Illegal schedule at depth {depth}: {schedule}")
         if bool(schedule) != (write is not None):
             raise ValueError("A nonempty schedule requires a read/write operator")
