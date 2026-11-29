@@ -152,7 +152,8 @@ def pack_step(items, tokenizer, archive, mask_policy="official"):
     return inp,groups,positions,targets,write_mask,chars,sizes
 
 
-def fit(model, teacher, order, arm, path, archive, fixed_cap, *, supervision="pseudo", mask_policy="official"):
+def fit(model, teacher, order, arm, path, archive, fixed_cap, *, supervision="pseudo", mask_policy="official",
+        train_schedule=True):
     path.mkdir(parents=True,exist_ok=True)
     final=path/"COMPLETED.pt"
     receipt=arm.receipt()
@@ -160,7 +161,8 @@ def fit(model, teacher, order, arm, path, archive, fixed_cap, *, supervision="ps
           "ordered_train_ids":[r["id"] for r in teacher],"historical_rank_loss_scale":16,
           "scheduled_l1_cap":fixed_cap,"optimizer":{"lr":.001,"weight_decay":.03,"clip":1.},
           "training_score":"historical_V4_packed_cloze_16_sum_logp_div_raw_chars",
-          "supervision":supervision,"mask_policy":mask_policy,"confidence_weight_rule":"historical_teacher_floor_0.05"}
+          "supervision":supervision,"mask_policy":mask_policy,"confidence_weight_rule":"historical_teacher_floor_0.05",
+          "train_schedule":train_schedule,"actual_trainable_parameters":2*WIDTH*arm.rank+(len(arm.sites) if train_schedule else 0)}
     saved=path/"RUN_LOCK.json"
     if saved.exists() and json_read(saved)!=lock:
         raise ValueError(f"Training resume lock differs for {arm.key}")
@@ -173,7 +175,8 @@ def fit(model, teacher, order, arm, path, archive, fixed_cap, *, supervision="ps
         atomic(saved,lock)
     torch.manual_seed(SEED)
     net=SpatialWrites(arm.rank,arm.init).to(model.device)
-    optimizer=torch.optim.AdamW(net.parameters(),lr=.001,weight_decay=.03)
+    net.alpha.requires_grad_(train_schedule)
+    optimizer=torch.optim.AdamW((p for p in net.parameters() if p.requires_grad),lr=.001,weight_decay=.03)
     resume=path/"RESUME.pt"
     seen,logs,start_at,tokens,t_elapsed=0,[],0,0,0.
     if resume.exists():
