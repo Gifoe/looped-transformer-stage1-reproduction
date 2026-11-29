@@ -1,0 +1,101 @@
+{
+  "audited_text_fields": 470024,
+  "authorized_use": "final_goal_candidate_frozen_only",
+  "excluded_by_overlap": {},
+  "notes": {
+    "limit": "Audit is against the enumerated experimental sources. Model pretraining overlap is unknown.",
+    "musr": "All eligible source rows, preserved per task, full narrative and native choices.",
+    "pg19": "One deterministic interior excerpt of 256 whitespace-separated words per eligible official test book."
+  },
+  "overlap_method": "NFKC, casefold, exact normalized text or shared contiguous 12-word window",
+  "panels": {
+    "murder_mystery": {
+      "id_order_sha256": "3b5eb8cf24ddd064afcb6781df8348ba91739a57fdd62b638801b42a74af5c64",
+      "n": 250,
+      "payload_sha256": "479264fa5c4066114f57d427b19cda5c34672728964b36e31302d0aaa6efa543",
+      "proposed": 250
+    },
+    "natural_text": {
+      "id_order_sha256": "80854d9cec0923b1315aafebb20963bf90b81021c29e43cd5a4ff4d5b76d456b",
+      "n": 100,
+      "payload_sha256": "ad79c3ae4076a5bddda6d39cc1661f743cac37b258d895cf6d1624ec9f2e7a41",
+      "proposed": 100
+    },
+    "object_placements": {
+      "id_order_sha256": "dbeaaa9296769064e22ddab2c95f1a47e695c070260fc1091099ebe51b686584",
+      "n": 256,
+      "payload_sha256": "739494df4a5ffed7b74e3970429d30adbd1a4ae0561e0946ad4cdf8ecee70a5d",
+      "proposed": 256
+    },
+    "team_allocation": {
+      "id_order_sha256": "982c46c43bb10f33ba7f324e760448eeeabaad37ec5a2ab5a7f106a87454e426",
+      "n": 250,
+      "payload_sha256": "5cd6d7e942e2b669b675bb102f60e77f0146a1d11df1c81220ccab66a73cd032",
+      "proposed": 250
+    }
+  },
+  "raw_files_sha256": {
+    "data/test-00000-of-00001-29a571947c0b5ccc.parquet": "9aae5ddf035760257458cff08d2575d78a15f84eff867af7a87eff0681b01bfc",
+    "murder_mystery.csv": "ce19b6dc0b953f698e79528c72705804bc97e772a4303734808971f63ce233a7",
+    "object_placements.csv": "98cd17d2c9ea53664e274365e901c90dfcaa40d17547dfbd369f1cd26fd2a81c",
+    "team_allocation.csv": "ddbef3bb61857a7cc3b73db62fac4605679e1b7ff4357d57fdfcf91f7caaa1f8"
+  },
+  "result_files_created": 0,
+  "round_one_sources_sha256": {
+    "data/e3_confirmation/arc.json": "9c190c9c3176d78c12b6661332df038bf5fe56dc9337c9b179406935cbcf5d5b",
+    "data/e3_confirmation/csqa.json": "43bb6e062e3871e97b29a69e050b34a2cef96e80a17e7e2fb550f9cf1ecc1d40",
+    "data/e3_confirmation/mmlu.json": "ad6c1c6b072d3c67f5b8ba10e077b2a426fb344a8f7ec8cc32793edb905382c7",
+    "data/e3_confirmation/wiki.json": "05a91856b83866a9d44f467705046cb854d9fed1c8d04330188347b6097020fd",
+    "data/e4_original_arc/arc_challenge.jsonl": "a3ed38841e8af49d04be6977777b61bf91217dd37ea2c909f8bd1054b6a630da",
+    "data/e5/arc.json": "3724966248bb4433954849a8cb6af8d804d0c388353b8e21f550599492a562f6",
+    "data/e5/csqa.json": "d1858566a6c4a127e2acde41660ef56676671c0e4500ec059d700c96f39f1442",
+    "data/e5/mmlu.json": "114eb15cb022cdaf4f6b26c690e4167ad632e1eb975dfe28532f6bec85c061fc",
+    "data/e5/wiki.json": "22eb8f11b5d78b5cc91151a9875b54e901c4c899db7a0d61bbc5df96bd9c7390",
+    "data/e6/COSMOSQA_CONTEXT_PAIRS.json": "cc82ef80234885ca532552b84023ea11c74a0610c18b9e1ebfcb604218302873",
+    "data/e6/COSMOSQA_TRANSFER.json": "1a249dbadb441c3822506ac839aab08cac70f71132d5ec473b27c4166a861486",
+    "data/e7/mmlu_pro.json": "c82f9488f84e656c3f2d9ba4bccb0f37c1bdfa2d85fd444c39485ad16bdac468",
+    "data/e7/prontoqa_12.json": "ab03a8da81468da04f22fe002560f78af2f4a340368f1fd44d271ebd9b8d045b",
+    "data/e7/prontoqa_6.json": "5b5b86c793f5754fcd73a3698afc603f703157725f5159d09466cbdc4ee4dd42",
+    "data/e7/prontoqa_8.json": "ba8b9471579e8411b698366ab5bd4636027eeedc3f1345df2213d88df946056e",
+    "data/e7/qasc_test.json": "e41f93f7ba1af15d2f59134ffd00b84a7cb92b471313afbc0ea7b4d2290b1438",
+    "data/e7/qasc_validation.json": "0cc137f151f6f0f7c27c84581929d35d0cb957e9a9580d238a4b2ef5f9c83030",
+    "data/e7/squad_full.json": "f0b5d940c9f1121c4d3665d7e7357195a6f8ebb6e6c26518544e86da2a8a4554",
+    "results/e1/arc.json": "cedbaea42e107559f89ad5016b74d1764ce54d7dbe990b6b9e5eeb40fee4b6cf",
+    "results/e1/csqa.json": "86ab032c9cb52f1d2d329cbcc213390acaed064c9325aa556ffa072e7c724907",
+    "results/e1/mmlu.json": "a9305bb71a4e78b5b48439f6bd6c9e8c99c0a706c3419191a3b513efa8f701f5",
+    "results/e1/wiki.json": "ed5ac5777faa7894067742a2a4ef6e01200fdcee70dabbf2bd806ac0dc0c231b",
+    "v6/data_cache/aqua_rat_test.json": "e5e9ea421fc12885343eb59a9fb39b399c5ef1b4ace2545a9e8b54dfb9d0636a",
+    "v6/data_cache/arc_challenge_test.json": "585975dd39057ae13b9aa4f036d18e8a7e73d86e29cc449e36f8317e37d7166f",
+    "v6/data_cache/arc_challenge_train.json": "fa45e4712db84e852642109f68a14476342a54ed1a40d286b78e17a960ef2a4c",
+    "v6/data_cache/arc_challenge_validation.json": "e8b8b7a7af21d3755d8d94bc4790ecaaaceda41b1e6f63d4a64b9ae4d87f65fc",
+    "v6/data_cache/arc_easy_test.json": "7cdf19172ccc9e1984715d64b168a8d5cc69c764ed7f8017374b6d3ff77b367a",
+    "v6/data_cache/arc_easy_train.json": "196a757cb5ac007053015d666ec69e35d8f28e31998ae9bb6a52f1320471fd07",
+    "v6/data_cache/arc_easy_validation.json": "a026dd7c4c95fc1b62c902f9e3f049d9b8ea793e432de8745b4de6586c43a145",
+    "v6/data_cache/boolq_validation.json": "593d044b14753b50b5be656cdb3fae98edb5f1afede7112b2dc8324e33160bd0",
+    "v6/data_cache/csqa_validation.json": "5d39d737e79d3ac136c735ab3e183248febbfa4a49d0c8138ac8d9d5c9fd226a",
+    "v6/data_cache/gsm8k_test.json": "5e7f2604badfd1ba99f3957749bc8024cdc94ded9ee6c94454b4ecdfc03de917",
+    "v6/data_cache/hellaswag_validation.json": "f6abfff63dcc05cdebc025c19a5e03d94a1f8b1dab0a97ce82c754104f8e5827",
+    "v6/data_cache/logiqa_test.json": "2c80307d0858cc9e590637ab76410472c48ecfc59e5d77d118f93473631e924c",
+    "v6/data_cache/math500_test.json": "84d7d1f23f2f6abc3ef9cf169045c3b9d4aea627e76112129ef942172de9de96",
+    "v6/data_cache/medmcqa_train.json": "e50c6523c888a0ea6def71c36fec8346302f1bcb905560427397961c6bc650b3",
+    "v6/data_cache/mmlu_dev.json": "100dffc63694b10ff83779dbe52d6c2f7f0e0ffdc315224079be8d335253828c",
+    "v6/data_cache/mmlu_test.json": "0cd8c0a961b6db4dcba62cc28479a1a3f71351e81024c6600a22c36b5dbd525f",
+    "v6/data_cache/mmlu_validation.json": "71f7c30983fdfdc740ec40706d61083d77e08c57834996dcd8c173f6136efc16",
+    "v6/data_cache/obqa_test.json": "0516baffcebe8ee6489ea1a4053edd0d4d7c1e6b8ed6fd8f1da5e15683a3fc62",
+    "v6/data_cache/piqa_validation.json": "d92cca71c9e2e2813aff052be93ac56480293b15605954d2369529965fc70bed",
+    "v6/data_cache/sciq_test.json": "ddb713adc9b8793681ef9378cb1e1b78f5d973f987dc8f311330a3b2356106e1",
+    "v6/data_cache/sciq_validation.json": "47c37814d70052e0ad8d58c86d51422c425e2789cc6ce07c01fe551ad74aec35",
+    "v6/data_cache/siqa_validation.json": "d99af0a6083c11a04361e667127410db47355e586b7d4605147aec0b1642e48e",
+    "v6/data_cache/squad_validation.json": "90f414b6607eda5882f4bb4c47234a01daf11c591c800974219fa6b8ec049199",
+    "v6/data_cache/svamp_test.json": "57524a6d6eaf2fefbc3e16223c478667536cc717ee152d7ed0e4121210964041",
+    "v6/data_cache/truthfulqa_mc1_validation.json": "5e6e83d58a5b7aa9037436d59d6220937ce8a547a94bf3d2c3f5bd7bfcccde6c",
+    "v6/data_cache/wikitext_audit.json": "bf3626226484b37b51d7f6f443125aaa843ab9a693fe5028f95479e15a0ea511",
+    "v6/data_cache/wikitext_fit.json": "40fffacf759cb3a0719cb6dafe2fd1103f170d9649e0c833c795e8ec8c1fb561",
+    "v6/data_cache/winogrande_validation.json": "619092c188662566f95172517439a21a991ad3aa770aeb23745de8b2c003ed40"
+  },
+  "sources": {
+    "TAUR-Lab/MuSR": "7c365b439a222150f317764d4f16ae6c96d7d94a",
+    "emozilla/pg19": "d2f3c93e25bc848bd62bec2aa27a6bec14f4faf4"
+  },
+  "status": "RESERVED_BEFORE_FIRST_ROUND_EVALUATION_CLOSE"
+}
