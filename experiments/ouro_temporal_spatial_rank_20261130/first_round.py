@@ -1,0 +1,184 @@
+"""Verify the published E1–E8 evidence and write the first-round synthesis."""
+import argparse
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path, PurePosixPath
+import subprocess
+import tarfile
+
+
+BRANCH="refs/heads/research/temporal-spatial-rank-20261130"
+GITHUB="https://github.com/Gifoe/looped-transformer-stage1-reproduction"
+TASKS=("arc","csqa","mmlu","wiki")
+CODE={1:("e1_atlas.py","e1_summary.py","run_e1.sh"),2:("e2_geometry.py","e2_summary.py","e2_release.py"),
+      3:("e3_fit.py","e3_run.py","e3_release.py"),4:("e4_train.py","e4_transport.py","e4_release.py"),
+      5:("e5_protocol.py","e5_depth.py","e5_item_forecast.py","e5_release.py"),
+      6:("e6_supervision.py","e6_mechanism.py","e6_release.py"),7:("e7_eval.py","e7_report.py","formal_release.py"),
+      8:("e8_fit.py","e8_eval.py","e8_mechanism.py","e8_report.py","formal_release.py")}
+
+
+class Published:
+    def __init__(self,revision):
+        self.directory=Path(__file__).resolve().parent
+        self.repo=Path(self.git("rev-parse","--show-toplevel").decode().strip())
+        self.prefix=self.directory.relative_to(self.repo).as_posix()
+        self.revision=self.git("rev-parse",f"{revision}^{{commit}}").decode().strip()
+        remote=self.git("ls-remote","origin",BRANCH).decode().strip().split()
+        if not remote or remote[0]!=self.revision:
+            raise ValueError("The selected evidence commit must match the verified GitHub branch head")
+        self.entries=set(self.git("ls-tree","-r","--full-tree","--name-only",self.revision,"--",self.prefix).decode().splitlines())
+
+    def git(self,*command):
+        return subprocess.check_output(["git",*command],cwd=self.directory)
+
+    def require(self,path):
+        full=f"{self.prefix}/{path}"
+        if full not in self.entries:
+            raise ValueError(f"Published evidence is incomplete at {path}")
+        return full
+
+    def read(self,path):
+        return self.git("show",f"{self.revision}:{self.require(path)}")
+
+    def record(self,path):
+        return json.loads(self.read(path))
+
+    def digest(self,path):
+        spec=f"{self.revision}:{self.require(path)}"
+        hashed=sha256()
+        count=0
+        with subprocess.Popen(["git","show",spec],cwd=self.directory,stdout=subprocess.PIPE) as child:
+            for block in iter(lambda:child.stdout.read(1<<20),b""):
+                count+=len(block)
+                hashed.update(block)
+            if child.wait():
+                raise ValueError(f"Cannot read the published blob {path}")
+        return {"bytes":count,"sha256":hashed.hexdigest()}
+
+
+def audit_e1(published):
+    base="results/e1"
+    cells=published.record(f"{base}/E1_ATLAS_SUMMARY.json")
+    ordering=published.record(f"{base}/COHORTS.json")
+    if b"E1_ATLAS_MEASUREMENTS_COMPLETE" not in published.read(f"{base}/run.log").splitlines():
+        raise ValueError("E1 completion marker is missing")
+    for name in ("E1_CONFIG.json","E1_DEVELOPMENT_SITE_LOCK.json","E1_fixed_origin.pdf","E1_historical_last_loop.pdf",
+                 "E1_relative_position.pdf","REPORT_ZH.md"):
+        published.require(f"{base}/{name}")
+    with tarfile.open(fileobj=BytesIO(published.read(f"{base}/E1_PER_ITEM.tar.gz"))) as archive:
+        for t in TASKS:
+            full=json.load(archive.extractfile(f"{t}.json"))
+            if [r["id"] for r in full]!=ordering[t]["development"]+ordering[t]["mechanism_holdout"]:
+                raise ValueError(f"E1 cohort mismatch for {t}")
+            seen=[]
+            for name in sorted(n for n in archive.getnames() if n.startswith(f"{t}_")):
+                payload=json.load(archive.extractfile(name))
+                if len(payload["results"])!=len(cells[t]) or any([r["id"] for r in c["rows"]]!=payload["ids"] for c in payload["results"]):
+                    raise ValueError(f"E1 interventions missing for {name}")
+                seen.extend(payload["ids"])
+            if seen!=ordering[t]["development"] or len(cells[t])!=345:
+                raise ValueError(f"E1 development coverage changed for {t}")
+    return cells
+
+
+def audit(published):
+    stages={}
+    for index,code in CODE.items():
+        for path in code:
+            published.require(path)
+        stage=f"e{index}"
+        base=f"results/{stage}"
+        if index==1:
+            stages[stage]=audit_e1(published)
+            continue
+        manifest=published.record(f"{base}/E{index}_RELEASE.json")
+        if manifest["status"]!=f"COMPLETE_E{index}" or not manifest["files"]:
+            raise ValueError(f"E{index} has no complete published release")
+        for name,value in manifest["files"].items():
+            safe=PurePosixPath(name)
+            if safe.is_absolute() or ".." in safe.parts or published.digest(f"{base}/{name}")!=value:
+                raise ValueError(f"Published artifact differs from E{index} release at {name}")
+        published.require(f"{base}/REPORT_ZH.md")
+        stages[stage]=manifest
+    if (stages["e2"]["source_shards"]!=168 or stages["e3"]["arms"]!=50 or stages["e4"]["jointly_trained_cells"]!=19
+        or stages["e5"]["depths"]!=list(range(1,9)) or stages["e5"]["predicted_depths"]!=[3,5,7]
+        or len(stages["e6"]["training"])!=10 or len(stages["e6"]["read_at_equal_dose"])!=7
+        or stages["e7"]["arms"]!=18 or len(stages["e7"]["panels"])!=24
+        or len(stages["e8"]["nonbase_depth_panels"])!=9):
+        raise ValueError("Fixed experiment coverage does not match E1–E8 requirements")
+    candidate=stages["e5"]["controller_sha256"]
+    if stages["e7"]["candidate_performance"]["controller_sha256"]!=candidate:
+        raise ValueError("The formal evaluation and prospective depth tests used different checkpoints")
+    return stages
+
+
+def synthesize(published,stage):
+    ref=f"{GITHUB}/tree/{published.revision}/{published.prefix}/results"
+    citations=[f"[E{i}]({ref}/e{i})" for i in range(1,9)]
+    e7=stage["e7"]["candidate_performance"]
+    selection=published.record("results/e5/CANDIDATE_FREEZE.json")["selection"]
+    utility=published.record("results/e3/E3_CONFIRMATION_SUMMARY.json")["cells"]
+    primary=[r for c in utility for r in c["fisher_signed_contrasts"] if r["contrast"]=="fisher_signed_minus_best_single"]
+    geometry=published.record("results/e2/E2_MECHANISM_SUMMARY.json")["cells"]
+    ranks={task:next(v["q05_q50_q95"][1] for v in geometry[task]["8"]["spectra"] if (
+           v["method"],v["scale"],v["metric"],v["stat"])==("Best_ZeroLabel_4096","raw","fisher_logits","effective_rank")) for task in TASKS}
+    e5=published.record("results/e5/E5_ITEM_FORECAST_RESULTS.json")["metrics"]
+    cross=published.record("results/e8/E8_COMPLETE.json")
+    mark=lambda ok:"达标" if ok else "未达标"
+    text=["# E1–E8 首轮总报告", "",
+          f"冻结候选 `{selection['key']}`，版本 `{selection['variant']}`，K4 活跃站点数 {selection['q']}。"
+          f"检查点 SHA-256 `{e7['controller_sha256']}`。报告核验了 [GitHub 上的取证提交]({GITHUB}/commit/{published.revision})。", "",
+          "## 性能和部署", "",
+          f"Official7 为 {100*e7['official7_macro']:.5f}%，相对历史最强 Rank-1 {mark(e7['beats_best_historical_rank1'])}。"
+          f"相对固定 B0 最强方法 `{e7['fixed_b0_best_comparable_member']}` 的变化为 {e7['b0_delta_pp']:+.5f} pp，"
+          f"任务终点 {mark(e7['A_official7'])}。{citations[6]}", "",
+          f"WikiText {mark(e7['B_wiki'])}，相对旧 Pareto 的 ΔNLL 差为 {e7['wiki_delta_nll_excess']:+.6f}。"
+          f"数学生成 {mark(e7['C_generation'])}，GSM8K 与 MATH500 的差值分别为 "
+          f"{e7['math_accuracy_delta_pp']['gsm8k']:+.4f} 和 {e7['math_accuracy_delta_pp']['math500']:+.4f} pp。"
+          f"实际最大写入 {e7['physical_peak']:.7f}，部署约束 {mark(e7['D_deployment'])}。{citations[6]}", "",
+          "## 时间响应、任务效用和保真", "",
+          f"E1 对照固定第一轮实际写入张量，只改变后续循环长度。E2 在 K8 测得同输入 Fisher 有效秩中位数 {', '.join(f'{t} {v:.3f}' for t,v in ranks.items())}。"
+          f"这为末端观测空间中的多方向响应提供证据。任务可用性需结合有限剂量结果。{citations[0]} {citations[1]}", "",
+          f"E3 有 {sum(r['heldout_dose_gap_within_2pct_of_dev_target'] for r in primary)}/{len(primary)} 个对照达到留出剂量容差。"
+          f"Fisher 组合相对最强单站点有 {sum(r['paired_utility_ci95'][0]>0. for r in primary)} 组效用区间全为正，"
+          f"有 {sum(r['paired_utility_ci95'][1]<0. for r in primary)} 组全为负。{citations[2]}", ""]
+    for name,row in stage["e4"]["matched_rank_time_contrasts"].items():
+        lo,hi=row["paired_ci95"]
+        text.extend([f"E4 `{name}` 的任务效用差为 {row['delta_gain']:+.5f}，配对区间 [{lo:+.5f}, {hi:+.5f}]，"
+                     f"实际剂量差 {row['held_development_mean_dose_difference']:+.6f}。{citations[3]}", ""])
+    text.extend(["## 未见深度和逐题预测", ""])
+    for bank,attempts in e5.items():
+        n=sum(r["n"] for r in attempts)
+        averages=[sum(r["n"]*r[k] for r in attempts)/n for k in ("conditional_item_mae","task_constant_item_mae")]
+        text.extend([f"`{bank}` 的条件逐题模型和任务常量模型 MAE 分别为 {averages[0]:.5f}、{averages[1]:.5f}，"
+                     f"符号命中分别为 {sum(r['conditional_temporal_sign_hits'] for r in attempts)}/{n}、"
+                     f"{sum(r['constant_temporal_sign_hits'] for r in attempts)}/{n}。{citations[4]}", ""])
+    context=stage["e6"]["matched_context"]
+    text.extend([f"E6 长度匹配上下文的干预差为 {context['related_minus_unrelated_treatment_loss']:+.5f}，"
+                 f"配对区间 [{context['paired_ci95'][0]:+.5f}, {context['paired_ci95'][1]:+.5f}]。"
+                 f"读取、模块消融与方向放大结果构成进一步解释的对照。{citations[5]}", "", "## 跨骨干适用条件", ""])
+    for row in cross["main_table"]:
+        name=row["model"]
+        lo,hi=row["paired_ci95_pp"]
+        detail=""
+        if name in cross["representative_and_negative_result_diagnostics"] and row["depth"]==cross["representative_and_negative_result_diagnostics"][name]["binding"]["K"]:
+            diagnostic=cross["representative_and_negative_result_diagnostics"][name]["paired_fisher_signed_vs"]["best_single"]
+            detail=f"，机制留出中 Fisher 组合相对最强单站点效用差 {diagnostic['task_utility_difference']:+.5f}"
+        text.append(f"- {name}，深度 {row['depth']}，相对自身 Native {row['temporal_delta_vs_native_pp']:+.3f} pp [{lo:+.3f}, {hi:+.3f}]{detail}。{citations[7]}")
+    text.extend(["", "## 归档与后续阶段", "", "八项固定实验的代码与产物已核验。负结果保留原阈值和对照。"
+                 "后续研究须沿用 B0，并将封存的 Bank B 留到最终候选确定以后。",
+                 "", " · ".join(citations), ""])
+    return "\n".join(text)
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--revision",default="HEAD")
+    p.add_argument("--output",type=Path,required=True)
+    args=p.parse_args()
+    published=Published(args.revision)
+    text=synthesize(published,audit(published))
+    temp=args.output.with_suffix(".partial")
+    temp.write_text(text,encoding="utf-8")
+    temp.replace(args.output)

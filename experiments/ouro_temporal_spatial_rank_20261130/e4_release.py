@@ -23,6 +23,28 @@ def cell_name(cell):
     return f"k{cell['K']}_r{cell['rank']}_q{cell['q']}"
 
 
+def write_report(path,rows,contrasts):
+    text=["# E4 空间秩与时序站点的替代检验", "",
+          "在同一原生循环深度下校准各臂的平均实际剂量。冻结条件使用同一历史 Rank-1。"
+          "训练条件均使用 860 道 ARC 题、840 次更新、batch 4 和种子 42。下表的任务效用是三项候选任务等权平均负损失变化。", "",
+          "| K8 配对对照 | 任务效用差（配对 95% 区间） | Wiki ΔNLL 差 | Wiki KL 差 | 留出平均剂量差 |",
+          "| --- | ---: | ---: | ---: | ---: |"]
+    for name,record in contrasts.items():
+        lo,hi=record["paired_ci95"]
+        text.append(f"| {name} | {record['delta_gain']:+.5f} [{lo:+.5f}, {hi:+.5f}] | {record['delta_wiki_nll']:+.5f} | "
+                    f"{record['delta_wiki_kl']:+.5f} | {record['held_development_mean_dose_difference']:+.5f} |")
+    text.extend(["", "## Rank-1 随站点数变化", "",
+                 "| 深度 | 状态 | 站点数 | 实际剂量 | 任务效用收益 | Wiki ΔNLL |",
+                 "| ---: | --- | ---: | ---: | ---: | ---: |"])
+    for row in rows:
+        if row["rank"]==1 and row["form"]=="matched":
+            text.append(f"| {row['K']} | {row['stage']} | {row['sites']} | {row['realized_dose']:.5f} | "
+                        f"{row['utility_gain']:+.5f} | {row['wiki_delta_nll']:+.5f} |")
+    text.extend(["", "完整表保留每个空间秩、实际站点数和参数开销。`E4_JACOBIAN_PRODUCTS.json` 保存沿原生轨迹的投影导数、"
+                 "有限剂量误差和零脉冲差。K4 候选在 E6 完成后由开发数据封存，随后才运行未见深度与正式基准。", ""])
+    path.write_text("\n".join(text),encoding="utf-8")
+
+
 def package(results,atlas,log,out):
     if "E4_FIXED_AND_TRAINED_GRID_COMPLETE" not in log.read_text(encoding="utf-8").splitlines():
         raise ValueError("E4 has not finished")
@@ -90,6 +112,7 @@ def package(results,atlas,log,out):
     temp.replace(raw)
     for source in (config,summary,log,results/"E4_JACOBIAN_PRODUCTS.json"):
         shutil.copy2(source,out/source.name)
+    write_report(out/"REPORT_ZH.md",rows,contrasts)
     atomic(out/"E4_RELEASE.json",{"status":"COMPLETE_E4","jointly_trained_cells":len(cells),
            "matched_rank_time_contrasts":contrasts,"development_sizes":{t:len(v) for t,v in ids.items()},
            "raw_members":{name:identity(p) for name,p in members.items()},

@@ -31,3 +31,7 @@ The E3 confirmation cohort reserves 96 examples per task and 72 Wiki documents b
 Dose-capacity and trial-amplitude calls retain the original packs, native recurrence, intervention arithmetic and per-input BF16 dose reducer. They skip the LM head when calibration only reads the dose. E3 still scores every candidate at its chosen amplitude and validates that its physical dose reproduces the calibration measurement. Confirmation reuses the same native references and matching intervention results across q conditions at the same K. The E3 freeze includes a separate count of dose-only, native-scored and edited-scored forwards.
 
 E3 writes each completed calibration depth and each confirmation arm atomically. These files bind the source predictions and input identities, while the global pre-outcome freeze remains a prerequisite for any held-out intervention. E4 optimizer resumes retain the lock, update count and example exposure for the original cell.
+
+## First-round gate
+
+After publishing the complete E1–E8 result bundles, run `python first_round.py --revision HEAD --output FIRST_ROUND_REPORT_ZH.md` from the experiment directory. It reads the verified GitHub revision, checks the released experiment artifacts and verifies that the depth forecast and formal evaluation use the same frozen checkpoint. Publish the resulting synthesis before starting the open iteration. The independent Bank B inputs stay sealed for the final candidate.
