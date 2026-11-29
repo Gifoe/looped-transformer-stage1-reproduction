@@ -23,3 +23,13 @@ Each arm uses the same E7 text requests, model-specific tokenizer, and generatio
 On each representative, use the same trained read/write directions and probe all three mapped K4 stations. Estimate full-vocabulary Fisher and hidden-state Gram matrices for each input at ε and ε/2, with raw and column-normalized spectra. On a fixed E1 development prefix of 24 ARC, 24 CommonsenseQA, 24 MMLU and 12 WikiText inputs, fit signed and nonnegative Fisher combinations with the development Pareto KL ceiling and choose the strongest signed single station. Use the same physical BF16 dose calibration rule from E3. Freeze coefficients and expected utility contrasts before replaying the independent E3 confirmation cohort of 96 inputs for each of the three tasks and 72 WikiText documents. For WikiText the writes are confined to next-token predictor positions, as in E7.
 
 Ablations remove, flip, or reverse the most important fitted pulse's placement. The held-out report includes actual dose gaps, signed-vs-control paired utility intervals, rescue and damage counts, measured language disturbance and changes with half dose. If a schedule has no active pulse, its dose cannot match a nonzero control. Report this condition explicitly. The constrained diagnostic and the untouched frozen deployment schedule are evaluated separately. The E3 cohort is reserved for first-round mechanism work and does not serve as the final Goal bank B.
+
+After the per-backbone runners finish, build the combined tables from the same inventory:
+
+```bash
+PYTHONPATH=/path/to/icml_v6 CUDA_VISIBLE_DEVICES="" python e8_report.py \
+  --root results/e8 --e7 results/e7/E7_CORE_REPORT.json \
+  --inventory data/e8/STARTABLE_SNAPSHOTS.tsv --output releases/e8
+```
+
+The report verifies all 24 panel counts against E7 and all model revisions against the frozen inventory. Its ten rows cover eight backbones and two additional Huginn depths. The Official7 deltas use each backbone's paired Native as the reference. The output includes SHA-256 identities for the source result files and keeps archived protocol scores with their original provenance.
