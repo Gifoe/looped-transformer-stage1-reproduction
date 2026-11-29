@@ -70,7 +70,8 @@ def write_report(path,rows,contrasts,adjacent):
                         f"{row['task_utility_delta']:+.5f} [{lo:+.5f}, {hi:+.5f}] | {row['wiki_delta_nll_difference']:+.5f} | "
                         f"{row['held_development_mean_dose_difference']:+.6f} |")
     text.extend(["", "完整表保留每个空间秩、实际站点数和参数开销。`E4_JACOBIAN_PRODUCTS.json` 保存沿原生轨迹的投影导数、"
-                 "有限剂量误差和零脉冲差。K4 候选在 E6 完成后由开发数据封存，随后才运行未见深度与正式基准。", ""])
+                 "有限剂量误差和零脉冲差。K4 候选在 E6 完成后由开发数据封存，随后才运行未见深度与正式基准。", "",
+                 "[K8 全网格及两项配对替代对照](E4_RANK_TIME.pdf)。虚线单元格表示校准阶段未达到剂量公差。", ""])
     path.write_text("\n".join(text),encoding="utf-8")
 
 
@@ -120,6 +121,7 @@ def package(results,atlas,log,out):
                     rows.append({"stage":stage,"cell":key,"K":k,"rank":layout["rank"],"sites":layout["q"],
                         "active_sites":len(cell[schedule]["schedule"]),"parameters":4096 if stage=="frozen" else layout["trainable_parameters"],
                         "form":"unscaled" if metrics=="full_development" else "matched",
+                        "calibration_dose_matched":cell["dose_match_on_calibration"],
                         "calibration_target":data["target_calibration_dose"],"realized_dose":m["mean_dose"],
                         "utility_gain":m["equal_task_mean_gain"],"wiki_kl":m["wiki"]["kl"],"wiki_delta_nll":m["wiki"]["delta_nll"],
                         **{f"{task}_correct":m["details"][task]["correct"] for task in TASKS[:-1]}})
@@ -144,6 +146,9 @@ def package(results,atlas,log,out):
     temp.replace(raw)
     for source in (config,summary,log,results/"E4_JACOBIAN_PRODUCTS.json"):
         shutil.copy2(source,out/source.name)
+    from e4_figures import plot
+
+    plot(rows,contrasts,out)
     write_report(out/"REPORT_ZH.md",rows,contrasts,adjacent)
     if "E4_RESTART_FP32_L1_ROUNDOFF" in log.read_text(encoding="utf-8"):
         with (out/"REPORT_ZH.md").open("a",encoding="utf-8") as note:
