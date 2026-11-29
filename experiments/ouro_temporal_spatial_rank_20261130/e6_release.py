@@ -17,6 +17,7 @@ from e6_supervision import get_plan
 READS=("learned_read","fixed_read","fixed_magnitude","shuffle_read","random_axis","future_displacement","fisher_axis")
 GENERATION=("native",*READS[:4])
 LESIONS=("none","attention","mlp","boundary_rmsnorm")
+SUPERVISION_SIZES=(32,128,512,860)
 
 
 def identity(path):
@@ -47,6 +48,7 @@ def fit_contrast(first,second,rng):
     return {"task_utility_delta":b["equal_task_mean_gain"]-a["equal_task_mean_gain"],"paired_ci95":bounds,
             "wiki_delta_nll_difference":b["wiki"]["delta_nll"]-a["wiki"]["delta_nll"],
             "actual_dose_difference":b["mean_dose"]-a["mean_dose"],"task_rescues_and_damage":changes,
+            "both_pass_calibration":first["dose_matched"] and second["dose_matched"],
             "transfer_net_correct":second["cosmosqa_transfer"]["correct"]-first["cosmosqa_transfer"]["correct"]}
 
 
@@ -72,8 +74,52 @@ def report(path,training,readings,relevance,generation):
         text.append(f"| {arm} | {row['mean_tokens']:.2f} | {row['eos']} | {row['mean_repeated_trigram_fraction']:.5f} | "
                     f"{row['mean_native_nll_on_model_text']:.5f} |")
     text.extend(["", "`E6_RELEASE.json` 保留原生消融损失、干预交互效应及剂量差。配对区间用于比较效应大小。"
-                 "方向放大与任务效用分别记录，便于识别二者不一致的条件。", ""])
+                 "方向放大与任务效用分别记录，便于识别二者不一致的条件。",
+                 "[监督配对差与方向对照图](E6_SUPERVISION_AND_DIRECTION.pdf)。", ""])
     path.write_text("\n".join(text),encoding="utf-8")
+
+
+def plot(path,fit_pairs,readings,supervision_target,read_target):
+    from e2_figures import plt, style
+
+    style()
+    fig,(supervision,utility,response)=plt.subplots(1,3,figsize=(13.4,4.4),layout="constrained",
+                                                        gridspec_kw={"width_ratios":[1.1,1.45,1]})
+    blue,gray,warning="#0F4D92","#75839a","#B64342"
+    for i,n in enumerate(SUPERVISION_SIZES):
+        pair=fit_pairs[f"gold_minus_pseudo_n{n}"]
+        lo,hi=pair["paired_ci95"]
+        matched=pair["both_pass_calibration"] and abs(pair["actual_dose_difference"])<=.02*supervision_target
+        color=blue if matched else warning
+        supervision.hlines(i,lo,hi,color=color,linewidth=2.)
+        supervision.scatter(pair["task_utility_delta"],i,color=color,zorder=3)
+    supervision.set(title="A   Gold vs pseudo supervision",xlabel="Task gain difference (95% paired interval)",
+                    ylabel="Training questions",ylim=(3.55,-.55))
+    supervision.set_yticks(range(len(SUPERVISION_SIZES)),[f"{n:,}" for n in SUPERVISION_SIZES])
+    labels=("Learned read/write","FixW read","Fixed magnitude","Shuffled reads","Random write","Future displacement","Fisher write")
+    learned=readings["learned_read"]
+    for i,key in enumerate(READS):
+        row=readings[key]
+        matched=abs(row["dose"]-learned["dose"])<=.02*read_target
+        color=blue if matched else warning
+        lo,hi=row["gain_minus_learned_ci95"]
+        utility.hlines(i,lo,hi,color=color,linewidth=2.)
+        utility.scatter(row["utility_gain"]-learned["utility_gain"],i,color=color,zorder=3)
+        amplification=mean(row["hidden_response"][task] for task in TASKS[:-1])
+        response.barh(i,amplification,color=color,height=.55)
+    utility.set(title="B   Task effect of read/write controls",xlabel="Gain vs learned (95% paired interval)",ylim=(6.55,-.55))
+    utility.set_yticks(range(len(READS)),labels)
+    response.set(title="C   Hidden-state response",xlabel="Relative response, task mean",ylim=(6.55,-.55))
+    response.set_yticks([])
+    for ax in (supervision,utility):
+        ax.axvline(0,color=gray,linestyle="--",linewidth=1.)
+    for ax in (supervision,utility,response):
+        ax.grid(axis="x",alpha=.18)
+        ax.set_axisbelow(True)
+    fig.suptitle("Ouro-1.4B K4 after dose calibration\nRed indicates a failed dose check")
+    for suffix in ("pdf","png"):
+        fig.savefig(path/f"E6_SUPERVISION_AND_DIRECTION.{suffix}",dpi=300,facecolor="white")
+    plt.close(fig)
 
 
 def run(args):
@@ -123,7 +169,7 @@ def run(args):
                            "dose":value["matched"]["mean_dose"],"transfer_correct":value["cosmosqa_transfer"]["correct"],
                            "train_seconds":value["elapsed_training_seconds"],"checkpoint":identity(file)}
     fit_pairs={f"gold_minus_pseudo_n{n}":fit_contrast(s["arms"][f"pseudo_n{n}_official"],s["arms"][f"gold_n{n}_official"],rng)
-               for n in (32,128,512,860)}
+               for n in SUPERVISION_SIZES}
     for policy in ("first_predictor","all_causal"):
         fit_pairs[f"{policy}_minus_official_n860"]=fit_contrast(s["arms"]["pseudo_n860_official"],
                                                               s["arms"][f"pseudo_n860_{policy}"],rng)
@@ -171,6 +217,7 @@ def run(args):
             archive.add(path,arcname=name)
     tmp.replace(bundle)
     report(args.output/"REPORT_ZH.md",training,readings,relevance,generation)
+    plot(args.output,fit_pairs,readings,s["common_calibration_dose"],read["common_development_dose"])
     atomic(args.output/"E6_RELEASE.json",{"status":"COMPLETE_E6","training":training,"read_at_equal_dose":readings,
            "paired_supervision_and_mask_contrasts":fit_pairs,
            "k4_candidate_physical_peaks":{name:arm["physical_total_token_peak"] for name,arm in deployment["arms"].items()},
