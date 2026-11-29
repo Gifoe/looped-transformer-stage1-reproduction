@@ -20,6 +20,7 @@ while [ -n "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | tr -d 
 done
 args=(--freeze results/final_freeze --atlas results/e1 --reserve data/e5
       --teacher data/e4_original_arc/V4_TEACHER_REPLAY.json --run-arc code/run_arc_archived.py
+      --archived-controls data/e5_archive
       --model "$snapshot" --output results/e5)
 "$python" -u code/e5_depth.py forecast "${args[@]}"
 exec "$python" -u code/e5_depth.py confirm "${args[@]}"

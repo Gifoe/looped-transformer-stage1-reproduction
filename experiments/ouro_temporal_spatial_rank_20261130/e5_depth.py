@@ -19,6 +19,7 @@ from temporal import Ouro, Write
 
 ARMS=("temporal","same_weights_last_loop","fixed_original_site")
 OUTPUT_ARMS=("native",*ARMS,"independent_old_rule_refit")
+HISTORICAL_ARM="archived_same_depth_rank1"
 ETA=.0625
 
 
@@ -105,7 +106,7 @@ def finite_forward(model, pack, items, k, label, schedule, op, lp0, native, task
 
 
 @torch.inference_mode()
-def measure(args,model,bank,plan,op,depths,directory,*,name,derivatives=False,controls=None):
+def measure(args,model,bank,plan,op,depths,directory,*,name,derivatives=False,controls=None,archived=None):
     directory.mkdir(parents=True,exist_ok=True)
     for task in TASKS:
         size=args.batch_wiki if task=="wiki" else args.batch
@@ -146,6 +147,11 @@ def measure(args,model,bank,plan,op,depths,directory,*,name,derivatives=False,co
                     label="independent_old_rule_refit"
                     r,se,mem,_=finite_forward(model,pack,items,k,label,baseline,controls[k],lp0,native,task,None)
                     block[label]={"rows":r,"seconds":se,"peak_device_bytes":mem,"alpha":baseline}
+                if archived and k in archived:
+                    baseline={k-1:1.}
+                    r,se,mem,_=finite_forward(model,pack,items,k,HISTORICAL_ARM,baseline,
+                                              archived[k],lp0,native,task,None)
+                    block[HISTORICAL_ARM]={"rows":r,"seconds":se,"peak_device_bytes":mem,"alpha":baseline}
                 if derivatives:
                     for s in range(1,k):
                         mm=[]
@@ -156,7 +162,7 @@ def measure(args,model,bank,plan,op,depths,directory,*,name,derivatives=False,co
             print("E5_SHARD",name,namefile.name,len(items),flush=True)
 
 
-def gather(bank,root,depths,arms,label,with_probes=False):
+def gather(bank,root,depths,arms,label,with_probes=False,archive_depths=()):
     result={}
     for t in TASKS:
         files=sorted(root.glob(f"{t}_[0-9][0-9][0-9][0-9].json"))
@@ -170,7 +176,8 @@ def gather(bank,root,depths,arms,label,with_probes=False):
         for k in depths:
             sub=[p["by_depth"][str(k)] for p in parts]
             cells={}
-            for name in arms:
+            required=arms+(HISTORICAL_ARM,) if k in archive_depths else arms
+            for name in required:
                 rows=[r for b in sub for r in b[name]["rows"]]
                 if [r["id"] for r in rows]!=[r["id"] for r in bank[t]]:
                     raise ValueError(f"Unpaired E5 predictions at {label}/{t}/K{k}/{name}")
@@ -258,6 +265,22 @@ def train_controls(args,model):
     return controls
 
 
+def archived_weights(directory,device):
+    if directory is None:
+        return {}
+    compare={}
+    for k in (2,3,4):
+        path=directory/f"K{k}.pt"
+        packet=torch.load(path,map_location="cpu",weights_only=True)
+        arch=packet["arch"]
+        if (arch["kind"],arch["rank"],arch["bound"])!=("linear",1,.45):
+            raise ValueError("Invalid same-depth historical Rank-1 reference")
+        state=packet["state"]
+        compare[k]=Write(HISTORICAL_ARM,state["encode.weight"].flatten().float().to(device),
+                         state["out.weight"].flatten().float().to(device))
+    return compare
+
+
 def score_forecasts(forecast,outcome):
     summary={}
     for bank,tasks in outcome.items():
@@ -291,10 +314,12 @@ def plot_curves(outcome,directory):
     output={}
     for bank_name,tasks in outcome.items():
         data={}
-        for arm in OUTPUT_ARMS:
+        for arm in (*OUTPUT_ARMS,HISTORICAL_ARM):
             data[arm]=[]
             for k in DEPTHS:
-                slots=[tasks[t][k][arm] for t in TASKS[:-1]]
+                slots=[tasks[t][k][arm] for t in TASKS[:-1] if arm in tasks[t][k]]
+                if len(slots)!=len(TASKS)-1:
+                    continue
                 n=[len(x["gain_by_id"]) for x in slots]
                 data[arm].append({"K":k,"equal_task_mean_accuracy":mean(
                     a["summary"]["correct"]/count for a,count in zip(slots,n)),
@@ -346,14 +371,19 @@ def run(args):
     ):
         raise ValueError("Unseen depth evaluation does not match its pre-outcome forecast")
     control=train_controls(args,model)
+    default_archive=args.reserve.with_name("e5_archive")
+    archive=args.archived_controls or (default_archive if default_archive.is_dir() else None)
+    historical=archived_weights(archive,model.device)
     evaluated={}
     for bank_name,bank in confirmation(args.atlas,args.reserve).items():
         directory=args.output/bank_name
-        measure(args,model,bank,plan,op,DEPTHS,directory,name=bank_name,controls=control)
-        evaluated[bank_name]=gather(bank,directory,DEPTHS,OUTPUT_ARMS,bank_name)
+        measure(args,model,bank,plan,op,DEPTHS,directory,name=bank_name,controls=control,archived=historical)
+        evaluated[bank_name]=gather(bank,directory,DEPTHS,OUTPUT_ARMS,bank_name,archive_depths=historical)
     atomic(args.output/"E5_DEPTH_SUMMARY.json",{"frozen_selection":lock["selection"],"depth_curves":evaluated,
             "accuracy_and_device_time_curves":plot_curves(evaluated,args.output),
             "prediction_errors":score_forecasts(frozen["predictions"],evaluated),
+            "archived_original_same_depth_weights":{"source_git_commit":"e4d2d219a995b0380b875da547f2db3f40353e8d",
+                                                     "K":list(historical)},
             "K8_had_even_depth_mechanism_calibration":True,
             "old_rule_control_scope":"independent, fixed single-site historical rule re-fits with common K4 teacher and seed 42"})
     print("E5_DEPTH_EVALUATION_COMPLETE",flush=True)
@@ -364,6 +394,7 @@ if __name__=="__main__":
     p.add_argument("phase",choices=("forecast","confirm"))
     for name in ("freeze","atlas","reserve","teacher","run-arc","model","output"):
         p.add_argument(f"--{name}",type=Path,required=True)
+    p.add_argument("--archived-controls",type=Path)
     p.add_argument("--forecast-items",type=int,default=32)
     p.add_argument("--batch",type=int,default=32)
     p.add_argument("--batch-wiki",type=int,default=8)
