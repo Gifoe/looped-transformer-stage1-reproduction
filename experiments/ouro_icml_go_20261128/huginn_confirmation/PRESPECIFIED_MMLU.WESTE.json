@@ -1,0 +1,218 @@
+{
+  "analysis_plan_sha256": "160045e2b5177fae0a923012cffaed3d832a03003ffc20df536c3e8260f2b734",
+  "arm_receipts": {
+    "native": {
+      "prediction_sha256": "1271284ccc2b8f35d1f704b5f3115a3f2ca5f7a227ee35d3f9dd0ebdb33d659c",
+      "recorded_cost": {
+        "dense_loop_token_calls": 58903520,
+        "forward_calls": 1014,
+        "head_calls": 1014,
+        "padded_input_tokens": 1840735,
+        "peak_allocated_bytes": 7612366336,
+        "peak_reserved_bytes": 7881097216,
+        "seconds": 1810.1337167173624
+      }
+    },
+    "s0_human_gold": {
+      "prediction_sha256": "4d6638a8e2f3d966ab01becc6ae6a11dbde3bae322671e46dee8e42643869887",
+      "recorded_cost": {
+        "dense_loop_token_calls": 58903520,
+        "forward_calls": 1014,
+        "head_calls": 1014,
+        "padded_input_tokens": 1840735,
+        "peak_allocated_bytes": 7613380096,
+        "peak_reserved_bytes": 7881097216,
+        "seconds": 6670.66997711733
+      }
+    },
+    "s1_zero_label": {
+      "prediction_sha256": "a907e723097357b010430394464d9834f04ab0a554f8a1903d9ae756d471303c",
+      "recorded_cost": {
+        "dense_loop_token_calls": 58903520,
+        "forward_calls": 1014,
+        "head_calls": 1014,
+        "padded_input_tokens": 1840735,
+        "peak_allocated_bytes": 7613380096,
+        "peak_reserved_bytes": 7881097216,
+        "seconds": 4234.366020647809
+      }
+    }
+  },
+  "bootstrap": {
+    "replicates": 20000,
+    "seed": 261128173,
+    "stratified_by": "subject"
+  },
+  "cost_scope": "Recorded shard wall time and memory can reflect GPU sharing and pause intervals.",
+  "hierarchy": {
+    "native_margin": -0.01,
+    "s1_native_gate_open": false,
+    "s1_noninferior_to_native": null,
+    "s1_superior_to_native": null,
+    "s1_superior_to_s0": false
+  },
+  "n": 14042,
+  "official_subject_counts": {
+    "abstract_algebra": 100,
+    "anatomy": 135,
+    "astronomy": 152,
+    "business_ethics": 100,
+    "clinical_knowledge": 265,
+    "college_biology": 144,
+    "college_chemistry": 100,
+    "college_computer_science": 100,
+    "college_mathematics": 100,
+    "college_medicine": 173,
+    "college_physics": 102,
+    "computer_security": 100,
+    "conceptual_physics": 235,
+    "econometrics": 114,
+    "electrical_engineering": 145,
+    "elementary_mathematics": 378,
+    "formal_logic": 126,
+    "global_facts": 100,
+    "high_school_biology": 310,
+    "high_school_chemistry": 203,
+    "high_school_computer_science": 100,
+    "high_school_european_history": 165,
+    "high_school_geography": 198,
+    "high_school_government_and_politics": 193,
+    "high_school_macroeconomics": 390,
+    "high_school_mathematics": 270,
+    "high_school_microeconomics": 238,
+    "high_school_physics": 151,
+    "high_school_psychology": 545,
+    "high_school_statistics": 216,
+    "high_school_us_history": 204,
+    "high_school_world_history": 237,
+    "human_aging": 223,
+    "human_sexuality": 131,
+    "international_law": 121,
+    "jurisprudence": 108,
+    "logical_fallacies": 163,
+    "machine_learning": 112,
+    "management": 103,
+    "marketing": 234,
+    "medical_genetics": 100,
+    "miscellaneous": 783,
+    "moral_disputes": 346,
+    "moral_scenarios": 895,
+    "nutrition": 306,
+    "philosophy": 311,
+    "prehistory": 324,
+    "professional_accounting": 282,
+    "professional_law": 1534,
+    "professional_medicine": 272,
+    "professional_psychology": 612,
+    "public_relations": 110,
+    "security_studies": 245,
+    "sociology": 201,
+    "us_foreign_policy": 100,
+    "virology": 166,
+    "world_religions": 171
+  },
+  "paired": {
+    "s0_human_gold-minus-native": {
+      "acc": {
+        "baseline_correct": 4242,
+        "ci95": [
+          -0.04657456202820111,
+          -0.028557185586098845
+        ],
+        "controller_correct": 3717,
+        "damage": 2393,
+        "delta": -0.03738783649052842,
+        "mcnemar_exact_p": 9.174556073665158e-16,
+        "n": 14042,
+        "rescue": 1868
+      },
+      "acc_norm": {
+        "baseline_correct": 4242,
+        "ci95": [
+          -0.04657456202820111,
+          -0.028557185586098845
+        ],
+        "controller_correct": 3717,
+        "damage": 2393,
+        "delta": -0.03738783649052842,
+        "mcnemar_exact_p": 9.174556073665158e-16,
+        "n": 14042,
+        "rescue": 1868
+      }
+    },
+    "s1_zero_label-minus-native": {
+      "acc": {
+        "baseline_correct": 4242,
+        "ci95": [
+          -0.041589517162797324,
+          -0.023429710867397806
+        ],
+        "controller_correct": 3786,
+        "damage": 2375,
+        "delta": -0.03247400655177325,
+        "mcnemar_exact_p": 3.654963212173868e-12,
+        "n": 14042,
+        "rescue": 1919
+      },
+      "acc_norm": {
+        "baseline_correct": 4242,
+        "ci95": [
+          -0.041589517162797324,
+          -0.023429710867397806
+        ],
+        "controller_correct": 3786,
+        "damage": 2375,
+        "delta": -0.03247400655177325,
+        "mcnemar_exact_p": 3.654963212173868e-12,
+        "n": 14042,
+        "rescue": 1919
+      }
+    },
+    "s1_zero_label-minus-s0_human_gold": {
+      "acc": {
+        "baseline_correct": 3717,
+        "ci95": [
+          -0.0011394388263780088,
+          0.010895883777239709
+        ],
+        "controller_correct": 3786,
+        "damage": 886,
+        "delta": 0.004913829938755163,
+        "mcnemar_exact_p": 0.112980870027867,
+        "n": 14042,
+        "rescue": 955
+      },
+      "acc_norm": {
+        "baseline_correct": 3717,
+        "ci95": [
+          -0.0011394388263780088,
+          0.010895883777239709
+        ],
+        "controller_correct": 3786,
+        "damage": 886,
+        "delta": 0.004913829938755163,
+        "mcnemar_exact_p": 0.112980870027867,
+        "n": 14042,
+        "rescue": 955
+      }
+    }
+  },
+  "primary_endpoint": "acc",
+  "score": {
+    "native": {
+      "acc": 0.3020937188434696,
+      "acc_norm": 0.3020937188434696
+    },
+    "s0_human_gold": {
+      "acc": 0.2647058823529412,
+      "acc_norm": 0.2647058823529412
+    },
+    "s1_zero_label": {
+      "acc": 0.26961971229169635,
+      "acc_norm": 0.26961971229169635
+    }
+  },
+  "scoring_freeze_sha256": "c3a932ef6c9ab7cc00e37ee02ba5b3d68fd4b9f1fbd611f2e9d6cc66f69e1e87",
+  "status": "verified_complete_three_arm_analysis",
+  "task": "mmlu"
+}

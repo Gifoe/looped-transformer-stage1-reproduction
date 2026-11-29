@@ -1,0 +1,22 @@
+# SHP-2 Academia Stack Exchange joint-screen decision
+
+**Authorize input-only CPU screening of the Academia domain in Stanford SHP-2 revision `628803d8055d947439f381e9877e9b4b69fb0d35`.** Individual eligibility remains pending. The current census is twelve families. The proposed task predicts the release's historical community-vote preference within a pair of answers to one question. The source unit is the native Academia question thread. Data from other SHP-2 sites, mirrors and derivatives cannot contribute separate families without a parent review.
+
+**Coverage and workload.** The 5,389 training pairs span 2,267 threads. Both answer orders and both common readouts pass on 2,856 pairs in 1,477 threads. Native question and answer IDs are disjoint across official splits. The registered exact and near-text split checks found zero qualifying witnesses. The complete LIAR and MCTest comparison also found zero witnesses. The named-history scan covers 222 earlier artifacts and ten current source files. One earlier Wave2 version remains unavailable, and unnamed execution inputs and backbone exposure remain unknown.
+
+**Joint-screen rule.** Protect all three native splits in both directions, including validation, test and oversized inputs, totaling 5,894 release pairs. Crosswalk site-qualified question and answer IDs in Stack Exchange snapshots and plausible derivatives. Compare question titles, question bodies and both answers against signed source parents, protective targets, historical input projections and the original WikiText frame under the registered rules. Propagate a qualifying source-side witness to its entire Academia question. Apply each established counterpart’s own units in reverse. Record denominator, witnessed field and reason separately. Keep votes, ranks, timing, account identities, accepted-answer flags and provenance in custody. The selector-facing task uses the archived text and neutralized answer order.
+
+**What current localization establishes.** The platform receipt covers 112 metadata batches, all 2,500 question IDs and 7,536 of 7,537 answer IDs. On training data, 4,903 of 5,389 pairs in 2,080 of 2,267 threads have the required current attribution and license metadata. The surviving pairs include CC BY-SA 3.0 and 4.0 contributions. These counts and the four-view workload counts are separate marginals. Bind their actual intersection. One missing training answer and incomplete current contributor or license fields remain explicit exceptions until verifiable evidence resolves them.
+
+**Historical revision and release condition.** For each retained question and both answers, bind permanent post links, parent IDs, author attribution and the specific source revision, license version and archived-text correspondence. A dated platform snapshot, or revision records plus a reproducible rendering of the SHP-2 text, can supply that evidence. Record applied text transformations and attribution/share-alike notices separately from worker inputs. Current ownership and licensing metadata alone do not establish which historical wording or revision license supplied the archived pair. Quarantine unresolved provenance at the question-group level. [Producer release](https://huggingface.co/datasets/stanfordnlp/SHP-2/tree/628803d8055d947439f381e9877e9b4b69fb0d35) · [Platform revision licensing](https://academia.stackexchange.com/help/licensing)
+
+Return for individual scientific review only after the combined provenance, reciprocal, historical and fidelity results establish at least 512 distinct eligible question groups, each with one complete pair passing all four views. This decision covers screening only. It issues no draw, worker role, forecast, fit or GPU allocation.
+
+Signed by Astra, scientific adjudicator, before prospective forecasts.
+
+| Verified receipt | SHA-256 |
+|---|---|
+| [Capacity](prospective_registry/batch2_approval/SHP2_ACADEMIA_CAPACITY_CPU.json) | `f5e6b86c70156766660da1e668a9fc0f3b927135f2ace7253c5c1e0aa2662ae5` |
+| [Targets](prospective_registry/batch2_approval/SHP2_ACADEMIA_TARGETS_CPU.json) | `d8f343d541e4865b71c930772679ff7c06580e3e883102ab6939d589e59dad1f` |
+| [Named history](prospective_registry/batch2_approval/SHP2_ACADEMIA_NAMED_HISTORY_CPU.json) | `6c19b3cfcc6c791f29b090b9925b30a0966352c07ccef8040607271e1b92513b` |
+| [Current provider metadata](prospective_registry/batch2_approval/SHP2_ACADEMIA_PROVIDER_CPU.json) | `cc2122084d35b48d9251fd8c6070db7fcef71a065818bc6c5511733d81ef1f9a` |

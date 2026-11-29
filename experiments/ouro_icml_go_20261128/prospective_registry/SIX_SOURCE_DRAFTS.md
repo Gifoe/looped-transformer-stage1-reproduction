@@ -1,0 +1,25 @@
+# Six author-native source drafts
+
+The 70-parent register is preserved. Its 87 lead entries now include six replayed author-native drafts. All six produced 512 items under the existing whole-pool hash and document-queue rule. Model forecasts and source fits have not run. Approved sources and target roles remain at zero. [Updated registry](SCREENING_REGISTRY_V2.json)
+
+| Source | Original train | After held-out group and shape filter | Retained | Retained groups | Groups in draft of 512 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MELD | 9,989 | 1,091 | 1,077 | 32 | 32 |
+| VAST | 13,477 | 13,477 | 11,771 | 1,845 | 512 |
+| ConvAbuse | 2,501 | 1,568 | 1,223 | 1,197 | 512 |
+| NLI4CT | 1,700 | 1,200 | 1,195 | 401 | 401 |
+| SciCite | 8,243 | 6,100 | 6,051 | 4,022 | 512 |
+| Perspectrum | 6,978 | 5,105 | 5,093 | 450 | 450 |
+
+The CPU audit compared these drafts with 2,037,449 public rows from 35 reference families, both complete author LIAR and MCTest families, exact archived MMLU-658, the three prior priority source drafts and native held-out splits. It used normalized item, stem and passage equality and lexical near matching. No candidate row was excluded by the reserved-target matches in this pass. The overlap and exclusion ledgers retain the exact detected reasons. The replay binds all author inputs, original item IDs, separated gold files and each draft's deterministic order. [Audit and split counts](six_source_cpu/SIX_SOURCE_NATIVE_AUDIT.json)
+
+## Author provenance and remaining holds
+
+- **MELD** groups Friends dialogue by season and episode, reserves any episode in held-out data, and excludes dialogue records with inconsistent episode or utterance ordering. The seven author emotion choices use preceding dialogue text. Keep the 32-episode denominator visible. The author repository includes GPL-3.0. Underlying television text rights remain open. EmotionLines and MELD derivatives belong to the same parent family. [Author data](https://github.com/declare-lab/MELD) · [Original paper](https://aclanthology.org/P19-1050/)
+- **VAST** uses author text, topics and numeric labels, with grouping by original `arc_id` and shared argument IDs. All CSV bytes match the author Git archive. The original NYT thread/URL crosswalk and dataset-specific terms remain unresolved. VAST derives from the Argument Reasoning Comprehension comments and stays one family alongside derived expansions. [Author release](https://github.com/emilyallaway/zero-shot-stance) · [Published numeric mapping](https://github.com/hanshanley/tata)
+- **ConvAbuse** groups by bot and author conversation ID, reserving any held-out session. The draft uses a strict binary majority of all supplied annotator votes. Ambiguous votes never act as labels. The original article describes majority voting, and this draft explicitly excludes ties or unclear majorities from the public two-bot subset. The author archive's data license is CC BY 4.0. [Author release](https://github.com/amandacurry/convabuse) · [Original paper](https://aclanthology.org/2021.emnlp-main.587/)
+- **NLI4CT** links all primary and secondary trial IDs. Train rows touching a held-out trial ID are excluded. The text includes every sentence in the named author report section. Author evidence pointers and labels stay outside the predictors. The archive has no dataset license file and the upstream trial records can carry third-party rights. Check shared trial IDs against Evidence Inference before assigning an independent family. [Author release](https://github.com/ai-systems/nli4ct) · [ClinicalTrials.gov terms](https://clinicaltrials.gov/terms-conditions)
+- **SciCite** groups original citation excerpts by citing paper and excludes any citing paper in a held-out split. The release archive omits a data license file. Apache-2.0 appears in the separate author code repository. Verify paper identities against other academic candidate corpora and obtain dataset-specific use terms. [Author archive and code](https://github.com/allenai/scicite) · [Repository license](https://github.com/allenai/scicite/blob/master/LICENSE)
+- **Perspectrum** restores authoritative perspective text to the author split manifest and preserves its 6,978/2,071/2,773 eligible-format native pairs before protection. Claims and reused perspective IDs join into document groups and reserve all author-held-out parent IDs. The author dataset-specific terms are CC BY-SA 4.0. Underlying debate-page provenance remains a separate check. [Author release](https://github.com/CogComp/perspectrum) · [Dataset license](https://github.com/CogComp/perspectrum/blob/b42c27b85f20f2a35c0a0895698fa242ccf160ab/data/dataset/license.txt)
+
+Exact retained portions of the historical V3–V6 inputs beyond the available pinned files remain open. The separately adjudicated fidelity bank is outside this receipt. Mount only the `six_source_cpu/blind` inputs for future forecasts after a signed roster. The `six_source_gold_local` keys are separate. To replay the validation, run `validate_six_source_drafts.py` with the native archive root, the two output directories, `SCREENING_REGISTRY.json` and `NEW_PARENT_LEADS.json`.

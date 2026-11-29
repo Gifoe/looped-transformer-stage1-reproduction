@@ -1,0 +1,987 @@
+{
+  "provenance_scope": "Names and digests of archived exposure. Public snapshot rows are audited separately and do not replace exact archive bytes.",
+  "v3": {
+    "exact_archive_raw_rows_available": false,
+    "family_names": [
+      "arc_challenge",
+      "boolq",
+      "csqa",
+      "gsm8k",
+      "hellaswag",
+      "medmcqa",
+      "obqa",
+      "piqa",
+      "qasc",
+      "race",
+      "scienceqa",
+      "social_iqa",
+      "squad",
+      "winogrande"
+    ],
+    "frozen_refs": [
+      {
+        "path": "experiments/ouro_functional_controllability_v3_20261126/stage0_env/DATA_INPUTS.json",
+        "rev": "4e99a6ced59a83d4beb6d1c34dc49b9f2f1be860",
+        "sha256": "a5710709ae340b85645c4553eb232d7eab82d47583e9d257c9a17b3847bf1a26"
+      },
+      {
+        "path": "experiments/ouro_functional_controllability_v3_20261126/stage0_env/AUDIT_DEV_LEAKAGE.json",
+        "rev": "4e99a6ced59a83d4beb6d1c34dc49b9f2f1be860",
+        "sha256": "cddcc00ba614569eeef38264ff397fd2bdfe5bcc675f247887c24414131bbf91"
+      }
+    ],
+    "input_inventory": [
+      {
+        "family": "arc_challenge",
+        "name": "arc_challenge",
+        "role": "train",
+        "sha256": "a3ed38841e8af49d04be6977777b61bf91217dd37ea2c909f8bd1054b6a630da",
+        "split": "train"
+      },
+      {
+        "family": "boolq",
+        "name": "boolq",
+        "role": "train",
+        "sha256": "941dcee624db7929bfa39ba93b809d651cb3810602715111c0cbf347c4cf5cf4",
+        "split": "train"
+      },
+      {
+        "family": "csqa",
+        "name": "csqa",
+        "role": "train",
+        "sha256": "a787ed82fcf35fa2b4b3ef914a29eadfe8bafea0018ab7006a848ca082a4cade",
+        "split": "train"
+      },
+      {
+        "family": "gsm8k",
+        "name": "gsm8k",
+        "role": "train",
+        "sha256": "416c848cb7a2f67743a356fc5b34f9c353d60256b75c393b4a7c880a7eaf2496",
+        "split": "train"
+      },
+      {
+        "family": "obqa",
+        "name": "obqa",
+        "role": "train",
+        "sha256": "ac09b6a63a80ab8c9d61fd5576bfa8d631a18432d53e90bf8c99b61906ce48df",
+        "split": "train"
+      },
+      {
+        "family": "qasc",
+        "name": "qasc",
+        "role": "train",
+        "sha256": "136329fbda8343fd24bb3eb82c7426d5426671c3023465db2ba3be8503d404cd",
+        "split": "train"
+      },
+      {
+        "family": "race",
+        "name": "race",
+        "role": "train",
+        "sha256": "a2e9507509c17e85d89865d8f1d00934ddf9ee0106b7720b88f914643fe1eb87",
+        "split": "train"
+      },
+      {
+        "family": "scienceqa",
+        "name": "scienceqa",
+        "role": "train",
+        "sha256": "95deedfc642593acddf93c380cc157612715ef1b88e6658a5a1b63f0386301b2",
+        "split": "train"
+      },
+      {
+        "family": "social_iqa",
+        "name": "social_iqa",
+        "role": "train",
+        "sha256": "b705d0669f9eb43226b770bc2a0bdd25078b76433c71ac39fec2cd2048a7e833",
+        "split": "train"
+      },
+      {
+        "family": "squad",
+        "name": "squad",
+        "role": "train",
+        "sha256": "bdef1bd87ae87ac773c6b73865e4324630646956931ba8af1432334cfaf4f152",
+        "split": "train"
+      },
+      {
+        "family": "piqa",
+        "name": "piqa",
+        "role": "train",
+        "sha256": "6879e5b9ced8a6f58b82977fccb2e52874e5af5b357129e373c2e56c5febedc3",
+        "split": "train"
+      },
+      {
+        "family": "hellaswag",
+        "name": "hellaswag",
+        "role": "train",
+        "sha256": "07948f30b80720080054ed267318bea7030cb7c909cb3e0422ea498b0fdfb815",
+        "split": "train"
+      },
+      {
+        "family": "winogrande",
+        "name": "winogrande",
+        "role": "train",
+        "sha256": "0840ca774b7544f1495359797a2d5510fc5c7113af6986b218398a7448e1b4eb",
+        "split": "train"
+      },
+      {
+        "family": "medmcqa",
+        "name": "medmcqa",
+        "role": "train",
+        "sha256": "52a852017fa81d8eb68a9925a163867b0b5f2f19ec12c1d30a2bb31f5bd246b8",
+        "split": "train"
+      },
+      {
+        "family": "arc_challenge",
+        "name": "arc_challenge",
+        "role": "blind_test",
+        "sha256": "340cb607b0a8827cf1b0ab29cb60bea4ce8557994f73aca88dc1e22826615527",
+        "split": "test"
+      },
+      {
+        "family": "arc_easy",
+        "name": "arc_easy",
+        "role": "blind_test",
+        "sha256": "7beb77868155d2856dcdfad744195dfc924159e1222793cdc2458503c74ee58a",
+        "split": "test"
+      },
+      {
+        "family": "hellaswag",
+        "name": "hellaswag",
+        "role": "blind_test",
+        "sha256": "795b1ea3c56cca82cab28eae8b1059155e0b9df2250d12f3c5ee2463ff76658a",
+        "split": "validation"
+      },
+      {
+        "family": "mmlu",
+        "name": "mmlu",
+        "role": "blind_test",
+        "sha256": "59a4a38fa4dceaf8bfa373d078a2d7f50bd0cc659ace0c010e3b5c3e7cb874ed",
+        "split": "test"
+      },
+      {
+        "family": "mmlu_pro",
+        "name": "mmlu_pro",
+        "role": "blind_test",
+        "sha256": "0e7e0f4f6eb4d0d1561a3424966f969056a99a14cb23269a7a4a4f1b36442d75",
+        "split": "test"
+      },
+      {
+        "family": "piqa",
+        "name": "piqa",
+        "role": "blind_test",
+        "sha256": "b6259d0f247335aade120dd8d988bda4510dc69588ece035d7f6d014e0dc83b0",
+        "split": "validation"
+      },
+      {
+        "family": "sciq",
+        "name": "sciq",
+        "role": "blind_test",
+        "sha256": "74bf679e9c0968ae3d8ab2611c48dfd1cd339e8d87e0d330fcb58e499d51a5e2",
+        "split": "test"
+      },
+      {
+        "family": "winogrande",
+        "name": "winogrande",
+        "role": "blind_test",
+        "sha256": "0d9da713fbd65f3c84006597477d1edcc2b4482f8f491e7f632f15f913c53792",
+        "split": "validation"
+      },
+      {
+        "family": "csqa",
+        "name": "csqa",
+        "role": "blind_test",
+        "sha256": "ca2f907b047a69d34e6f2335302bc39bf12072d2f77b61524c54f2d6ceee5e78",
+        "split": "validation"
+      },
+      {
+        "family": "obqa",
+        "name": "obqa",
+        "role": "blind_test",
+        "sha256": "f634f4214d3745fab2c1871e41cf2e6e609d29748e2f345556ee5d32ae7d8b86",
+        "split": "test"
+      },
+      {
+        "family": "squad",
+        "name": "squad",
+        "role": "blind_test",
+        "sha256": "d7952d05f8b1a9337c44a2cddae189090fd383f592885b24e7434e3612c22939",
+        "split": "validation"
+      },
+      {
+        "family": "gsm8k",
+        "name": "gsm8k",
+        "role": "blind_test",
+        "sha256": "948f6305372ab69e3af566fae1eb5003b6f836313f72efbb8e23be56a93c06e6",
+        "split": "test"
+      },
+      {
+        "family": "boolq",
+        "name": "boolq",
+        "role": "blind_test",
+        "sha256": "69ab5ac8cbe5058516053891187e90eae2df3d830a95cda60dbf5d89d449ecb1",
+        "split": "validation"
+      },
+      {
+        "family": "sciq",
+        "name": "sciq_val",
+        "role": "development",
+        "sha256": "0f290a70b390eca24e10b6ab12887b8f99d4b82722a4cf57ce0c7ca3338d02f3",
+        "split": "validation"
+      },
+      {
+        "family": "arc_easy",
+        "name": "arc_easy_val",
+        "role": "development",
+        "sha256": "1bebc0e6c76b67c14abdbc7c8f528655cdf1a89370e7d02916d7b751f35115cf",
+        "split": "validation"
+      },
+      {
+        "family": "cosmosqa",
+        "name": "cosmosqa_val",
+        "role": "development",
+        "sha256": "a05e5462fc063a8bc7e2b8a5b98d1d9869d494e8c33d95345260f4e7c7a63f87",
+        "split": "validation"
+      },
+      {
+        "family": "mmlu",
+        "name": "mmlu_validation",
+        "role": "development",
+        "sha256": "a9d06d0c24fa5f336081b4ffa71e42fe329edd5f1600f95f6c49175b21eb7d1c",
+        "split": "validation"
+      },
+      {
+        "family": "mmlu",
+        "name": "mmlu_dev",
+        "role": "development",
+        "sha256": "e8bd5d670fd308ee53e839ac13de725c91d681d2cf6e53126158f2ff3661d1f3",
+        "split": "dev"
+      },
+      {
+        "family": "mmlu_pro",
+        "name": "mmlu_pro_val",
+        "role": "development",
+        "sha256": "43f456376a745134082f7834bf6807d52d32c26d8c23aa259cac4eefe5299ef6",
+        "split": "validation"
+      },
+      {
+        "family": "wikitext",
+        "name": "corpus_candidates",
+        "role": "unlabeled",
+        "sha256": "ae35e32e7c83203e65194bf4cb6eed52623925dde78988c00ed92a032a43d241",
+        "split": "train"
+      }
+    ],
+    "n_in_leakage_audit": 27
+  },
+  "v4": {
+    "exact_archive_raw_rows_available": false,
+    "frozen_refs": [
+      {
+        "path": "experiments/ouro_relmt_cfit_v4_20261127/results/exp_t4_prospective_unseen11/UNSEEN_POOLS_MANIFEST.json",
+        "rev": "f767b465edc49320b81724be1c519c740dbaf81b",
+        "sha256": "6ec6fef93a8f7942a7d7834ba8ee2e30f338c5acb082d7036c644d78ee45b753"
+      }
+    ],
+    "pools": {
+      "abductive_nli": {
+        "excluded": 8942,
+        "n": 1054,
+        "sha256": "69aade8cf40582c3ac4ecec4bf92fbc1b58e05a30654ec26f3dc5ec6bb33085f"
+      },
+      "ag_news": {
+        "excluded": 51,
+        "n": 6000,
+        "sha256": "db81df74cbcb13cc98f03a83ada936588a4069fda2334da78eef5fb655edf00f"
+      },
+      "anli": {
+        "excluded": 5,
+        "n": 6000,
+        "sha256": "f044d549c5eb74b9ee8c32c253263eafef5b259286409c562ea5ae8c4ab69994"
+      },
+      "aqua_rat": {
+        "excluded": 15945,
+        "n": 6000,
+        "sha256": "7890a148d89953d889f568aeb9b54633a4e1e98cf73ee53440c98e07d146098d"
+      },
+      "logiqa": {
+        "excluded": 23,
+        "n": 6000,
+        "sha256": "cfa4363ced506da38c15ba418a56d0ccb0cacc7148ac07c764a2ed7a27891948"
+      },
+      "medqa_usmle": {
+        "excluded": 4,
+        "n": 6000,
+        "sha256": "432cd027eaf1413b304f0312726e74a82110246d523902748357e2a54fa155e4"
+      },
+      "mnli": {
+        "excluded": 0,
+        "n": 6000,
+        "sha256": "0c79d378b1f0412935f3033f3dc685dd3222a31e05b3cddcd68938491f36bedd"
+      },
+      "quartz": {
+        "excluded": 14,
+        "n": 2682,
+        "sha256": "69db5ee2cd14bd6e8b43376f3429ebdd068c57a0583b97b19d7c04c7442784db"
+      },
+      "reclor": {
+        "excluded": 10,
+        "n": 4628,
+        "sha256": "34b22913a5f5632bd9e0b3b35d94114962398017051e92dc13892c1fe320ca76"
+      },
+      "scitail": {
+        "excluded": 27,
+        "n": 6000,
+        "sha256": "736f4dbbaaa84aeb6a1ee7bb3ed29c27a20b7aedb8269c7b55088eacdc967d56"
+      },
+      "swag": {
+        "excluded": 20935,
+        "n": 6000,
+        "sha256": "5c9687f08a8976e4cf32d6c91e966d1c21a18e8ee2c845eab24b3c459cb723ad"
+      }
+    }
+  },
+  "v5": {
+    "code_only_mention": [
+      "riddle_sense",
+      "dream",
+      "quarel",
+      "math_qa"
+    ],
+    "inherited_dev_and_official_families": [
+      "arc_easy",
+      "sciq",
+      "cosmosqa",
+      "mmlu",
+      "mmlu_pro",
+      "wikitext"
+    ],
+    "profiled_arm_source_names": [
+      "arc_challenge",
+      "obqa",
+      "qasc",
+      "scienceqa",
+      "race",
+      "csqa",
+      "boolq",
+      "medmcqa"
+    ],
+    "rev": "aac82bcf3c3c1ca140a4edc457e4feddc484262e"
+  },
+  "v6": {
+    "current_exact_rows_available": false,
+    "explicit_family_mentions": [
+      "aqua_rat",
+      "arc_challenge",
+      "arc_easy",
+      "boolq",
+      "csqa",
+      "gsm8k",
+      "hellaswag",
+      "logiqa",
+      "math500",
+      "medmcqa",
+      "mmlu",
+      "obqa",
+      "piqa",
+      "sciq",
+      "siqa",
+      "squad",
+      "svamp",
+      "truthfulqa_mc1",
+      "wikitext",
+      "winogrande"
+    ],
+    "extra_cache_families": [
+      "aqua_rat",
+      "boolq",
+      "logiqa",
+      "math500",
+      "siqa",
+      "svamp",
+      "truthfulqa_mc1",
+      "wikitext"
+    ],
+    "host_allocation_sha256": "7da16d165e08d0c719160a240b6ef5329ece39534de6ad197b1a2d12c7d1aba5",
+    "live_queue_state": "per separately maintained HOST_WORK_ALLOCATION.md",
+    "scripts": [
+      {
+        "dataset_literals": {
+          "arc_challenge": [
+            832
+          ],
+          "arc_challenge_test": [
+            90,
+            166
+          ],
+          "arc_challenge_train": [
+            851
+          ],
+          "medmcqa": [
+            833
+          ],
+          "medmcqa_train": [
+            731
+          ],
+          "mmlu": [
+            676,
+            677
+          ],
+          "mmlu_val": [
+            410,
+            413,
+            581,
+            584,
+            613,
+            616,
+            644
+          ],
+          "wikitext_fit": [
+            464
+          ]
+        },
+        "file": "v6_wave1_theory_deep.py",
+        "sha256": "d930e5de6f1a4370ef91ce0a126e346e56c2e86be8a5507e42ac9699fa256f08"
+      },
+      {
+        "dataset_literals": {
+          "aqua_rat": [
+            393
+          ],
+          "aqua_rat_test": [
+            393
+          ],
+          "arc_challenge": [
+            386
+          ],
+          "arc_challenge_test": [
+            69,
+            263,
+            386
+          ],
+          "arc_easy": [
+            387
+          ],
+          "arc_easy_test": [
+            387
+          ],
+          "csqa": [
+            390
+          ],
+          "csqa_validation": [
+            390
+          ],
+          "hellaswag_1500": [
+            269
+          ],
+          "hellaswag_validation": [
+            264
+          ],
+          "logiqa": [
+            391
+          ],
+          "logiqa_test": [
+            391
+          ],
+          "obqa": [
+            389
+          ],
+          "obqa_test": [
+            389
+          ],
+          "sciq": [
+            388
+          ],
+          "sciq_test": [
+            388
+          ],
+          "truthfulqa_mc1": [
+            392
+          ],
+          "truthfulqa_mc1_validation": [
+            392
+          ]
+        },
+        "file": "v6_wave1b_deep_mechanisms.py",
+        "sha256": "f5e2d6f9abcb022ee7c6c0c630d0f29dfc25ab498917a5c7273c260594d9c8b0"
+      },
+      {
+        "dataset_literals": {
+          "arc_challenge": [
+            219,
+            270,
+            436,
+            483,
+            488
+          ],
+          "arc_challenge_test": [
+            270,
+            436
+          ],
+          "arc_challenge_train": [
+            512
+          ],
+          "arc_challenge_validation": [
+            436
+          ],
+          "arc_easy": [
+            271,
+            437,
+            483
+          ],
+          "arc_easy_test": [
+            271,
+            437
+          ],
+          "arc_easy_validation": [
+            437,
+            439
+          ],
+          "csqa": [
+            274
+          ],
+          "csqa_validation": [
+            274
+          ],
+          "hellaswag": [
+            220
+          ],
+          "mmlu": [
+            219,
+            479,
+            480,
+            481,
+            483
+          ],
+          "mmlu_contextual_calibration": [
+            500
+          ],
+          "mmlu_dev": [
+            444
+          ],
+          "mmlu_test": [
+            394
+          ],
+          "mmlu_val": [
+            139,
+            142
+          ],
+          "obqa": [
+            273,
+            439,
+            483
+          ],
+          "obqa_test": [
+            273,
+            439
+          ],
+          "sciq": [
+            272,
+            438,
+            483
+          ],
+          "sciq_test": [
+            272,
+            438
+          ],
+          "sciq_validation": [
+            438
+          ]
+        },
+        "file": "v6_wave2_fair_peft_and_baselines.py",
+        "sha256": "abbbe639429502b0ea5038ee40d3d8f915c9714c8807793eee7d4ccf30aae2e5"
+      },
+      {
+        "dataset_literals": {
+          "aqua_rat": [
+            354,
+            442
+          ],
+          "aqua_rat_test": [
+            354
+          ],
+          "boolq": [
+            356,
+            442
+          ],
+          "boolq_validation": [
+            356
+          ],
+          "csqa": [
+            352
+          ],
+          "csqa_validation": [
+            352
+          ],
+          "gsm8k": [
+            382,
+            429,
+            439
+          ],
+          "gsm8k_test": [
+            342
+          ],
+          "logiqa": [
+            353,
+            441
+          ],
+          "logiqa_test": [
+            353
+          ],
+          "math500": [
+            396,
+            429
+          ],
+          "math500_test": [
+            344
+          ],
+          "math500_test.json": [
+            344
+          ],
+          "mmlu": [
+            424
+          ],
+          "mmlu_breakdown": [
+            432
+          ],
+          "mmlu_test": [
+            346
+          ],
+          "obqa": [
+            351
+          ],
+          "obqa_test": [
+            351
+          ],
+          "siqa": [
+            357,
+            442
+          ],
+          "siqa_validation": [
+            357
+          ],
+          "squad": [
+            430,
+            440
+          ],
+          "squad_em": [
+            404
+          ],
+          "squad_f1": [
+            456
+          ],
+          "squad_validation": [
+            345
+          ],
+          "svamp": [
+            389,
+            429
+          ],
+          "svamp_test": [
+            343
+          ],
+          "svamp_test.json": [
+            343
+          ],
+          "truthfulqa_mc1": [
+            355,
+            441
+          ],
+          "truthfulqa_mc1_validation": [
+            355
+          ],
+          "wikitext": [
+            434
+          ],
+          "wikitext_audit": [
+            347
+          ]
+        },
+        "file": "v6_wave3_generation_and_12bench.py",
+        "sha256": "46b3d6f3216358bedc98f8566836c08c561158c2303ab1b79a1a381566148e39"
+      },
+      {
+        "dataset_literals": {
+          "arc_challenge": [
+            216,
+            288,
+            490
+          ],
+          "arc_challenge_test": [
+            324
+          ],
+          "arc_challenge_train": [
+            145,
+            244,
+            323
+          ],
+          "hellaswag": [
+            216,
+            288,
+            491
+          ],
+          "medmcqa_train": [
+            325
+          ],
+          "mmlu": [
+            216,
+            288,
+            491
+          ],
+          "mmlu_val": [
+            176,
+            179,
+            334,
+            362,
+            400,
+            464
+          ],
+          "wikitext": [
+            296,
+            363,
+            401
+          ],
+          "wikitext_fit": [
+            419
+          ]
+        },
+        "file": "v6_wave4_scale7b_and_official31k.py",
+        "sha256": "3a21cac89a5d4486d0d51b1714d5c78699b279c02051a4d9374fca6958ff4f0e"
+      },
+      {
+        "dataset_literals": {
+          "arc_challenge": [
+            764,
+            803
+          ],
+          "arc_challenge_test": [
+            764
+          ],
+          "arc_challenge_validation": [
+            818
+          ],
+          "arc_easy": [
+            765,
+            803
+          ],
+          "arc_easy_test": [
+            765
+          ],
+          "arc_easy_validation": [
+            818
+          ],
+          "csqa": [
+            775,
+            806
+          ],
+          "csqa_validation": [
+            775
+          ],
+          "hellaswag": [
+            768,
+            803
+          ],
+          "hellaswag_validation": [
+            768
+          ],
+          "mmlu": [
+            767,
+            803
+          ],
+          "mmlu_test": [
+            767
+          ],
+          "mmlu_val": [
+            821,
+            823
+          ],
+          "mmlu_validation": [
+            821
+          ],
+          "obqa": [
+            774,
+            806
+          ],
+          "obqa_test": [
+            774
+          ],
+          "piqa": [
+            770,
+            803
+          ],
+          "piqa_validation": [
+            770
+          ],
+          "sciq": [
+            766,
+            803
+          ],
+          "sciq_test": [
+            766
+          ],
+          "sciq_val": [
+            818,
+            822,
+            823
+          ],
+          "sciq_validation": [
+            818
+          ],
+          "wikitext_audit": [
+            512,
+            829
+          ],
+          "wikitext_fit": [
+            907
+          ],
+          "winogrande": [
+            769,
+            803
+          ],
+          "winogrande_validation": [
+            769
+          ]
+        },
+        "file": "v6_core.py",
+        "sha256": "455ec707469d7b7322cdc4c5cc56d52f40f74e300e52c24cd464f6cd11afdb84"
+      },
+      {
+        "dataset_literals": {
+          "arc_challenge": [
+            30
+          ],
+          "arc_easy": [
+            30
+          ],
+          "csqa_validation.json": [
+            170,
+            177
+          ],
+          "gsm8k_": [
+            185
+          ],
+          "gsm8k_test.json": [
+            183,
+            186
+          ],
+          "hellaswag_validation.json": [
+            79,
+            87
+          ],
+          "medmcqa_train.json": [
+            200,
+            209
+          ],
+          "mmlu_": [
+            64,
+            72,
+            75
+          ],
+          "obqa_test.json": [
+            159,
+            165
+          ],
+          "piqa_": [
+            140,
+            153
+          ],
+          "piqa_valid.zip": [
+            148
+          ],
+          "piqa_validation.json": [
+            131,
+            141,
+            154
+          ],
+          "sciq_": [
+            48,
+            59,
+            60
+          ],
+          "squad_validation.json": [
+            191,
+            194
+          ],
+          "wikitext_audit": [
+            217
+          ],
+          "wikitext_audit.json": [
+            215
+          ],
+          "wikitext_fit": [
+            217
+          ],
+          "wikitext_fit.json": [
+            215
+          ],
+          "winogrande": [
+            95
+          ],
+          "winogrande_1.1.zip": [
+            115
+          ],
+          "winogrande_1.1/dev.jsonl": [
+            118
+          ],
+          "winogrande_validation.json": [
+            91,
+            107,
+            126
+          ],
+          "winogrande_xl": [
+            95
+          ]
+        },
+        "file": "v6_setup_cache.py",
+        "sha256": "8a2d55a5147700dc7e978f65273a4fdbd65ed89b224bc681491f6a96ab56ee92"
+      },
+      {
+        "dataset_literals": {
+          "aqua_rat_test.json": [
+            56,
+            65
+          ],
+          "boolq_": [
+            114
+          ],
+          "boolq_validation.json": [
+            108,
+            115
+          ],
+          "logiqa_": [
+            84
+          ],
+          "logiqa_test.json": [
+            71,
+            85
+          ],
+          "math500_": [
+            34
+          ],
+          "math500_test.json": [
+            31,
+            35
+          ],
+          "siqa_": [
+            131
+          ],
+          "siqa_validation.json": [
+            121,
+            132
+          ],
+          "svamp_": [
+            48
+          ],
+          "svamp_test.json": [
+            41,
+            49
+          ],
+          "truthfulqa_mc1_validation.json": [
+            92,
+            102
+          ]
+        },
+        "file": "v6_setup_extra_benchmarks.py",
+        "sha256": "d1e56f68d4cc8c4f55d5f3f1debb977bb9b1af1c10cd154d9eb0483a98c05705"
+      }
+    ]
+  }
+}

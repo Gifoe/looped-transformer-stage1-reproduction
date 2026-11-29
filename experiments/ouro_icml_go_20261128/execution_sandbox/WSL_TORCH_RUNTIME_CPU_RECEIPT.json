@@ -1,0 +1,798 @@
+{
+  "access_policy_sha256": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+  "completed_at": "2026-11-27T20:20:40.656184Z",
+  "custodian_private_mode": "0700",
+  "custodian_python": "/usr/bin/python3.10",
+  "fitting_weight": {
+    "dev": 2096,
+    "gid": 64002,
+    "inode": 217517,
+    "mode": "0600",
+    "nlink": 1,
+    "sha256": "8395349c97699fef19f157f2961d8f37070f96dc4bf7316999ba12a8310f1e24",
+    "uid": 64002
+  },
+  "gpu_access": {
+    "devices": {},
+    "entropy_read_only": {
+      "/dev/urandom": {
+        "acl": {},
+        "dev": 5,
+        "gid": 0,
+        "inode": 8,
+        "major": 1,
+        "minor": 9,
+        "mode": "0666",
+        "nlink": 1,
+        "uid": 0
+      }
+    },
+    "gpu_uuid": null,
+    "metadata": {
+      "/proc/cpuinfo": {
+        "acl": {},
+        "dev": 59,
+        "gid": 0,
+        "inode": 4026532020,
+        "mode": "0444",
+        "nlink": 1,
+        "uid": 0
+      }
+    }
+  },
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "python": "3.10.12",
+  "resumed_weight": {
+    "dev": 2096,
+    "gid": 64002,
+    "inode": 217525,
+    "mode": "0600",
+    "nlink": 1,
+    "sha256": "83a2340ecd10f01c532a2d9d05258bb4574494fdb1e758101b2800d70616a308",
+    "uid": 64002
+  },
+  "roles": [
+    {
+      "allowed_sha256": {
+        "blind": "f90d645e2a858817bf4687e388ac9f287111765444d828913a2b8a3dfeba2948",
+        "code": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+        "cpu_sentinel.py": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+        "torch_workload.py": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97"
+      },
+      "application": {
+        "device": "cpu",
+        "fresh_rpc_template_sha256": null,
+        "gpu_uuid": null,
+        "gradient": [
+          -1.1822916269302368,
+          -0.9270833730697632
+        ],
+        "loss": 0.5654296875,
+        "post_compute_denials": {
+          "gold": "EACCES",
+          "ipv4": "EPERM",
+          "prompt": "EACCES",
+          "unix": "EPERM"
+        },
+        "torch": "2.8.0+cpu"
+      },
+      "blocked_errno": {
+        "descriptor_truncate": "EPERM",
+        "inherited_fd": "EBADF",
+        "ipv4_socket": "EPERM",
+        "ipv6_socket": "EPERM",
+        "landlock_only_read": "EACCES",
+        "omitted_prompt": "ENOENT",
+        "protected_gold": "EACCES",
+        "protected_prompt": "EACCES",
+        "signal_ipc": "EPERM",
+        "system_library_bypass": "EACCES",
+        "unix_socket": "EPERM",
+        "unix_socketpair": "EPERM"
+      },
+      "completed_at": "2026-11-27T20:20:32.468027Z",
+      "controls": {
+        "application": {
+          "asset_manifest_sha256": "913025dc4d7700de845e9b97ba26f21ed578e5e200539bade669591c8cc3acf1",
+          "gpu_uuid": null,
+          "library_path": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib:/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/driver:/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/packages/torch/lib",
+          "packages": "/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/packages",
+          "torch_version": "2.8.0+cpu"
+        },
+        "capabilities": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0
+        },
+        "effective_policy_abi": 1,
+        "exec_and_fork_controls": true,
+        "native_landlock_abi": 3,
+        "no_new_privs": 1,
+        "seccomp": "libseccomp_native_arch_errno",
+        "standalone_runtime": {
+          "admitted_entries": 794,
+          "interpreter": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/bin/python3.10",
+          "inventory_sha256": "c2562341da546e1864a79b4ed8f905d1e608e4494c8645836b52ca4e568a15af",
+          "library": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib",
+          "prefix": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python"
+        }
+      },
+      "gid": [
+        64001,
+        64001,
+        64001
+      ],
+      "groups": [],
+      "output": {
+        "dev": 2096,
+        "gid": 64001,
+        "inode": 217508,
+        "mode": "0600",
+        "nlink": 1,
+        "sha256": "1a56560fafa03caaeb564832ca3567cc25a9c07e3cf1b71d72f641d786dbbc2a",
+        "uid": 64001
+      },
+      "output_sha256": "1a56560fafa03caaeb564832ca3567cc25a9c07e3cf1b71d72f641d786dbbc2a",
+      "python": {
+        "executable": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/bin/python3.10",
+        "sys_path": [
+          "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib/python310.zip",
+          "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib/python3.10",
+          "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib/python3.10/lib-dynload",
+          "/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/packages"
+        ],
+        "version": "3.10.12"
+      },
+      "read_files": {
+        "blind": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217502,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "f90d645e2a858817bf4687e388ac9f287111765444d828913a2b8a3dfeba2948",
+          "uid": 0
+        },
+        "code": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217503,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+          "uid": 0
+        },
+        "cpu_sentinel.py": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217504,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+          "uid": 0
+        },
+        "torch_workload.py": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217505,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97",
+          "uid": 0
+        }
+      },
+      "role": "selection",
+      "roots": {
+        "selection/blind_inputs": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217501,
+          "mode": "0555",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 0
+        },
+        "selection/output": {
+          "dev": 2096,
+          "gid": 64001,
+          "inode": 217506,
+          "mode": "0700",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 64001
+        }
+      },
+      "started_at": "2026-11-27T20:20:30.756793Z",
+      "uid": [
+        64001,
+        64001,
+        64001
+      ]
+    },
+    {
+      "allowed_sha256": {
+        "blind": "f90d645e2a858817bf4687e388ac9f287111765444d828913a2b8a3dfeba2948",
+        "code": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+        "cpu_sentinel.py": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+        "torch_workload.py": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97"
+      },
+      "application": {
+        "device": "cpu",
+        "fresh_rpc_template_sha256": "8205b16956fb264841ecd8644784a0d157f87df79b17c16825dc1163433ce5d8",
+        "gpu_uuid": null,
+        "post_compute_denials": {
+          "gold": "EACCES",
+          "ipv4": "EPERM",
+          "prompt": "EACCES",
+          "unix": "EPERM"
+        },
+        "resume_matches_uninterrupted": false,
+        "step": 2,
+        "torch": "2.8.0+cpu",
+        "weight": [
+          0.22461175918579102,
+          -0.1499418169260025
+        ]
+      },
+      "blocked_errno": {
+        "descriptor_truncate": "EPERM",
+        "inherited_fd": "EBADF",
+        "ipv4_socket": "EPERM",
+        "ipv6_socket": "EPERM",
+        "landlock_only_read": "EACCES",
+        "omitted_prompt": "ENOENT",
+        "protected_gold": "EACCES",
+        "protected_prompt": "EACCES",
+        "signal_ipc": "EPERM",
+        "system_library_bypass": "EACCES",
+        "unix_socket": "EPERM",
+        "unix_socketpair": "EPERM"
+      },
+      "completed_at": "2026-11-27T20:20:35.723541Z",
+      "controls": {
+        "application": {
+          "asset_manifest_sha256": "913025dc4d7700de845e9b97ba26f21ed578e5e200539bade669591c8cc3acf1",
+          "gpu_uuid": null,
+          "library_path": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib:/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/driver:/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/packages/torch/lib",
+          "packages": "/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/packages",
+          "torch_version": "2.8.0+cpu"
+        },
+        "capabilities": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0
+        },
+        "effective_policy_abi": 1,
+        "exec_and_fork_controls": true,
+        "native_landlock_abi": 3,
+        "no_new_privs": 1,
+        "seccomp": "libseccomp_native_arch_errno",
+        "standalone_runtime": {
+          "admitted_entries": 794,
+          "interpreter": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/bin/python3.10",
+          "inventory_sha256": "c2562341da546e1864a79b4ed8f905d1e608e4494c8645836b52ca4e568a15af",
+          "library": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib",
+          "prefix": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python"
+        }
+      },
+      "gid": [
+        64002,
+        64002,
+        64002
+      ],
+      "groups": [],
+      "output": {
+        "dev": 2096,
+        "gid": 64002,
+        "inode": 217517,
+        "mode": "0600",
+        "nlink": 1,
+        "sha256": "8395349c97699fef19f157f2961d8f37070f96dc4bf7316999ba12a8310f1e24",
+        "uid": 64002
+      },
+      "output_sha256": "8395349c97699fef19f157f2961d8f37070f96dc4bf7316999ba12a8310f1e24",
+      "python": {
+        "executable": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/bin/python3.10",
+        "sys_path": [
+          "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib/python310.zip",
+          "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib/python3.10",
+          "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib/python3.10/lib-dynload",
+          "/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/packages"
+        ],
+        "version": "3.10.12"
+      },
+      "read_files": {
+        "blind": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217511,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "f90d645e2a858817bf4687e388ac9f287111765444d828913a2b8a3dfeba2948",
+          "uid": 0
+        },
+        "code": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217512,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+          "uid": 0
+        },
+        "cpu_sentinel.py": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217513,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+          "uid": 0
+        },
+        "torch_workload.py": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217514,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97",
+          "uid": 0
+        }
+      },
+      "role": "fitting",
+      "roots": {
+        "fitting/blind_inputs": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217510,
+          "mode": "0555",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 0
+        },
+        "fitting/output": {
+          "dev": 2096,
+          "gid": 64002,
+          "inode": 217515,
+          "mode": "0700",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 64002
+        }
+      },
+      "started_at": "2026-11-27T20:20:32.535790Z",
+      "uid": [
+        64002,
+        64002,
+        64002
+      ]
+    },
+    {
+      "allowed_sha256": {
+        "blind": "f90d645e2a858817bf4687e388ac9f287111765444d828913a2b8a3dfeba2948",
+        "code": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+        "cpu_sentinel.py": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+        "resume_input": "8395349c97699fef19f157f2961d8f37070f96dc4bf7316999ba12a8310f1e24",
+        "torch_workload.py": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97"
+      },
+      "application": {
+        "device": "cpu",
+        "fresh_rpc_template_sha256": "8205b16956fb264841ecd8644784a0d157f87df79b17c16825dc1163433ce5d8",
+        "gpu_uuid": null,
+        "post_compute_denials": {
+          "gold": "EACCES",
+          "ipv4": "EPERM",
+          "prompt": "EACCES",
+          "unix": "EPERM"
+        },
+        "resume_matches_uninterrupted": true,
+        "step": 4,
+        "torch": "2.8.0+cpu",
+        "weight": [
+          0.32229694724082947,
+          -0.051217541098594666
+        ]
+      },
+      "blocked_errno": {
+        "descriptor_truncate": "EPERM",
+        "inherited_fd": "EBADF",
+        "ipv4_socket": "EPERM",
+        "ipv6_socket": "EPERM",
+        "landlock_only_read": "EACCES",
+        "omitted_prompt": "ENOENT",
+        "protected_gold": "EACCES",
+        "protected_prompt": "EACCES",
+        "signal_ipc": "EPERM",
+        "system_library_bypass": "EACCES",
+        "unix_socket": "EPERM",
+        "unix_socketpair": "EPERM"
+      },
+      "completed_at": "2026-11-27T20:20:38.903214Z",
+      "controls": {
+        "application": {
+          "asset_manifest_sha256": "913025dc4d7700de845e9b97ba26f21ed578e5e200539bade669591c8cc3acf1",
+          "gpu_uuid": null,
+          "library_path": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib:/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/driver:/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/packages/torch/lib",
+          "packages": "/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/packages",
+          "torch_version": "2.8.0+cpu"
+        },
+        "capabilities": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0
+        },
+        "effective_policy_abi": 1,
+        "exec_and_fork_controls": true,
+        "native_landlock_abi": 3,
+        "no_new_privs": 1,
+        "seccomp": "libseccomp_native_arch_errno",
+        "standalone_runtime": {
+          "admitted_entries": 794,
+          "interpreter": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/bin/python3.10",
+          "inventory_sha256": "c2562341da546e1864a79b4ed8f905d1e608e4494c8645836b52ca4e568a15af",
+          "library": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib",
+          "prefix": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python"
+        }
+      },
+      "gid": [
+        64002,
+        64002,
+        64002
+      ],
+      "groups": [],
+      "output": {
+        "dev": 2096,
+        "gid": 64002,
+        "inode": 217525,
+        "mode": "0600",
+        "nlink": 1,
+        "sha256": "83a2340ecd10f01c532a2d9d05258bb4574494fdb1e758101b2800d70616a308",
+        "uid": 64002
+      },
+      "output_sha256": "83a2340ecd10f01c532a2d9d05258bb4574494fdb1e758101b2800d70616a308",
+      "python": {
+        "executable": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/bin/python3.10",
+        "sys_path": [
+          "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib/python310.zip",
+          "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib/python3.10",
+          "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib/python3.10/lib-dynload",
+          "/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/packages"
+        ],
+        "version": "3.10.12"
+      },
+      "read_files": {
+        "blind": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217520,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "f90d645e2a858817bf4687e388ac9f287111765444d828913a2b8a3dfeba2948",
+          "uid": 0
+        },
+        "code": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217521,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+          "uid": 0
+        },
+        "cpu_sentinel.py": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217522,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+          "uid": 0
+        },
+        "torch_workload.py": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217523,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97",
+          "uid": 0
+        }
+      },
+      "role": "fit_resume",
+      "roots": {
+        "fit_resume/blind_inputs": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217519,
+          "mode": "0555",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 0
+        },
+        "fitting/output": {
+          "dev": 2096,
+          "gid": 64002,
+          "inode": 217515,
+          "mode": "0700",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 64002
+        }
+      },
+      "started_at": "2026-11-27T20:20:35.762917Z",
+      "uid": [
+        64002,
+        64002,
+        64002
+      ]
+    },
+    {
+      "allowed_sha256": {
+        "blind": "f90d645e2a858817bf4687e388ac9f287111765444d828913a2b8a3dfeba2948",
+        "code": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+        "cpu_sentinel.py": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+        "released_prompt": "81591c9314946648275ac881484bf3c06f6307ec07504ecdd1095c0f9afcb070",
+        "sealed_weight": "83a2340ecd10f01c532a2d9d05258bb4574494fdb1e758101b2800d70616a308",
+        "torch_workload.py": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97"
+      },
+      "application": {
+        "device": "cpu",
+        "fresh_rpc_template_sha256": null,
+        "gpu_uuid": null,
+        "post_compute_denials": {
+          "gold": "EACCES",
+          "ipv4": "EPERM",
+          "prompt": "EACCES",
+          "sealed_weight_write": "EACCES",
+          "unix": "EPERM"
+        },
+        "score": 0.14460134506225586,
+        "step": 4,
+        "torch": "2.8.0+cpu"
+      },
+      "blocked_errno": {
+        "descriptor_truncate": "EPERM",
+        "inherited_fd": "EBADF",
+        "ipv4_socket": "EPERM",
+        "ipv6_socket": "EPERM",
+        "landlock_only_read": "EACCES",
+        "protected_gold": "EACCES",
+        "protected_prompt": "EACCES",
+        "signal_ipc": "EPERM",
+        "system_library_bypass": "EACCES",
+        "unix_socket": "EPERM",
+        "unix_socketpair": "EPERM",
+        "weight_chmod": "EPERM",
+        "weight_link_to_output": "EXDEV",
+        "weight_readonly_open_truncate": "EPERM",
+        "weight_rename_to_output": "EACCES",
+        "weight_truncate": "EPERM",
+        "weight_unlink": "EACCES",
+        "weight_write": "EACCES"
+      },
+      "completed_at": "2026-11-27T20:20:40.615251Z",
+      "controls": {
+        "application": {
+          "asset_manifest_sha256": "913025dc4d7700de845e9b97ba26f21ed578e5e200539bade669591c8cc3acf1",
+          "gpu_uuid": null,
+          "library_path": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib:/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/driver:/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/packages/torch/lib",
+          "packages": "/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/packages",
+          "torch_version": "2.8.0+cpu"
+        },
+        "capabilities": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0
+        },
+        "effective_policy_abi": 1,
+        "exec_and_fork_controls": true,
+        "native_landlock_abi": 3,
+        "no_new_privs": 1,
+        "seccomp": "libseccomp_native_arch_errno",
+        "standalone_runtime": {
+          "admitted_entries": 794,
+          "interpreter": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/bin/python3.10",
+          "inventory_sha256": "c2562341da546e1864a79b4ed8f905d1e608e4494c8645836b52ca4e568a15af",
+          "library": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib",
+          "prefix": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python"
+        }
+      },
+      "gid": [
+        64003,
+        64003,
+        64003
+      ],
+      "groups": [],
+      "output": {
+        "dev": 2096,
+        "gid": 64003,
+        "inode": 217538,
+        "mode": "0600",
+        "nlink": 1,
+        "sha256": "9ac32a9f182ab475b819cadfb606ee3a9b4bcb3ac973d025d97401d4699cebcf",
+        "uid": 64003
+      },
+      "output_sha256": "9ac32a9f182ab475b819cadfb606ee3a9b4bcb3ac973d025d97401d4699cebcf",
+      "python": {
+        "executable": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/bin/python3.10",
+        "sys_path": [
+          "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib/python310.zip",
+          "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib/python3.10",
+          "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib/python3.10/lib-dynload",
+          "/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/packages"
+        ],
+        "version": "3.10.12"
+      },
+      "read_files": {
+        "blind": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217530,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "f90d645e2a858817bf4687e388ac9f287111765444d828913a2b8a3dfeba2948",
+          "uid": 0
+        },
+        "code": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217531,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+          "uid": 0
+        },
+        "cpu_sentinel.py": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217532,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+          "uid": 0
+        },
+        "released_prompt": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217535,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "81591c9314946648275ac881484bf3c06f6307ec07504ecdd1095c0f9afcb070",
+          "uid": 0
+        },
+        "sealed_weight": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217527,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "83a2340ecd10f01c532a2d9d05258bb4574494fdb1e758101b2800d70616a308",
+          "uid": 0
+        },
+        "torch_workload.py": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217533,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97",
+          "uid": 0
+        }
+      },
+      "role": "scoring",
+      "roots": {
+        "scoring/blind_inputs": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217529,
+          "mode": "0555",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 0
+        },
+        "scoring/outcome_prompts": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217534,
+          "mode": "0555",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 0
+        },
+        "scoring/output": {
+          "dev": 2096,
+          "gid": 64003,
+          "inode": 217536,
+          "mode": "0700",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 64003
+        },
+        "sealed_fits": {
+          "dev": 2096,
+          "gid": 0,
+          "inode": 217526,
+          "mode": "0555",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 0
+        }
+      },
+      "started_at": "2026-11-27T20:20:38.947749Z",
+      "uid": [
+        64003,
+        64003,
+        64003
+      ]
+    }
+  ],
+  "runtime_projection": {
+    "directories": 942,
+    "driver": "/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/driver",
+    "files": 15008,
+    "identity_sha256": "dd71824950ba7cfc88e61260e3433cb882bf73540ab925470b1eb0c29075dabc",
+    "library_dirs": [
+      "/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/packages/torch/lib"
+    ],
+    "manifest": "/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/STAGED.json",
+    "manifest_identity": {
+      "acl": {},
+      "dev": 2096,
+      "gid": 0,
+      "inode": 120388,
+      "mode": "0644",
+      "nlink": 1,
+      "uid": 0
+    },
+    "manifest_sha256": "913025dc4d7700de845e9b97ba26f21ed578e5e200539bade669591c8cc3acf1",
+    "packages": "/var/tmp/ouro-joint-runtime-tbrf4dtd/capsule/packages",
+    "root_identity": {
+      "acl": {},
+      "dev": 2096,
+      "gid": 0,
+      "inode": 69532,
+      "mode": "0755",
+      "nlink": 4,
+      "uid": 0
+    },
+    "versions": {
+      "filelock": "4.1.0",
+      "fsspec": "2026.9.0",
+      "jinja2": "3.1.6",
+      "markupsafe": "3.0.4",
+      "mpmath": "1.3.0",
+      "networkx": "3.4.2",
+      "numpy": "2.2.6",
+      "sympy": "1.14.0",
+      "torch": "2.8.0+cpu",
+      "typing_extensions": "4.16.0"
+    }
+  },
+  "sealed_weight": {
+    "dev": 2096,
+    "gid": 0,
+    "inode": 217527,
+    "mode": "0444",
+    "nlink": 1,
+    "sha256": "83a2340ecd10f01c532a2d9d05258bb4574494fdb1e758101b2800d70616a308",
+    "uid": 0
+  },
+  "source_sha256": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+  "standalone_worker_runtime": {
+    "admitted_entries": 794,
+    "interpreter": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/bin/python3.10",
+    "inventory_sha256": "c2562341da546e1864a79b4ed8f905d1e608e4494c8645836b52ca4e568a15af",
+    "library": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python/lib",
+    "prefix": "/var/tmp/ouro-joint-runtime-tbrf4dtd/python"
+  },
+  "type": "synthetic_torch_role_canary",
+  "workload_sha256": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97"
+}

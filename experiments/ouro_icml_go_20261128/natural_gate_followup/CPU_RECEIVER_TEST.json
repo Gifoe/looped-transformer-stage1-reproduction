@@ -1,0 +1,78 @@
+{
+  "checkpoint_sha256": {
+    "FixW_MeanMu_2048": "031cdc280bf88993ebd5d448ed41d3217b1aa13fe4b23844f0495407ea63d4d6",
+    "Pareto_ZeroNLL_4096": "3ef53b809e288a379b9cc1db6504b9a1cd129b84dd03bc11e9ca9d31484d086e",
+    "ZeroQA_WikiText_4096": "9c1b1901bf8aca2737b6e1ece8324a2183c5ff927a698262789a57c115077a8e"
+  },
+  "pinned_source": {
+    "attention": "sdpa",
+    "checkpoint_parity": {
+      "torch.bfloat16": {
+        "FixW_MeanMu_2048": {
+          "bitwise_self_donor": true,
+          "changed_on_removal": true
+        },
+        "Pareto_ZeroNLL_4096": {
+          "bitwise_self_donor": true,
+          "changed_on_removal": true
+        },
+        "ZeroQA_WikiText_4096": {
+          "bitwise_self_donor": true,
+          "changed_on_removal": true
+        }
+      },
+      "torch.float32": {
+        "FixW_MeanMu_2048": {
+          "bitwise_self_donor": true,
+          "changed_on_removal": true
+        },
+        "Pareto_ZeroNLL_4096": {
+          "bitwise_self_donor": true,
+          "changed_on_removal": true
+        },
+        "ZeroQA_WikiText_4096": {
+          "bitwise_self_donor": true,
+          "changed_on_removal": true
+        }
+      }
+    },
+    "random_one_layer_base": true,
+    "source_sha256": {
+      "config.json": "ce9cc13da41591b8b4deca053d7dfee06424c0228628ee862ea86d725bc163f3",
+      "configuration_ouro.py": "950443e32929047aa08d02abad2e1888bc1914b3db988d3d675f70787f65dafb",
+      "modeling_ouro.py": "c5c68fbb368ce2909c257ae2afc50719be8c91539333d3295e19312c4316f413"
+    },
+    "transformers": "4.55.4"
+  },
+  "torch": "2.10.0+cpu",
+  "toy_core": {
+    "torch.bfloat16": {
+      "FixW_MeanMu_2048": {
+        "max_vocab_logprob_diff_nats": 0.0,
+        "write_read_norm_product": 1.16836169331755
+      },
+      "Pareto_ZeroNLL_4096": {
+        "max_vocab_logprob_diff_nats": 0.0,
+        "write_read_norm_product": 3.1727986192443325
+      },
+      "ZeroQA_WikiText_4096": {
+        "max_vocab_logprob_diff_nats": 0.0,
+        "write_read_norm_product": 3.932546936892095
+      }
+    },
+    "torch.float32": {
+      "FixW_MeanMu_2048": {
+        "max_vocab_logprob_diff_nats": 0.0,
+        "write_read_norm_product": 1.16836169331755
+      },
+      "Pareto_ZeroNLL_4096": {
+        "max_vocab_logprob_diff_nats": 0.0,
+        "write_read_norm_product": 3.1727986192443325
+      },
+      "ZeroQA_WikiText_4096": {
+        "max_vocab_logprob_diff_nats": 0.0,
+        "write_read_norm_product": 3.932546936892095
+      }
+    }
+  }
+}

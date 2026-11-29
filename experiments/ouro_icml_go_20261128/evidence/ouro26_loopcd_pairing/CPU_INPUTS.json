@@ -1,0 +1,105 @@
+{
+  "adaptive_cap": 1.0,
+  "final_loop": 4,
+  "fixed_strength": 0.5,
+  "model_lock_sha256": "51260be7508af5aa1bfdd5538332071d5d8c147f58d3d7b553dfd165b563bf8b",
+  "model_revision": "1ed04250da1a9936042725d302e81c8fa2ab5abd",
+  "new_scorer_sha256": "9c249d5e5bcfe1fbd717439f8f665265ca10b4938b650a19039945c08ac161e8",
+  "reference_loop": 1,
+  "scope": "Full CPU-only input, tensor and prior prediction audit; no new model scores.",
+  "stage2_scorer_sha256": "e9768f49fca4f81fbbc59790ed5f222e2487adb91166349ce663da2e738ea1d1",
+  "tasks": {
+    "piqa": {
+      "config": {
+        "attention_cap": 8388608,
+        "head_rows": 128,
+        "max_batch": 32,
+        "max_length": 65536,
+        "shard_size": 256,
+        "token_cap": 4096
+      },
+      "controls": {
+        "native": {
+          "archive_path": "results/ouro-2.6b/piqa__native.jsonl.gz",
+          "correct": {
+            "acc": 1466,
+            "acc_norm": 1474
+          },
+          "gzip_sha256": "ba5c463f59e997d9dc93380fc5c0b3d2a5c2e4e2ae3ec43c8fd4d6f88529dd77",
+          "jsonl_sha256": "1fa6100f19b70e52133544d64e1d18ee136ea15368e501e2d23549ea690e8ce8",
+          "n": 1838,
+          "option_scores": 3676
+        },
+        "t1": {
+          "archive_path": "results/ouro-2.6b/piqa__t1.jsonl.gz",
+          "correct": {
+            "acc": 1482,
+            "acc_norm": 1480
+          },
+          "gzip_sha256": "b9f13eb62e9b9e910c0512a471eb26ead35834d774d784f4ecdc048b4e5f6851",
+          "jsonl_sha256": "69e6be74199d5505616aefccc085e18778de98423ba6bf2507999c5687c6cf0f",
+          "n": 1838,
+          "option_scores": 3676
+        }
+      },
+      "requests": 1838,
+      "shards": 8,
+      "target_layout_sha256": "66d8ed4c85a414d014d48ef8eb989ea95594bb309b0fd8a1c13a61e2188fcc19",
+      "work": {
+        "candidate_branches": 3676,
+        "dense_loop_token_calls": 578920,
+        "forward_calls": 120,
+        "native_and_reference_head_calls": 1426,
+        "padded_input_tokens": 144730,
+        "predictor_positions": 83181,
+        "target_tokens": 83879
+      }
+    },
+    "sciq": {
+      "config": {
+        "attention_cap": 8388608,
+        "head_rows": 128,
+        "max_batch": 32,
+        "max_length": 65536,
+        "shard_size": 256,
+        "token_cap": 4096
+      },
+      "controls": {
+        "native": {
+          "archive_path": "results/ouro-2.6b/sciq__native.jsonl.gz",
+          "correct": {
+            "acc": 962,
+            "acc_norm": 943
+          },
+          "gzip_sha256": "fb468b9e6b4a264cfe7b1ef71f49bc1cec750493e60d0894254bfb8ed25d8d88",
+          "jsonl_sha256": "3902065695f72dc9bad6fad1165a1c906b2fab5f52529e68b07ef8ff6b3d49b6",
+          "n": 1000,
+          "option_scores": 4000
+        },
+        "t1": {
+          "archive_path": "results/ouro-2.6b/sciq__t1.jsonl.gz",
+          "correct": {
+            "acc": 966,
+            "acc_norm": 955
+          },
+          "gzip_sha256": "90d8da66521a3b329e8a8117529b198280ee14a496026141631ff0c875d3e02f",
+          "jsonl_sha256": "9e2bf23669a3b41e9bb7f1981d6fe957cce732c8c81dbcace92b8ee611b06634",
+          "n": 1000,
+          "option_scores": 4000
+        }
+      },
+      "requests": 1000,
+      "shards": 4,
+      "target_layout_sha256": "aa44bf3180bd5714a81c61e69c2e65d111d66aec0311befe8508295edcead255",
+      "work": {
+        "candidate_branches": 4000,
+        "dense_loop_token_calls": 1014532,
+        "forward_calls": 87,
+        "native_and_reference_head_calls": 174,
+        "padded_input_tokens": 253633,
+        "predictor_positions": 4945,
+        "target_tokens": 7006
+      }
+    }
+  }
+}

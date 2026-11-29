@@ -1,0 +1,111 @@
+{
+  "archived_input_build_lock": {
+    "commit": "0a47fc64ff5926e3f9dea13e6611c828c11d5a85",
+    "path": "experiments/ouro_generative_functional_control_20261123/data/DATA_LOCK.json",
+    "sha256": "90944bfd2b4e129e76108a47e2aca8058ec2d8bbe622b51b02f414b719d282d8"
+  },
+  "archived_pool_path": "/root/ouro-loop-aware-functional-identification-20261125/data/pools_complete/arc_challenge.jsonl",
+  "archived_pool_rows": 1013,
+  "archived_pool_sha256": "a3ed38841e8af49d04be6977777b61bf91217dd37ea2c909f8bd1054b6a630da",
+  "canonical_source_fields": {
+    "path": "D:/ouro-functional-transferability-20261123/dataset_transfer.py",
+    "sha256": "07c2e62a32c0ebec7c33e8aa7dac388deb3b427cdf8e3673f1cbb37cc570d0d9"
+  },
+  "contained_parent": {
+    "test": {
+      "coverage": "full_pinned_arc_challenge_parent_available_original_sample_membership_pending",
+      "extra_fields": [],
+      "format": "parquet",
+      "id_fields": [
+        "id"
+      ],
+      "name": "huginn_arc_challenge_parent_test",
+      "option_fields": [
+        "choices.text"
+      ],
+      "passage_fields": [],
+      "path": "prospective_registry/upstream/arc/210d026faf9955653af8916fad021475a3f00453/ARC-Challenge/test-00000-of-00001.parquet",
+      "role": "paired_training_parent",
+      "rows": 1172,
+      "sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+      "stem_fields": [
+        "question"
+      ],
+      "title_fields": [],
+      "w103_parent_fields": []
+    },
+    "train": {
+      "coverage": "full_pinned_arc_challenge_parent_available_original_sample_membership_pending",
+      "extra_fields": [],
+      "format": "parquet",
+      "id_fields": [
+        "id"
+      ],
+      "name": "huginn_arc_challenge_parent_train",
+      "option_fields": [
+        "choices.text"
+      ],
+      "passage_fields": [],
+      "path": "prospective_registry/upstream/arc/210d026faf9955653af8916fad021475a3f00453/ARC-Challenge/train-00000-of-00001.parquet",
+      "role": "paired_training_parent",
+      "rows": 1119,
+      "sha256": "e488c1587ffdcfc8443f916c53488a95cd471c5790e0746c6bfe4cecf20962cb",
+      "stem_fields": [
+        "question"
+      ],
+      "title_fields": [],
+      "w103_parent_fields": []
+    },
+    "validation": {
+      "coverage": "full_pinned_arc_challenge_parent_available_original_sample_membership_pending",
+      "extra_fields": [],
+      "format": "parquet",
+      "id_fields": [
+        "id"
+      ],
+      "name": "huginn_arc_challenge_parent_validation",
+      "option_fields": [
+        "choices.text"
+      ],
+      "passage_fields": [],
+      "path": "prospective_registry/upstream/arc/210d026faf9955653af8916fad021475a3f00453/ARC-Challenge/validation-00000-of-00001.parquet",
+      "role": "paired_training_parent",
+      "rows": 299,
+      "sha256": "395a5c88d1580d69855fbaee9450270578df1ad5af6259771cd0a42c20e99f05",
+      "stem_fields": [
+        "question"
+      ],
+      "title_fields": [],
+      "w103_parent_fields": []
+    }
+  },
+  "containment_basis": "Loop-Aware build_pools.raw_groups selects exactly the pinned ARC-Challenge train file; convert/canonical retains the original question and option text; reservations and token checks remove rows. V5 selects up to 600 from that export via its original deterministic loader. V3 frozen fallback holds only PIQA/HellaSwag/WinoGrande/MedMCQA.",
+  "evidence_before_prospective_scores": true,
+  "loop_aware_source_builder": {
+    "path": "D:/ouro-loop-aware-functional-identification-20261125/build_pools.py",
+    "sha256": "effd9ac329d03af44053f63a882d52b8fb7d24f29c2f35a521166bd9b2c0f89c"
+  },
+  "parent_download_code": {
+    "path": "D:/ouro-generative-functional-control-20261123/fetch_sources.py",
+    "sha256": "c09a87cbd7e67068cf9453bec932cd1e041054c32ed745dab7c256f721bc6afd"
+  },
+  "row_level_limit": "Original ordered selected 600 IDs and run-time selected-source receipt are unavailable. The exact full parent covers the unmodified question and options. Formatting-induced junctions remain scoped.",
+  "scope": "Available parent is screened with no use of historical model results.",
+  "status": "EXACT_HISTORICAL_ARC_PARENT_BYTES_VERIFIED",
+  "v3_fallback_frozen_sources": [
+    "PROSPECTIVE_TRAIN_DRAFT/hellaswag.jsonl",
+    "PROSPECTIVE_TRAIN_DRAFT/medmcqa.jsonl",
+    "PROSPECTIVE_TRAIN_DRAFT/piqa.jsonl",
+    "PROSPECTIVE_TRAIN_DRAFT/winogrande.jsonl"
+  ],
+  "v3_pool_inventory": {
+    "commit": "4e99a6ced59a83d4beb6d1c34dc49b9f2f1be860",
+    "path": "experiments/ouro_functional_controllability_v3_20261126/stage0_env/ENV_MANIFEST.json",
+    "sha256": "68dcfb4b952665e82947437a95f1eef735c9bf70cfea52f63186cd091a36da43"
+  },
+  "v5_paired_training_source_code": {
+    "commit": "aac82bcf3c3c1ca140a4edc457e4feddc484262e",
+    "path": "experiments/ouro_icml_v5_phase1_phase2_20261127/p2_gpu1_cross_model_cfit_and_qwen.py",
+    "sha256": "0b48fa8fe16816a38a59cb5ef6befa53bb107357a7285f16997a899582e256dd"
+  }
+}

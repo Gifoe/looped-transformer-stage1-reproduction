@@ -1,0 +1,178 @@
+{
+  "arm": "U1_PMI",
+  "checkpoint_sha256": "051584b493822291d138891e983071d59d453e105a98be69d25f478239ce6f04",
+  "development_sha256": {
+    "sciq_val": "de009bf7a2704148aa3cdaf98a618f8b76ade3a9cb46c28baa076d850d62a5a9",
+    "arc_easy_val": "e0cf95b31bc2f6713c2cdf92404443b7c1859d1d68bb465e62979c9dc77a721a",
+    "cosmosqa_val": "3da77a246440a6ddd1487079d549b92da80d4dff3209be0820187a1d1d7d9d5f",
+    "mmlu_val": "e909c7e0baae4a2d5e2b96d9685eea475613670b96bc2595404841c4937982da",
+    "mmlu_pro_val": "a9844f2dd48ec85e28e1be100b47db973fe50533392dc6dbed3299e74432d3fc"
+  },
+  "metrics": {
+    "sciq_val": {
+      "acc_norm": 0.744
+    },
+    "arc_easy_val": {
+      "acc_norm": 0.585820895522388
+    },
+    "cosmosqa_val": {
+      "acc_norm": 0.4
+    },
+    "mmlu_val": {
+      "acc": 0.6702127659574468
+    },
+    "mmlu_pro_val": {
+      "correct": 0.3559322033898305,
+      "parseable": 1.0
+    }
+  },
+  "predictions": {
+    "sciq_val": {
+      "rows": 500,
+      "sha256": "95332d49cea55d1ac3cd9642d04b0fff8be4b15067cbfe1f90d4a25671362a96"
+    },
+    "arc_easy_val": {
+      "rows": 536,
+      "sha256": "77d9b9a83df1d8fdca3f26e94554eeaea43b9f27413d7225f3d422b326e53d61"
+    },
+    "cosmosqa_val": {
+      "rows": 500,
+      "sha256": "fd302471369f7383038bac4ef087447fa253a0c43958b7a071714b9f677968b2"
+    },
+    "mmlu_val": {
+      "rows": 658,
+      "sha256": "d08cf1da0b16302899f699ff6caf3748cc773e1a072b869c296fb79b672fc120"
+    },
+    "mmlu_pro_val": {
+      "rows": 59,
+      "sha256": "f2e6233cf6dede44b9d7e6bdb1384a7b5c11b184ee6c23bb3b798c8fdb692b38"
+    }
+  },
+  "historical": {
+    "registered_sha256": "24be2c424d9e869100d81e051b3b403f5ee65945572dbd0686c3693d6a882149",
+    "metrics": {
+      "arc_challenge__candidate": {
+        "n": 299,
+        "value": 0.4180602006688963,
+        "cost": {
+          "seconds": 4.977282799780369,
+          "model_calls": 25,
+          "backbone_padded_token_loops": 190836,
+          "cuda_peak": 13796077056
+        }
+      },
+      "obqa__candidate": {
+        "n": 360,
+        "value": 0.42777777777777776,
+        "cost": {
+          "seconds": 3.390097089111805,
+          "model_calls": 30,
+          "backbone_padded_token_loops": 117888,
+          "cuda_peak": 13796077056
+        }
+      },
+      "csqa__candidate": {
+        "n": 360,
+        "value": 0.36666666666666664,
+        "cost": {
+          "seconds": 4.370857499539852,
+          "model_calls": 30,
+          "backbone_padded_token_loops": 163200,
+          "cuda_peak": 13796077056
+        }
+      },
+      "arc_challenge__content": {
+        "n": 192,
+        "value": 0,
+        "cost": {
+          "seconds": 48.590416714549065,
+          "model_calls": 96,
+          "backbone_padded_token_loops": 1820156,
+          "generated_tokens": 4190,
+          "cuda_peak": 13796077056
+        }
+      },
+      "csqa__content": {
+        "n": 192,
+        "value": 0,
+        "cost": {
+          "seconds": 33.96684318035841,
+          "model_calls": 96,
+          "backbone_padded_token_loops": 1345736,
+          "generated_tokens": 4549,
+          "cuda_peak": 13796077056
+        }
+      },
+      "squad__span": {
+        "n": 192,
+        "value": 0.041666666666666664,
+        "cost": {
+          "seconds": 118.33114348351955,
+          "model_calls": 144,
+          "backbone_padded_token_loops": 4112252,
+          "generated_tokens": 4294,
+          "cuda_peak": 13796077056
+        }
+      },
+      "gsm8k__gsm_process": {
+        "n": 96,
+        "value": 0,
+        "cost": {
+          "seconds": 381.581068597734,
+          "model_calls": 768,
+          "backbone_padded_token_loops": 14247936,
+          "generated_tokens": 18432,
+          "cuda_peak": 13796077056
+        }
+      },
+      "mmlu__mmlu": {
+        "n": 285,
+        "value": 0.6350877192982456,
+        "cost": {
+          "elapsed_seconds": 4.1043601259589195,
+          "forward_calls": 12,
+          "head_calls": 12,
+          "padded_input_tokens": 36591,
+          "dense_loop_token_calls": 146364,
+          "oom_retries": 0,
+          "peak_allocated_bytes": 3134292992,
+          "peak_reserved_bytes": 19174260736
+        }
+      }
+    },
+    "predictions": {
+      "arc_challenge__candidate": {
+        "rows": 299,
+        "sha256": "9cf779e1daa2a3e1da3c7def34750d215f37f843ec4757f9848db74985070a1f"
+      },
+      "obqa__candidate": {
+        "rows": 360,
+        "sha256": "45efc77ac94f886a8080e917783b7efd09829cf72f034329264a48fb3209393a"
+      },
+      "csqa__candidate": {
+        "rows": 360,
+        "sha256": "3a9ecc0ead758a6be0d914929b4f904f5958aeb199de7d887d204cf963ca3485"
+      },
+      "arc_challenge__content": {
+        "rows": 192,
+        "sha256": "238890ae7f4ab14c5986cd46a2269e3cf22e1e68f22298bac24eff3a19ec56e8"
+      },
+      "csqa__content": {
+        "rows": 192,
+        "sha256": "7e5443c881e1ae45eecce292822cb4c12fa6c4120cd6bfcf25a595651a9c1d74"
+      },
+      "squad__span": {
+        "rows": 192,
+        "sha256": "92eac2129b0f98fbc39a185ec2f24da386d0d574d234cc8f3e0703a041168303"
+      },
+      "gsm8k__gsm_process": {
+        "rows": 96,
+        "sha256": "96a2b71c26c1d69cae8facc26f20e77f7c7db0134e950cf66f9c5c776b432515"
+      },
+      "mmlu__mmlu": {
+        "rows": 285,
+        "sha256": "3f832069f5d66c02cd48f29335232e928b0f87a80bfe8c7621f94048e041e55b"
+      }
+    }
+  }
+}

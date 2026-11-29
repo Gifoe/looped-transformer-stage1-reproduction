@@ -1,0 +1,65 @@
+{
+  "plan": {
+    "task": "mmlu",
+    "arm": "s1_zero_label",
+    "protocol_sha256": "c3a932ef6c9ab7cc00e37ee02ba5b3d68fd4b9f1fbd611f2e9d6cc66f69e1e87",
+    "depth": 32,
+    "seed": 261125137,
+    "checkpoint_sha256": "11db7f0e5290f4bd837efe4cdf36d99a269e4314dbd2a94799f6255cef0968fb",
+    "config": {
+      "max_length": 4096,
+      "max_batch": 32,
+      "token_cap": 1984,
+      "attention_cap": 8388608,
+      "head_rows": 128,
+      "shard_size": 256
+    },
+    "packing_sha256": "7201224d553f34c16d24c8bbc94ab484640582e2a2413f54ed1d0ff7d34b3a02",
+    "packing_cost": {
+      "forward_calls": 1014,
+      "padded_input_tokens": 1840735
+    },
+    "n": 14042,
+    "shards": 55,
+    "input_sha256": "1262beee0a03d05f104f9f5ed834307bdcf9d9859bcf4368f9e76b7f508b746f"
+  },
+  "metrics": {
+    "acc": {
+      "value": 0.26961971229169635,
+      "n": 14042,
+      "count": 3786
+    },
+    "acc_norm": {
+      "value": 0.26961971229169635,
+      "n": 14042,
+      "count": 3786
+    }
+  },
+  "cost": {
+    "head_calls": 1014,
+    "forward_calls": 1014,
+    "padded_input_tokens": 1840735,
+    "dense_loop_token_calls": 58903520,
+    "seconds": 4234.366020647809,
+    "peak_allocated_bytes": 7613380096,
+    "peak_reserved_bytes": 7881097216
+  },
+  "runtime": {
+    "model_revision": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+    "model_lock_sha256": "3e832c566852cd7bbbb4e009e21c5a0b3d074d5320dfd6e738b6ce1f7daee15c",
+    "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+    "capability": [
+      12,
+      0
+    ],
+    "dtype": "torch.bfloat16",
+    "torch": "2.8.0+cu128",
+    "cuda": "12.8",
+    "transformers": "4.49.0",
+    "seed": 261125137,
+    "bos": 65504,
+    "eos": 65505,
+    "pad": 65509
+  },
+  "rows_sha256": "a907e723097357b010430394464d9834f04ab0a554f8a1903d9ae756d471303c"
+}

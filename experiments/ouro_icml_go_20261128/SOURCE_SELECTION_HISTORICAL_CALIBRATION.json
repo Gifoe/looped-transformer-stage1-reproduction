@@ -1,0 +1,738 @@
+{
+  "type": "historical_design_calibration",
+  "commit": "f767b465edc49320b81724be1c519c740dbaf81b",
+  "inputs": {
+    "FORECAST_LOCK_V4_PROSPECTIVE": {
+      "path": "experiments/ouro_relmt_cfit_v4_20261127/results/exp_t4_prospective_unseen11/FORECAST_LOCK_V4_PROSPECTIVE.json",
+      "sha256": "326cb3f9d635a348e8e531828be1c9b7a5af8105729adcd0f8b42c4f45b57287"
+    },
+    "PROSPECTIVE_UNSEEN11_STRICT_AUDIT": {
+      "path": "experiments/ouro_relmt_cfit_v4_20261127/results/exp_t4_prospective_unseen11/PROSPECTIVE_UNSEEN11_STRICT_AUDIT.json",
+      "sha256": "8612d7fdcad2096196cf0d65d030cc6f023a8b7d04da1d9776e0110324a03ecb"
+    }
+  },
+  "selectors": [
+    "CFIT_P4_Intrinsic_OIII_Ratio_Mpres",
+    "v3_P4_unlabeled_pres_only"
+  ],
+  "target": "V4 strict actual_macro5_pp, two-seed source average",
+  "sources": [
+    "abductive_nli",
+    "ag_news",
+    "anli",
+    "aqua_rat",
+    "logiqa",
+    "medqa_usmle",
+    "mnli",
+    "quartz",
+    "reclor",
+    "scitail",
+    "swag"
+  ],
+  "source_utilities": {
+    "abductive_nli": 5.563612946036911,
+    "ag_news": 0.29152294013934377,
+    "anli": 2.5551874494920246,
+    "aqua_rat": -4.202380816539625,
+    "logiqa": 1.6513950006804945,
+    "medqa_usmle": 0.6016656811763221,
+    "mnli": 2.9952406044580107,
+    "quartz": 2.464514135314877,
+    "reclor": 4.1926435464735015,
+    "scitail": 0.38927702941169984,
+    "swag": 3.0920844927902924
+  },
+  "rankings": {
+    "CFIT_P4_Intrinsic_OIII_Ratio_Mpres": [
+      "reclor",
+      "abductive_nli",
+      "mnli",
+      "anli",
+      "ag_news",
+      "medqa_usmle",
+      "swag",
+      "aqua_rat",
+      "quartz",
+      "logiqa",
+      "scitail"
+    ],
+    "v3_P4_unlabeled_pres_only": [
+      "anli",
+      "reclor",
+      "swag",
+      "quartz",
+      "mnli",
+      "scitail",
+      "abductive_nli",
+      "ag_news",
+      "medqa_usmle",
+      "aqua_rat",
+      "logiqa"
+    ]
+  },
+  "pairs": [
+    {
+      "sources": [
+        "abductive_nli",
+        "ag_news"
+      ],
+      "winners": [
+        "abductive_nli",
+        "abductive_nli"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "abductive_nli",
+        "anli"
+      ],
+      "winners": [
+        "abductive_nli",
+        "anli"
+      ],
+      "utility_difference_pp": 3.0084254965448864
+    },
+    {
+      "sources": [
+        "abductive_nli",
+        "aqua_rat"
+      ],
+      "winners": [
+        "abductive_nli",
+        "abductive_nli"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "abductive_nli",
+        "logiqa"
+      ],
+      "winners": [
+        "abductive_nli",
+        "abductive_nli"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "abductive_nli",
+        "medqa_usmle"
+      ],
+      "winners": [
+        "abductive_nli",
+        "abductive_nli"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "abductive_nli",
+        "mnli"
+      ],
+      "winners": [
+        "abductive_nli",
+        "mnli"
+      ],
+      "utility_difference_pp": 2.5683723415789004
+    },
+    {
+      "sources": [
+        "abductive_nli",
+        "quartz"
+      ],
+      "winners": [
+        "abductive_nli",
+        "quartz"
+      ],
+      "utility_difference_pp": 3.099098810722034
+    },
+    {
+      "sources": [
+        "abductive_nli",
+        "reclor"
+      ],
+      "winners": [
+        "reclor",
+        "reclor"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "abductive_nli",
+        "scitail"
+      ],
+      "winners": [
+        "abductive_nli",
+        "scitail"
+      ],
+      "utility_difference_pp": 5.174335916625211
+    },
+    {
+      "sources": [
+        "abductive_nli",
+        "swag"
+      ],
+      "winners": [
+        "abductive_nli",
+        "swag"
+      ],
+      "utility_difference_pp": 2.4715284532466186
+    },
+    {
+      "sources": [
+        "ag_news",
+        "anli"
+      ],
+      "winners": [
+        "anli",
+        "anli"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "ag_news",
+        "aqua_rat"
+      ],
+      "winners": [
+        "ag_news",
+        "ag_news"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "ag_news",
+        "logiqa"
+      ],
+      "winners": [
+        "ag_news",
+        "ag_news"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "ag_news",
+        "medqa_usmle"
+      ],
+      "winners": [
+        "ag_news",
+        "ag_news"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "ag_news",
+        "mnli"
+      ],
+      "winners": [
+        "mnli",
+        "mnli"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "ag_news",
+        "quartz"
+      ],
+      "winners": [
+        "ag_news",
+        "quartz"
+      ],
+      "utility_difference_pp": -2.172991195175533
+    },
+    {
+      "sources": [
+        "ag_news",
+        "reclor"
+      ],
+      "winners": [
+        "reclor",
+        "reclor"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "ag_news",
+        "scitail"
+      ],
+      "winners": [
+        "ag_news",
+        "scitail"
+      ],
+      "utility_difference_pp": -0.09775408927235607
+    },
+    {
+      "sources": [
+        "ag_news",
+        "swag"
+      ],
+      "winners": [
+        "ag_news",
+        "swag"
+      ],
+      "utility_difference_pp": -2.8005615526509486
+    },
+    {
+      "sources": [
+        "anli",
+        "aqua_rat"
+      ],
+      "winners": [
+        "anli",
+        "anli"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "anli",
+        "logiqa"
+      ],
+      "winners": [
+        "anli",
+        "anli"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "anli",
+        "medqa_usmle"
+      ],
+      "winners": [
+        "anli",
+        "anli"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "anli",
+        "mnli"
+      ],
+      "winners": [
+        "mnli",
+        "anli"
+      ],
+      "utility_difference_pp": 0.44005315496598607
+    },
+    {
+      "sources": [
+        "anli",
+        "quartz"
+      ],
+      "winners": [
+        "anli",
+        "anli"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "anli",
+        "reclor"
+      ],
+      "winners": [
+        "reclor",
+        "anli"
+      ],
+      "utility_difference_pp": 1.6374560969814769
+    },
+    {
+      "sources": [
+        "anli",
+        "scitail"
+      ],
+      "winners": [
+        "anli",
+        "anli"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "anli",
+        "swag"
+      ],
+      "winners": [
+        "anli",
+        "anli"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "aqua_rat",
+        "logiqa"
+      ],
+      "winners": [
+        "aqua_rat",
+        "aqua_rat"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "aqua_rat",
+        "medqa_usmle"
+      ],
+      "winners": [
+        "medqa_usmle",
+        "medqa_usmle"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "aqua_rat",
+        "mnli"
+      ],
+      "winners": [
+        "mnli",
+        "mnli"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "aqua_rat",
+        "quartz"
+      ],
+      "winners": [
+        "aqua_rat",
+        "quartz"
+      ],
+      "utility_difference_pp": -6.666894951854502
+    },
+    {
+      "sources": [
+        "aqua_rat",
+        "reclor"
+      ],
+      "winners": [
+        "reclor",
+        "reclor"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "aqua_rat",
+        "scitail"
+      ],
+      "winners": [
+        "aqua_rat",
+        "scitail"
+      ],
+      "utility_difference_pp": -4.591657845951325
+    },
+    {
+      "sources": [
+        "aqua_rat",
+        "swag"
+      ],
+      "winners": [
+        "swag",
+        "swag"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "logiqa",
+        "medqa_usmle"
+      ],
+      "winners": [
+        "medqa_usmle",
+        "medqa_usmle"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "logiqa",
+        "mnli"
+      ],
+      "winners": [
+        "mnli",
+        "mnli"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "logiqa",
+        "quartz"
+      ],
+      "winners": [
+        "quartz",
+        "quartz"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "logiqa",
+        "reclor"
+      ],
+      "winners": [
+        "reclor",
+        "reclor"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "logiqa",
+        "scitail"
+      ],
+      "winners": [
+        "logiqa",
+        "scitail"
+      ],
+      "utility_difference_pp": 1.2621179712687947
+    },
+    {
+      "sources": [
+        "logiqa",
+        "swag"
+      ],
+      "winners": [
+        "swag",
+        "swag"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "medqa_usmle",
+        "mnli"
+      ],
+      "winners": [
+        "mnli",
+        "mnli"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "medqa_usmle",
+        "quartz"
+      ],
+      "winners": [
+        "medqa_usmle",
+        "quartz"
+      ],
+      "utility_difference_pp": -1.8628484541385548
+    },
+    {
+      "sources": [
+        "medqa_usmle",
+        "reclor"
+      ],
+      "winners": [
+        "reclor",
+        "reclor"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "medqa_usmle",
+        "scitail"
+      ],
+      "winners": [
+        "medqa_usmle",
+        "scitail"
+      ],
+      "utility_difference_pp": 0.2123886517646223
+    },
+    {
+      "sources": [
+        "medqa_usmle",
+        "swag"
+      ],
+      "winners": [
+        "medqa_usmle",
+        "swag"
+      ],
+      "utility_difference_pp": -2.4904188116139703
+    },
+    {
+      "sources": [
+        "mnli",
+        "quartz"
+      ],
+      "winners": [
+        "mnli",
+        "quartz"
+      ],
+      "utility_difference_pp": 0.5307264691431337
+    },
+    {
+      "sources": [
+        "mnli",
+        "reclor"
+      ],
+      "winners": [
+        "reclor",
+        "reclor"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "mnli",
+        "scitail"
+      ],
+      "winners": [
+        "mnli",
+        "mnli"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "mnli",
+        "swag"
+      ],
+      "winners": [
+        "mnli",
+        "swag"
+      ],
+      "utility_difference_pp": -0.09684388833228175
+    },
+    {
+      "sources": [
+        "quartz",
+        "reclor"
+      ],
+      "winners": [
+        "reclor",
+        "reclor"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "quartz",
+        "scitail"
+      ],
+      "winners": [
+        "quartz",
+        "quartz"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "quartz",
+        "swag"
+      ],
+      "winners": [
+        "swag",
+        "swag"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "reclor",
+        "scitail"
+      ],
+      "winners": [
+        "reclor",
+        "reclor"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "reclor",
+        "swag"
+      ],
+      "winners": [
+        "reclor",
+        "reclor"
+      ],
+      "utility_difference_pp": 0.0
+    },
+    {
+      "sources": [
+        "scitail",
+        "swag"
+      ],
+      "winners": [
+        "swag",
+        "swag"
+      ],
+      "utility_difference_pp": 0.0
+    }
+  ],
+  "n_pairs": 55,
+  "n_disagree": 18,
+  "U_pp": -0.006826680475414677,
+  "delete_one_source_U_pp": {
+    "abductive_nli": -0.3710495209970102,
+    "ag_news": 0.10435198691002291,
+    "anli": -0.12136449276978124,
+    "aqua_rat": 0.24184634159240043,
+    "logiqa": -0.03639078660925781,
+    "medqa_usmle": 0.08367580417422436,
+    "mnli": -0.0848394556334121,
+    "quartz": 0.1488320421145692,
+    "reclor": -0.044731633847317404,
+    "scitail": -0.051886622901838986,
+    "swag": 0.05646285273783945
+  },
+  "jackknife_pseudovalues_pp": {
+    "abductive_nli": 3.635401724740541,
+    "ag_news": -1.1186133543297907,
+    "anli": 1.138551442468251,
+    "aqua_rat": -2.4935569011535654,
+    "logiqa": 0.2888143808630167,
+    "medqa_usmle": -0.9118515269718052,
+    "mnli": 0.7733010711045595,
+    "quartz": -1.5634139063752537,
+    "reclor": 0.3722228532436126,
+    "scitail": 0.4437727437888284,
+    "swag": -0.639722012607956
+  },
+  "jackknife_pseudovalue_sd_pp": 1.6334909611324466,
+  "planning": "two-sided alpha .05 noncentral t sensitivity; no U-statistic normality or transport guarantee",
+  "target_power": 0.8,
+  "sensitivity": [
+    {
+      "effect_pp": 0.5,
+      "pseudovalue_sd_inflation": 1.0,
+      "total_families": 86,
+      "approximate_power": 0.8013407587230272
+    },
+    {
+      "effect_pp": 0.5,
+      "pseudovalue_sd_inflation": 1.5,
+      "total_families": 191,
+      "approximate_power": 0.8012094989515937
+    },
+    {
+      "effect_pp": 1.0,
+      "pseudovalue_sd_inflation": 1.0,
+      "total_families": 23,
+      "approximate_power": 0.8011626500137917
+    },
+    {
+      "effect_pp": 1.0,
+      "pseudovalue_sd_inflation": 1.5,
+      "total_families": 50,
+      "approximate_power": 0.8075563704195663
+    }
+  ]
+}

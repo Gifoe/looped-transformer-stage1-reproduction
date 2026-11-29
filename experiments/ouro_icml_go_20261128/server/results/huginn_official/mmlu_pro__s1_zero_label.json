@@ -1,0 +1,65 @@
+{
+  "plan": {
+    "task": "mmlu_pro",
+    "arm": "s1_zero_label",
+    "protocol_sha256": "c3a932ef6c9ab7cc00e37ee02ba5b3d68fd4b9f1fbd611f2e9d6cc66f69e1e87",
+    "depth": 32,
+    "seed": 261125137,
+    "checkpoint_sha256": "11db7f0e5290f4bd837efe4cdf36d99a269e4314dbd2a94799f6255cef0968fb",
+    "max_new": 8,
+    "max_batch": 96,
+    "cache": "official_full_static",
+    "cache_token_cap": 2304,
+    "packing_sha256": "3cccc073e648ef1e7893c148d2fb93b77e0c63643076ce4c553b72b03dc6c67e",
+    "n": 12032,
+    "shards": 1493,
+    "input_sha256": "0e24a191921c2f453518a537a8b2117bd137e7714d4ef1565e9ba06c1ecb9ad8"
+  },
+  "metrics": {
+    "correct": {
+      "value": 0.10364029255319149,
+      "n": 12032,
+      "count": 1247
+    },
+    "parseable": {
+      "value": 0.9038397606382979,
+      "n": 12032,
+      "count": 10875
+    },
+    "strict_format": {
+      "value": 0.5915059840425532,
+      "n": 12032,
+      "count": 7117
+    },
+    "strict": {
+      "value": 0.06923204787234043,
+      "n": 12032,
+      "count": 833
+    }
+  },
+  "cost": {
+    "calls": 7146,
+    "generated_tokens": 27606,
+    "seconds": 13296.344303503633,
+    "peak_allocated_bytes": 14098791424,
+    "peak_reserved_bytes": 14336131072
+  },
+  "runtime": {
+    "model_revision": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+    "model_lock_sha256": "3e832c566852cd7bbbb4e009e21c5a0b3d074d5320dfd6e738b6ce1f7daee15c",
+    "device": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+    "capability": [
+      12,
+      0
+    ],
+    "dtype": "torch.bfloat16",
+    "torch": "2.8.0+cu128",
+    "cuda": "12.8",
+    "transformers": "4.49.0",
+    "seed": 261125137,
+    "bos": 65504,
+    "eos": 65505,
+    "pad": 65509
+  },
+  "rows_sha256": "e232b5aceb040eed56b587c0ef9c89a7270dac09c5293c11b5ddcc68020d0d09"
+}

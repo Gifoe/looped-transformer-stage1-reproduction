@@ -1,0 +1,69 @@
+\documentclass{article}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{icml2026}
+\usepackage{amsmath,amssymb,amsthm}
+
+\newtheorem{proposition}{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\icmltitlerunning{Bounded Low-Rank Control and Training-Source Selection}
+
+\begin{document}
+\twocolumn[
+\icmltitle{Bounded Low-Rank Control in Recurrent Language Models\texorpdfstring{\\}{. }
+Dose Assignment and Training-Source Selection}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Authors}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Affiliation}
+\icmlcorrespondingauthor{Anonymous Author}{anon.email@domain.com}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+A rank-one residual write changes how a frozen language model uses its recurrent computation. Its deployed behavior depends on the training source that determines the write direction and the state that determines the amplitude. We separate these effects for controllers with a relative norm bound. On 658 Ouro-1.4B MMLU development prompts, every normalized amplitude of a fixed-read checkpoint reached the same positive cap, leaving no dose-assignment contrast. In a separate, unsaturated checkpoint, we exchange doses across matched inputs at one prediction position. On 2,048 WikiText-103 articles, the natural assignment improves next-token log probability by $0.00072$ nats over the shuffled assignment (paired 95\% interval $[-0.00695,+0.00864]$), within the prespecified $\pm0.01$-nat equivalence range. We also derive a finite-dose criterion for choosing a training source and identify the quantities that govern its agreement with fitted accuracy. In an archive of eleven source families, a model-conditioned ranking changes 18 of 55 choices. Its mean accuracy gain over preservation is $-0.007$ percentage points (approximate 95\% family-jackknife interval $[-1.10,+1.09]$).
+\end{abstract}
+
+\section{Introduction}
+Recurrent language models apply a shared transformation several times before predicting a token \citep{zhu2025ouro,geiping2025huginn}. Editing the state before the final recurrence changes the input to the downstream layers. Rank-one writes make this intervention inexpensive in trainable parameters. The small parameter count still leaves two questions about how the intervention works. The read projection may produce different normalized amplitudes for different inputs, or a norm cap may remove those differences. The source used to fit the controller also changes the learned write direction, so a source can matter even when the deployed amplitude is saturated.
+
+The earlier Ouro benchmark results motivate studying these effects separately. On 43,769 questions across eight tasks, a 4,096-parameter controller fitted with hard pseudo-labels from the model scored 73.14\% on the task macro-average, compared with 66.96\% for the frozen backbone (App.~\ref{app:archival-ouro}). The same checkpoint lost accuracy on MMLU and changed how often generated MMLU-Pro answers could be parsed. These results motivate separate tests of dose assignment, source transfer, and output validity.
+
+We study the physical write at its deployed norm bound and formulate two corresponding interventions. Holding the write direction and recipient norm fixed, we exchange normalized amplitudes across comparable inputs. This targets the value of the association between a state and its amplitude. Holding the model, training recipe, and outcome panel fixed across source families, we compare the decisions induced by pretraining source scores. The source comparison weights corrected and damaged decisions by the actual accuracy difference between trained controllers. A high ranking correlation by itself can miss that practical distinction.
+
+\section{Related Work}
+\paragraph{Recurrent inference and representation interventions.}
+Ouro and Huginn use recurrent depth to allocate computation for token prediction \citep{zhu2025ouro,geiping2025huginn}. LoopCD contrasts early and late recurrent predictions, changing the decoded distribution with a frozen backbone \citep{liu2026loopcd}. Representation fine-tuning learns interventions in a frozen hidden space \citep{wu2024reft}. We study a write at the input to the final recurrence and examine how a relative write bound affects its deployed behavior.
+
+\paragraph{Input-dependent steering and strength.}
+CLAS multiplies a fixed write direction by a learned activation projection and compares that choice with fixed-strength steering \citep{hsu2026clas}. CAST applies or withholds an edit according to an activation-based condition, and SADI adapts the intervention to the current representation \citep{lee2025cast,wang2025sadi}. Dose-response theory has characterized nonmonotone effects of a global additive coefficient, and geometry studies have separated angular from radial effects \citep{taimeskhanov2026strength,aparin2026angle}. We hold the direction, receiving state, and conditional distribution of delivered amplitudes fixed. This isolates the association between a state and the amplitude that remains after the controller applies its norm cap.
+
+\paragraph{Training-data value.}
+Optimizer-aware gradient similarity estimates training-example value for targeted instruction tuning \citep{xia2024less}. Intermediate-task selection has used inexpensive source-model approximations to rank tasks for transfer \citep{schulte2024lessmore}. Activation source selection also shows that the prompts and positions used to extract a direction affect steering quality \citep{ye2026sources}. We consider the choice between families of training data for a fixed-read controller. Our proxy evaluates an initial source-derived write at a finite deployed dose. We compare that decision with a preservation-only policy and relate the score to fitted accuracy through explicit error terms.
+
+\input{theory}
+\input{experiments}
+
+\section{Discussion}
+A controller can change the answer distribution even when its normalized read amplitude is constant. With an all-positive saturated gate, each input retains its own state norm and passes through the original downstream recurrence. In the separate unsaturated comparison, natural assignment and matched reassignment are practically equivalent at the tested next-token position. That estimate concerns this checkpoint, token position, donor rule, and article population. It does not test coordinated dose changes across the full context.
+
+Source selection raises a complementary question. Its outcome depends on the fitted write directions and on which source comparisons the selector changes. Both theoretical and empirical evaluation therefore need the fitted predictions, source-level replication, and the preservation-only decision rule. The archival result shows why a modest improvement in rank correlation cannot substitute for realized choice utility.
+
+\section{Conclusion}
+Norm-bounded rank-one controllers can improve benchmark scores, while the mechanisms behind an improvement require distinct tests. We identify a saturated MMLU operating point for one Ouro checkpoint and give a decision-theoretic analysis of selecting training sources for bounded controllers. The formulation separates the finite-dose proxy from the fitted model and makes the conditions for a correct source choice measurable.
+
+\section*{Impact Statement}
+This study analyzes interventions in frozen language models. Such interventions can change confidence, answer format, and task accuracy in different directions. Reporting output validity alongside task accuracy and measuring language-model drift makes these trade-offs visible when comparing controllers.
+
+\bibliographystyle{icml2026}
+\bibliography{references}
+\appendix
+\input{appendix_arithmetic}
+\input{appendix_transfer}
+\end{document}

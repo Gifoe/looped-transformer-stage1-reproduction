@@ -1,0 +1,96 @@
+{
+  "files": {
+    "README.md": "019f64a2d5edfd01601822597a3fba6b63962f37e6f1c635f83a3366a3f219eb",
+    "test.json": "b423958624d59c52252f45bb21a4f967297d51d49dd9f7d4640d236b83a74b84",
+    "train.json": "b887f886fe794ba94ed3898f8e41765684495655d5ae37430632179840717247",
+    "validation.json": "631160ce81a8f8ce1154fe5af8068a090d35c4a48b045140014f0035b62e0e32"
+  },
+  "held_and_cross_parent_filter": {
+    "by_native_identity": {
+      "train_versus_test": {
+        "answer_id_overlap": 0,
+        "question_id_overlap": 0
+      },
+      "train_versus_validation": {
+        "answer_id_overlap": 0,
+        "question_id_overlap": 0
+      },
+      "validation_versus_test": {
+        "answer_id_overlap": 0,
+        "question_id_overlap": 0
+      }
+    },
+    "held_near_text_groups_min8_words_threshold_0_80": 0,
+    "held_normalized_exact_text_groups_min5_words": 0,
+    "quarantined_train_question_groups": 0,
+    "remaining_question_groups": 2267,
+    "remaining_rows": 5389,
+    "shared_exact_text_across_train_question_ids_min5_words": 0,
+    "train_groups_missing_attribution": 0
+  },
+  "label_fields_consumed": false,
+  "native_splits": {
+    "test": {
+      "bad_attribution_rows": 0,
+      "duplicate_unordered_response_pairs": 0,
+      "rows": 237,
+      "unique_answer_posts": 332,
+      "unique_question_posts": 113
+    },
+    "train": {
+      "bad_attribution_rows": 0,
+      "duplicate_unordered_response_pairs": 0,
+      "rows": 5389,
+      "unique_answer_posts": 6857,
+      "unique_question_posts": 2267
+    },
+    "validation": {
+      "bad_attribution_rows": 0,
+      "duplicate_unordered_response_pairs": 0,
+      "rows": 268,
+      "unique_answer_posts": 348,
+      "unique_question_posts": 120
+    }
+  },
+  "panel_drawn": false,
+  "provisional_workload": {
+    "both_orders_both_readouts_question_groups": 1477,
+    "both_orders_both_readouts_rows": 2856,
+    "bound_inputs": {
+      "PROSPECTIVE_COMMON_BUDGET_DECISION.md": "c3b63e351b9f05e47ca2c5d89f8615084142b018abef675269a9bbdadb0c4bd0",
+      "natural_gate_followup/assets/tokenizer/tokenizer.json": "fcb808fe5e7642f5299be28aea07fc7f6d4f4364c3ac5e408e15a772cbc8fa8d",
+      "prospective_registry/DRAFT_COMMON_CAP_AUDIT.json": "d2a2d9e81a69ba33ab2b59643cb1252d0adc093b4ff79451c65aa972115a7fce",
+      "source_policy/ouro_model.py": "b2ae35567bfe8b652cebf194ab7f4b03b2edf26f380b245826fc907f0c35da4b"
+    },
+    "packing": {
+      "effective_batch": 4,
+      "maximum_padded_token_loops_per_forward": 16384,
+      "maximum_sequence_length": 1024,
+      "microbatch_size": 2
+    },
+    "views": {
+      "candidate_01": {
+        "attempted": 5389,
+        "overflow_or_invalid": 2533,
+        "passed": 2856
+      },
+      "candidate_10": {
+        "attempted": 5389,
+        "overflow_or_invalid": 2533,
+        "passed": 2856
+      },
+      "teacher_01": {
+        "attempted": 5389,
+        "overflow_or_invalid": 1124,
+        "passed": 4265
+      },
+      "teacher_10": {
+        "attempted": 5389,
+        "overflow_or_invalid": 1124,
+        "passed": 4265
+      }
+    }
+  },
+  "revision": "628803d8055d947439f381e9877e9b4b69fb0d35",
+  "scope": "SHP-2 author's Academia Stack Exchange domain only; aggregate preflight"
+}

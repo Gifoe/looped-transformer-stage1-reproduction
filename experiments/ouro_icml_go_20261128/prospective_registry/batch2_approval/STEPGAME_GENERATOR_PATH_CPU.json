@@ -1,0 +1,96 @@
+{
+  "ambiguity_sensitivity": {
+    "accepts_a_fully_visible_row_only_if_every_possible_path_clears_held": true,
+    "distinct_possible_path_keys": 560,
+    "eligible_rows_including_clear_ambiguity": 533,
+    "possible_path_overlap_components": 502
+  },
+  "author_code_revision": "5e6aff1563a6d7f46ee1f1aeff98b94e68c29005",
+  "author_data_revision": "6d859381dfd518cae3f073b268aaa323bf4dcf04",
+  "confirmed_malformed_template": "The same entity placeholder occupies both endpoints of one author template.",
+  "distinct_author_literal_templates": 205,
+  "held": {
+    "test": {
+      "malformed_clauses": 3939,
+      "rows": 100000,
+      "rows_with_a_visible_path_up_to_5": 92076,
+      "rows_with_malformed_clause": 3866,
+      "visible_generator_path_groups": 15540,
+      "visible_groups_in_malformed_rows": 1396
+    },
+    "valid": {
+      "malformed_clauses": 58,
+      "rows": 5000,
+      "rows_with_a_visible_path_up_to_5": 4976,
+      "rows_with_malformed_clause": 57,
+      "visible_generator_path_groups": 760,
+      "visible_groups_in_malformed_rows": 22
+    }
+  },
+  "literal_templates_with_more_than_one_possible_emitter_class": 3,
+  "original_answers_or_final_direction_computed": false,
+  "panel_or_model_run": false,
+  "remaining_generator_path_groups_by_k": {
+    "4": 39,
+    "5": 428
+  },
+  "remaining_generator_path_groups_union": 456,
+  "scope": "Visible up-to-five-edge paths oriented from question reference to target. All possible author emitter classes consistent with an observed held clause are counted. Malformed training stories are held entirely. Only visible edges are used in malformed held stories. A missing endpoint cannot be matched to its true unseen path by this audit.",
+  "status": "CPU_GENERATOR_PATH_SENSITIVITY_NO_ADMISSION_OR_ANSWER_CALCULATION",
+  "train_by_generator_k": {
+    "1": {
+      "fully_resolved_train_rows": 9615,
+      "malformed_clauses": 60,
+      "malformed_rows": 60,
+      "matches_visible_generator_path_either_held": 9615,
+      "matches_visible_generator_path_test": 9615,
+      "matches_visible_generator_path_valid": 9615,
+      "nonunique_emitter_path": 325,
+      "rows": 10000
+    },
+    "2": {
+      "fully_resolved_train_rows": 9524,
+      "malformed_clauses": 94,
+      "malformed_rows": 94,
+      "matches_visible_generator_path_either_held": 9524,
+      "matches_visible_generator_path_test": 9524,
+      "matches_visible_generator_path_valid": 9524,
+      "nonunique_emitter_path": 382,
+      "rows": 10000
+    },
+    "3": {
+      "fully_resolved_train_rows": 9347,
+      "malformed_clauses": 128,
+      "malformed_rows": 128,
+      "matches_visible_generator_path_either_held": 9347,
+      "matches_visible_generator_path_test": 9347,
+      "matches_visible_generator_path_valid": 8873,
+      "nonunique_emitter_path": 525,
+      "rows": 10000
+    },
+    "4": {
+      "all_ambiguous_paths_clear_visible_held": 1,
+      "fully_resolved_train_rows": 9169,
+      "malformed_clauses": 172,
+      "malformed_rows": 172,
+      "matches_visible_generator_path_either_held": 9123,
+      "matches_visible_generator_path_test": 9118,
+      "matches_visible_generator_path_valid": 7836,
+      "nonunique_emitter_path": 659,
+      "retained_rows": 46,
+      "rows": 10000
+    },
+    "5": {
+      "all_ambiguous_paths_clear_visible_held": 51,
+      "fully_resolved_train_rows": 9126,
+      "malformed_clauses": 190,
+      "malformed_rows": 189,
+      "matches_visible_generator_path_either_held": 8691,
+      "matches_visible_generator_path_test": 8686,
+      "matches_visible_generator_path_valid": 6848,
+      "nonunique_emitter_path": 685,
+      "retained_rows": 435,
+      "rows": 10000
+    }
+  }
+}

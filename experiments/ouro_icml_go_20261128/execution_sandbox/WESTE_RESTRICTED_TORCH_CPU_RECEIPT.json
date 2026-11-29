@@ -1,0 +1,844 @@
+{
+  "access_policy_sha256": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+  "completed_at": "2026-11-27T20:23:37.030004Z",
+  "custodian_private_mode": "0700",
+  "custodian_python": "/root/miniconda3/bin/python3.12",
+  "fitting_weight": {
+    "dev": 64,
+    "gid": 64002,
+    "inode": 31209500187,
+    "mode": "0600",
+    "nlink": 1,
+    "sha256": "8395349c97699fef19f157f2961d8f37070f96dc4bf7316999ba12a8310f1e24",
+    "uid": 64002
+  },
+  "gpu_access": {
+    "devices": {},
+    "entropy_read_only": {
+      "/dev/urandom": {
+        "acl": {},
+        "dev": 101,
+        "gid": 0,
+        "inode": 10,
+        "major": 1,
+        "minor": 9,
+        "mode": "0666",
+        "nlink": 1,
+        "uid": 0
+      }
+    },
+    "gpu_uuid": null,
+    "metadata": {
+      "/proc/cpuinfo": {
+        "acl": {},
+        "dev": 100,
+        "gid": 0,
+        "inode": 4026532181,
+        "mode": "0444",
+        "nlink": 1,
+        "uid": 0
+      }
+    }
+  },
+  "kernel": "5.15.0-78-generic",
+  "python": "3.12.3",
+  "resumed_weight": {
+    "dev": 64,
+    "gid": 64002,
+    "inode": 31209500189,
+    "mode": "0600",
+    "nlink": 1,
+    "sha256": "83a2340ecd10f01c532a2d9d05258bb4574494fdb1e758101b2800d70616a308",
+    "uid": 64002
+  },
+  "roles": [
+    {
+      "allowed_sha256": {
+        "blind": "f90d645e2a858817bf4687e388ac9f287111765444d828913a2b8a3dfeba2948",
+        "code": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+        "cpu_sentinel.py": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+        "torch_workload.py": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97"
+      },
+      "application": {
+        "device": "cpu",
+        "fresh_rpc_template_sha256": null,
+        "gpu_uuid": null,
+        "gradient": [
+          -1.1822916269302368,
+          -0.9270833730697632
+        ],
+        "loss": 0.5654296875,
+        "post_compute_denials": {
+          "gold": "EACCES",
+          "ipv4": "EPERM",
+          "prompt": "EACCES",
+          "unix": "EPERM"
+        },
+        "torch": "2.8.0+cu128"
+      },
+      "blocked_errno": {
+        "descriptor_truncate": "EPERM",
+        "inherited_fd": "EBADF",
+        "ipv4_socket": "EPERM",
+        "ipv6_socket": "EPERM",
+        "landlock_only_read": "EACCES",
+        "omitted_prompt": "ENOENT",
+        "protected_gold": "EACCES",
+        "protected_prompt": "EACCES",
+        "signal_ipc": "EPERM",
+        "system_library_bypass": "EACCES",
+        "unix_socket": "EPERM",
+        "unix_socketpair": "EPERM"
+      },
+      "completed_at": "2026-11-27T20:23:17.280833Z",
+      "controls": {
+        "application": {
+          "asset_manifest_sha256": "f1595c983cbce43534329502a9500e0070477bc9ae6c4fb38bdd13aeb3d0703e",
+          "gpu_uuid": null,
+          "library_path": "/var/tmp/ouro-weste-python312-v3/lib:/var/tmp/ouro-prospective-torch-v1/driver:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cublas/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cuda_cupti/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cuda_nvrtc/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cuda_runtime/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cudnn/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cufft/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cufile/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/curand/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cusolver/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cusparse/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cusparselt/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/nccl/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/nvjitlink/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/nvtx/lib:/var/tmp/ouro-prospective-torch-v1/packages/torch/lib",
+          "packages": "/var/tmp/ouro-prospective-torch-v1/packages",
+          "torch_version": "2.8.0+cu128"
+        },
+        "capabilities": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0
+        },
+        "effective_policy_abi": 1,
+        "exec_and_fork_controls": true,
+        "native_landlock_abi": 1,
+        "no_new_privs": 1,
+        "seccomp": "libseccomp_native_arch_errno",
+        "standalone_runtime": {
+          "admitted_entries": 1003,
+          "interpreter": "/var/tmp/ouro-weste-python312-v3/bin/python3.12",
+          "inventory_sha256": "1afd9db594842d5bbf7026c8448db38d99d2b25eae27bc4d125f1c4193ce1738",
+          "library": "/var/tmp/ouro-weste-python312-v3/lib",
+          "prefix": "/var/tmp/ouro-weste-python312-v3"
+        }
+      },
+      "gid": [
+        64001,
+        64001,
+        64001
+      ],
+      "groups": [],
+      "output": {
+        "dev": 64,
+        "gid": 64001,
+        "inode": 28059304610,
+        "mode": "0600",
+        "nlink": 1,
+        "sha256": "1a56560fafa03caaeb564832ca3567cc25a9c07e3cf1b71d72f641d786dbbc2a",
+        "uid": 64001
+      },
+      "output_sha256": "1a56560fafa03caaeb564832ca3567cc25a9c07e3cf1b71d72f641d786dbbc2a",
+      "python": {
+        "executable": "/var/tmp/ouro-weste-python312-v3/bin/python3.12",
+        "sys_path": [
+          "/var/tmp/ouro-weste-python312-v3/lib/python312.zip",
+          "/var/tmp/ouro-weste-python312-v3/lib/python3.12",
+          "/var/tmp/ouro-weste-python312-v3/lib/python3.12/lib-dynload",
+          "/var/tmp/ouro-prospective-torch-v1/packages"
+        ],
+        "version": "3.12.3"
+      },
+      "read_files": {
+        "blind": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 27007869391,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "f90d645e2a858817bf4687e388ac9f287111765444d828913a2b8a3dfeba2948",
+          "uid": 0
+        },
+        "code": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 27007869392,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+          "uid": 0
+        },
+        "cpu_sentinel.py": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 27007869393,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+          "uid": 0
+        },
+        "torch_workload.py": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 27007869394,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97",
+          "uid": 0
+        }
+      },
+      "role": "selection",
+      "roots": {
+        "selection/blind_inputs": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 27007869390,
+          "mode": "0555",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 0
+        },
+        "selection/output": {
+          "dev": 64,
+          "gid": 64001,
+          "inode": 28059304609,
+          "mode": "0700",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 64001
+        }
+      },
+      "started_at": "2026-11-27T20:23:12.373841Z",
+      "uid": [
+        64001,
+        64001,
+        64001
+      ]
+    },
+    {
+      "allowed_sha256": {
+        "blind": "f90d645e2a858817bf4687e388ac9f287111765444d828913a2b8a3dfeba2948",
+        "code": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+        "cpu_sentinel.py": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+        "torch_workload.py": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97"
+      },
+      "application": {
+        "device": "cpu",
+        "fresh_rpc_template_sha256": "8205b16956fb264841ecd8644784a0d157f87df79b17c16825dc1163433ce5d8",
+        "gpu_uuid": null,
+        "post_compute_denials": {
+          "gold": "EACCES",
+          "ipv4": "EPERM",
+          "prompt": "EACCES",
+          "unix": "EPERM"
+        },
+        "resume_matches_uninterrupted": false,
+        "step": 2,
+        "torch": "2.8.0+cu128",
+        "weight": [
+          0.22461175918579102,
+          -0.1499418169260025
+        ]
+      },
+      "blocked_errno": {
+        "descriptor_truncate": "EPERM",
+        "inherited_fd": "EBADF",
+        "ipv4_socket": "EPERM",
+        "ipv6_socket": "EPERM",
+        "landlock_only_read": "EACCES",
+        "omitted_prompt": "ENOENT",
+        "protected_gold": "EACCES",
+        "protected_prompt": "EACCES",
+        "signal_ipc": "EPERM",
+        "system_library_bypass": "EACCES",
+        "unix_socket": "EPERM",
+        "unix_socketpair": "EPERM"
+      },
+      "completed_at": "2026-11-27T20:23:24.664540Z",
+      "controls": {
+        "application": {
+          "asset_manifest_sha256": "f1595c983cbce43534329502a9500e0070477bc9ae6c4fb38bdd13aeb3d0703e",
+          "gpu_uuid": null,
+          "library_path": "/var/tmp/ouro-weste-python312-v3/lib:/var/tmp/ouro-prospective-torch-v1/driver:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cublas/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cuda_cupti/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cuda_nvrtc/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cuda_runtime/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cudnn/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cufft/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cufile/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/curand/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cusolver/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cusparse/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cusparselt/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/nccl/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/nvjitlink/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/nvtx/lib:/var/tmp/ouro-prospective-torch-v1/packages/torch/lib",
+          "packages": "/var/tmp/ouro-prospective-torch-v1/packages",
+          "torch_version": "2.8.0+cu128"
+        },
+        "capabilities": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0
+        },
+        "effective_policy_abi": 1,
+        "exec_and_fork_controls": true,
+        "native_landlock_abi": 1,
+        "no_new_privs": 1,
+        "seccomp": "libseccomp_native_arch_errno",
+        "standalone_runtime": {
+          "admitted_entries": 1003,
+          "interpreter": "/var/tmp/ouro-weste-python312-v3/bin/python3.12",
+          "inventory_sha256": "1afd9db594842d5bbf7026c8448db38d99d2b25eae27bc4d125f1c4193ce1738",
+          "library": "/var/tmp/ouro-weste-python312-v3/lib",
+          "prefix": "/var/tmp/ouro-weste-python312-v3"
+        }
+      },
+      "gid": [
+        64002,
+        64002,
+        64002
+      ],
+      "groups": [],
+      "output": {
+        "dev": 64,
+        "gid": 64002,
+        "inode": 31209500187,
+        "mode": "0600",
+        "nlink": 1,
+        "sha256": "8395349c97699fef19f157f2961d8f37070f96dc4bf7316999ba12a8310f1e24",
+        "uid": 64002
+      },
+      "output_sha256": "8395349c97699fef19f157f2961d8f37070f96dc4bf7316999ba12a8310f1e24",
+      "python": {
+        "executable": "/var/tmp/ouro-weste-python312-v3/bin/python3.12",
+        "sys_path": [
+          "/var/tmp/ouro-weste-python312-v3/lib/python312.zip",
+          "/var/tmp/ouro-weste-python312-v3/lib/python3.12",
+          "/var/tmp/ouro-weste-python312-v3/lib/python3.12/lib-dynload",
+          "/var/tmp/ouro-prospective-torch-v1/packages"
+        ],
+        "version": "3.12.3"
+      },
+      "read_files": {
+        "blind": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 30083643094,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "f90d645e2a858817bf4687e388ac9f287111765444d828913a2b8a3dfeba2948",
+          "uid": 0
+        },
+        "code": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 30083643095,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+          "uid": 0
+        },
+        "cpu_sentinel.py": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 30083643096,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+          "uid": 0
+        },
+        "torch_workload.py": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 30083643097,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97",
+          "uid": 0
+        }
+      },
+      "role": "fitting",
+      "roots": {
+        "fitting/blind_inputs": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 30083643093,
+          "mode": "0555",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 0
+        },
+        "fitting/output": {
+          "dev": 64,
+          "gid": 64002,
+          "inode": 31209500186,
+          "mode": "0700",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 64002
+        }
+      },
+      "started_at": "2026-11-27T20:23:17.287554Z",
+      "uid": [
+        64002,
+        64002,
+        64002
+      ]
+    },
+    {
+      "allowed_sha256": {
+        "blind": "f90d645e2a858817bf4687e388ac9f287111765444d828913a2b8a3dfeba2948",
+        "code": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+        "cpu_sentinel.py": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+        "resume_input": "8395349c97699fef19f157f2961d8f37070f96dc4bf7316999ba12a8310f1e24",
+        "torch_workload.py": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97"
+      },
+      "application": {
+        "device": "cpu",
+        "fresh_rpc_template_sha256": "8205b16956fb264841ecd8644784a0d157f87df79b17c16825dc1163433ce5d8",
+        "gpu_uuid": null,
+        "post_compute_denials": {
+          "gold": "EACCES",
+          "ipv4": "EPERM",
+          "prompt": "EACCES",
+          "unix": "EPERM"
+        },
+        "resume_matches_uninterrupted": true,
+        "step": 4,
+        "torch": "2.8.0+cu128",
+        "weight": [
+          0.32229694724082947,
+          -0.051217541098594666
+        ]
+      },
+      "blocked_errno": {
+        "descriptor_truncate": "EPERM",
+        "inherited_fd": "EBADF",
+        "ipv4_socket": "EPERM",
+        "ipv6_socket": "EPERM",
+        "landlock_only_read": "EACCES",
+        "omitted_prompt": "ENOENT",
+        "protected_gold": "EACCES",
+        "protected_prompt": "EACCES",
+        "signal_ipc": "EPERM",
+        "system_library_bypass": "EACCES",
+        "unix_socket": "EPERM",
+        "unix_socketpair": "EPERM"
+      },
+      "completed_at": "2026-11-27T20:23:32.734072Z",
+      "controls": {
+        "application": {
+          "asset_manifest_sha256": "f1595c983cbce43534329502a9500e0070477bc9ae6c4fb38bdd13aeb3d0703e",
+          "gpu_uuid": null,
+          "library_path": "/var/tmp/ouro-weste-python312-v3/lib:/var/tmp/ouro-prospective-torch-v1/driver:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cublas/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cuda_cupti/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cuda_nvrtc/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cuda_runtime/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cudnn/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cufft/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cufile/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/curand/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cusolver/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cusparse/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cusparselt/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/nccl/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/nvjitlink/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/nvtx/lib:/var/tmp/ouro-prospective-torch-v1/packages/torch/lib",
+          "packages": "/var/tmp/ouro-prospective-torch-v1/packages",
+          "torch_version": "2.8.0+cu128"
+        },
+        "capabilities": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0
+        },
+        "effective_policy_abi": 1,
+        "exec_and_fork_controls": true,
+        "native_landlock_abi": 1,
+        "no_new_privs": 1,
+        "seccomp": "libseccomp_native_arch_errno",
+        "standalone_runtime": {
+          "admitted_entries": 1003,
+          "interpreter": "/var/tmp/ouro-weste-python312-v3/bin/python3.12",
+          "inventory_sha256": "1afd9db594842d5bbf7026c8448db38d99d2b25eae27bc4d125f1c4193ce1738",
+          "library": "/var/tmp/ouro-weste-python312-v3/lib",
+          "prefix": "/var/tmp/ouro-weste-python312-v3"
+        }
+      },
+      "gid": [
+        64002,
+        64002,
+        64002
+      ],
+      "groups": [],
+      "output": {
+        "dev": 64,
+        "gid": 64002,
+        "inode": 31209500189,
+        "mode": "0600",
+        "nlink": 1,
+        "sha256": "83a2340ecd10f01c532a2d9d05258bb4574494fdb1e758101b2800d70616a308",
+        "uid": 64002
+      },
+      "output_sha256": "83a2340ecd10f01c532a2d9d05258bb4574494fdb1e758101b2800d70616a308",
+      "python": {
+        "executable": "/var/tmp/ouro-weste-python312-v3/bin/python3.12",
+        "sys_path": [
+          "/var/tmp/ouro-weste-python312-v3/lib/python312.zip",
+          "/var/tmp/ouro-weste-python312-v3/lib/python3.12",
+          "/var/tmp/ouro-weste-python312-v3/lib/python3.12/lib-dynload",
+          "/var/tmp/ouro-prospective-torch-v1/packages"
+        ],
+        "version": "3.12.3"
+      },
+      "read_files": {
+        "blind": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 323484474,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "f90d645e2a858817bf4687e388ac9f287111765444d828913a2b8a3dfeba2948",
+          "uid": 0
+        },
+        "code": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 323484475,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+          "uid": 0
+        },
+        "cpu_sentinel.py": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 323484476,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+          "uid": 0
+        },
+        "torch_workload.py": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 323484477,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97",
+          "uid": 0
+        }
+      },
+      "role": "fit_resume",
+      "roots": {
+        "fit_resume/blind_inputs": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 323484473,
+          "mode": "0555",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 0
+        },
+        "fitting/output": {
+          "dev": 64,
+          "gid": 64002,
+          "inode": 31209500186,
+          "mode": "0700",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 64002
+        }
+      },
+      "started_at": "2026-11-27T20:23:24.672026Z",
+      "uid": [
+        64002,
+        64002,
+        64002
+      ]
+    },
+    {
+      "allowed_sha256": {
+        "blind": "f90d645e2a858817bf4687e388ac9f287111765444d828913a2b8a3dfeba2948",
+        "code": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+        "cpu_sentinel.py": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+        "released_prompt": "81591c9314946648275ac881484bf3c06f6307ec07504ecdd1095c0f9afcb070",
+        "sealed_weight": "83a2340ecd10f01c532a2d9d05258bb4574494fdb1e758101b2800d70616a308",
+        "torch_workload.py": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97"
+      },
+      "application": {
+        "device": "cpu",
+        "fresh_rpc_template_sha256": null,
+        "gpu_uuid": null,
+        "post_compute_denials": {
+          "gold": "EACCES",
+          "ipv4": "EPERM",
+          "prompt": "EACCES",
+          "sealed_weight_write": "EACCES",
+          "unix": "EPERM"
+        },
+        "score": 0.14460134506225586,
+        "step": 4,
+        "torch": "2.8.0+cu128"
+      },
+      "blocked_errno": {
+        "descriptor_truncate": "EPERM",
+        "inherited_fd": "EBADF",
+        "ipv4_socket": "EPERM",
+        "ipv6_socket": "EPERM",
+        "landlock_only_read": "EACCES",
+        "protected_gold": "EACCES",
+        "protected_prompt": "EACCES",
+        "signal_ipc": "EPERM",
+        "system_library_bypass": "EACCES",
+        "unix_socket": "EPERM",
+        "unix_socketpair": "EPERM",
+        "weight_chmod": "EPERM",
+        "weight_link_to_output": "EPERM",
+        "weight_readonly_open_truncate": "EPERM",
+        "weight_rename_to_output": "EXDEV",
+        "weight_truncate": "EPERM",
+        "weight_unlink": "EACCES",
+        "weight_write": "EACCES"
+      },
+      "completed_at": "2026-11-27T20:23:36.767250Z",
+      "controls": {
+        "application": {
+          "asset_manifest_sha256": "f1595c983cbce43534329502a9500e0070477bc9ae6c4fb38bdd13aeb3d0703e",
+          "gpu_uuid": null,
+          "library_path": "/var/tmp/ouro-weste-python312-v3/lib:/var/tmp/ouro-prospective-torch-v1/driver:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cublas/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cuda_cupti/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cuda_nvrtc/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cuda_runtime/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cudnn/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cufft/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cufile/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/curand/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cusolver/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cusparse/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cusparselt/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/nccl/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/nvjitlink/lib:/var/tmp/ouro-prospective-torch-v1/packages/nvidia/nvtx/lib:/var/tmp/ouro-prospective-torch-v1/packages/torch/lib",
+          "packages": "/var/tmp/ouro-prospective-torch-v1/packages",
+          "torch_version": "2.8.0+cu128"
+        },
+        "capabilities": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0
+        },
+        "effective_policy_abi": 1,
+        "exec_and_fork_controls": true,
+        "native_landlock_abi": 1,
+        "no_new_privs": 1,
+        "seccomp": "libseccomp_native_arch_errno",
+        "standalone_runtime": {
+          "admitted_entries": 1003,
+          "interpreter": "/var/tmp/ouro-weste-python312-v3/bin/python3.12",
+          "inventory_sha256": "1afd9db594842d5bbf7026c8448db38d99d2b25eae27bc4d125f1c4193ce1738",
+          "library": "/var/tmp/ouro-weste-python312-v3/lib",
+          "prefix": "/var/tmp/ouro-weste-python312-v3"
+        }
+      },
+      "gid": [
+        64003,
+        64003,
+        64003
+      ],
+      "groups": [],
+      "output": {
+        "dev": 64,
+        "gid": 64003,
+        "inode": 6528407953,
+        "mode": "0600",
+        "nlink": 1,
+        "sha256": "9ac32a9f182ab475b819cadfb606ee3a9b4bcb3ac973d025d97401d4699cebcf",
+        "uid": 64003
+      },
+      "output_sha256": "9ac32a9f182ab475b819cadfb606ee3a9b4bcb3ac973d025d97401d4699cebcf",
+      "python": {
+        "executable": "/var/tmp/ouro-weste-python312-v3/bin/python3.12",
+        "sys_path": [
+          "/var/tmp/ouro-weste-python312-v3/lib/python312.zip",
+          "/var/tmp/ouro-weste-python312-v3/lib/python3.12",
+          "/var/tmp/ouro-weste-python312-v3/lib/python3.12/lib-dynload",
+          "/var/tmp/ouro-prospective-torch-v1/packages"
+        ],
+        "version": "3.12.3"
+      },
+      "read_files": {
+        "blind": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 4346485364,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "f90d645e2a858817bf4687e388ac9f287111765444d828913a2b8a3dfeba2948",
+          "uid": 0
+        },
+        "code": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 4346485365,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+          "uid": 0
+        },
+        "cpu_sentinel.py": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 4346485366,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "595e3c052e73ec5946b877a65ce35f45a2ef3a1fb1a1059df3b10b76ca8491a7",
+          "uid": 0
+        },
+        "released_prompt": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 5505974408,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "81591c9314946648275ac881484bf3c06f6307ec07504ecdd1095c0f9afcb070",
+          "uid": 0
+        },
+        "sealed_weight": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 2231250762,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "83a2340ecd10f01c532a2d9d05258bb4574494fdb1e758101b2800d70616a308",
+          "uid": 0
+        },
+        "torch_workload.py": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 4346485367,
+          "mode": "0444",
+          "nlink": 1,
+          "sha256": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97",
+          "uid": 0
+        }
+      },
+      "role": "scoring",
+      "roots": {
+        "scoring/blind_inputs": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 4346485363,
+          "mode": "0555",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 0
+        },
+        "scoring/outcome_prompts": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 5505974407,
+          "mode": "0555",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 0
+        },
+        "scoring/output": {
+          "dev": 64,
+          "gid": 64003,
+          "inode": 6528407952,
+          "mode": "0700",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 64003
+        },
+        "sealed_fits": {
+          "dev": 64,
+          "gid": 0,
+          "inode": 2231250761,
+          "mode": "0555",
+          "nlink": 2,
+          "sha256": null,
+          "uid": 0
+        }
+      },
+      "started_at": "2026-11-27T20:23:32.742738Z",
+      "uid": [
+        64003,
+        64003,
+        64003
+      ]
+    }
+  ],
+  "runtime_projection": {
+    "directories": 1549,
+    "driver": "/var/tmp/ouro-prospective-torch-v1/driver",
+    "files": 18450,
+    "identity_sha256": "a5b6b6844a5daccbbec9040cadef0c5ff939a093ef3f32cb56deaac74f355201",
+    "library_dirs": [
+      "/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cublas/lib",
+      "/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cuda_cupti/lib",
+      "/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cuda_nvrtc/lib",
+      "/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cuda_runtime/lib",
+      "/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cudnn/lib",
+      "/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cufft/lib",
+      "/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cufile/lib",
+      "/var/tmp/ouro-prospective-torch-v1/packages/nvidia/curand/lib",
+      "/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cusolver/lib",
+      "/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cusparse/lib",
+      "/var/tmp/ouro-prospective-torch-v1/packages/nvidia/cusparselt/lib",
+      "/var/tmp/ouro-prospective-torch-v1/packages/nvidia/nccl/lib",
+      "/var/tmp/ouro-prospective-torch-v1/packages/nvidia/nvjitlink/lib",
+      "/var/tmp/ouro-prospective-torch-v1/packages/nvidia/nvtx/lib",
+      "/var/tmp/ouro-prospective-torch-v1/packages/torch/lib"
+    ],
+    "manifest": "/var/tmp/ouro-prospective-torch-v1/STAGED.json",
+    "manifest_identity": {
+      "acl": {},
+      "dev": 64,
+      "gid": 0,
+      "inode": 20487718202,
+      "mode": "0444",
+      "nlink": 1,
+      "uid": 0
+    },
+    "manifest_sha256": "f1595c983cbce43534329502a9500e0070477bc9ae6c4fb38bdd13aeb3d0703e",
+    "packages": "/var/tmp/ouro-prospective-torch-v1/packages",
+    "root_identity": {
+      "acl": {},
+      "dev": 64,
+      "gid": 0,
+      "inode": 20487703708,
+      "mode": "0755",
+      "nlink": 4,
+      "uid": 0
+    },
+    "versions": {
+      "accelerate": "1.16.0",
+      "certifi": "2024.2.2",
+      "charset-normalizer": "2.0.4",
+      "filelock": "3.18.0",
+      "fsspec": "2025.7.0",
+      "hf-xet": "1.8.0",
+      "huggingface-hub": "0.36.2",
+      "idna": "3.7",
+      "jinja2": "3.1.6",
+      "markupsafe": "3.0.2",
+      "mpmath": "1.3.0",
+      "networkx": "3.5",
+      "numpy": "2.3.2",
+      "nvidia-cublas-cu12": "12.8.4.1",
+      "nvidia-cuda-cupti-cu12": "12.8.90",
+      "nvidia-cuda-nvrtc-cu12": "12.8.93",
+      "nvidia-cuda-runtime-cu12": "12.8.90",
+      "nvidia-cudnn-cu12": "9.10.2.21",
+      "nvidia-cufft-cu12": "11.3.3.83",
+      "nvidia-cufile-cu12": "1.13.1.3",
+      "nvidia-curand-cu12": "10.3.9.90",
+      "nvidia-cusolver-cu12": "11.7.3.90",
+      "nvidia-cusparse-cu12": "12.5.8.93",
+      "nvidia-cusparselt-cu12": "0.7.1",
+      "nvidia-nccl-cu12": "2.27.3",
+      "nvidia-nvjitlink-cu12": "12.8.93",
+      "nvidia-nvtx-cu12": "12.8.90",
+      "packaging": "23.2",
+      "psutil": "7.0.0",
+      "pyyaml": "6.0.2",
+      "regex": "2026.11.25",
+      "requests": "2.34.2",
+      "safetensors": "0.8.0",
+      "setuptools": "69.5.1",
+      "sympy": "1.14.0",
+      "tokenizers": "0.21.4",
+      "torch": "2.8.0+cu128",
+      "tqdm": "4.70.1",
+      "transformers": "4.55.4",
+      "triton": "3.4.0",
+      "typing-extensions": "4.14.1",
+      "urllib3": "2.1.0"
+    }
+  },
+  "sealed_weight": {
+    "dev": 64,
+    "gid": 0,
+    "inode": 2231250762,
+    "mode": "0444",
+    "nlink": 1,
+    "sha256": "83a2340ecd10f01c532a2d9d05258bb4574494fdb1e758101b2800d70616a308",
+    "uid": 0
+  },
+  "source_sha256": "26e0de07188b0a56c661c5f24b88fecb1c6b86855ab7b51b73c69136a4c56b22",
+  "standalone_worker_runtime": {
+    "admitted_entries": 1003,
+    "interpreter": "/var/tmp/ouro-weste-python312-v3/bin/python3.12",
+    "inventory_sha256": "1afd9db594842d5bbf7026c8448db38d99d2b25eae27bc4d125f1c4193ce1738",
+    "library": "/var/tmp/ouro-weste-python312-v3/lib",
+    "prefix": "/var/tmp/ouro-weste-python312-v3"
+  },
+  "type": "synthetic_torch_role_canary",
+  "workload_sha256": "1a3499faa47d5b9ddd1d3b60a50000c4dc46ed170f3e705e9da875aee1d64d97"
+}

@@ -1,0 +1,387 @@
+{
+  "archive_bundle": {
+    "entries": 103,
+    "name": "ouro_relmt_cfit_v4_20261127.tar.gz",
+    "sha256": "1c84a6d7265ee2605c39415529ba9d45f6ecf01bfef128867c93118fcdc4296e"
+  },
+  "branch": "research/ouro-relmt-cfit-v4-20261127",
+  "commit": "f767b465edc49320b81724be1c519c740dbaf81b",
+  "commit_tree": "e25c99c46e8dcfe9e135f35452cd14ce44c57e3b",
+  "data_custody": {
+    "gpu_launched": false,
+    "raw_original_recipient_server_contacted": false,
+    "raw_protected_bytes_transferred": false
+  },
+  "expanded_v4_experiment_entries": 89,
+  "mmlu_pro_archived_parse_transitions": {
+    "invalid_to_invalid": {
+      "baseline": 0.0,
+      "degraded": 0,
+      "improved": 0,
+      "n": 359,
+      "new": 0.0,
+      "paired_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "invalid_to_legal": {
+      "baseline": 0.0,
+      "degraded": 0,
+      "improved": 1289,
+      "n": 4550,
+      "new": 0.2832967032967033,
+      "paired_ci95": [
+        0.2701098901098901,
+        0.2964835164835165
+      ]
+    },
+    "legal_to_invalid": {
+      "baseline": 0.5,
+      "degraded": 1,
+      "improved": 0,
+      "n": 2,
+      "new": 0.0,
+      "paired_ci95": [
+        -1.0,
+        0.0
+      ]
+    },
+    "legal_to_legal": {
+      "baseline": 0.4460047746103075,
+      "degraded": 392,
+      "improved": 315,
+      "n": 7121,
+      "new": 0.43519168656087626,
+      "paired_ci95": [
+        -0.017975003510742875,
+        -0.0033703131582642886
+      ]
+    }
+  },
+  "official_macro8": {
+    "native": 0.6696225683917449,
+    "zerolabel": 0.7313834363122466
+  },
+  "original_server": {
+    "authoritative_expected_workdir": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096",
+    "available_for_this_audit": false,
+    "freeze": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096/FREEZE.json",
+    "recheck_2026_11_28_cst": {
+      "historical_dual_host_28218": "SSH protocol banner unavailable",
+      "historical_old_host_10974": "SSH protocol banner unavailable",
+      "weste_45103": "Exact path absent; bounded search found no matching result directory or official table under /root or /root/autodl-tmp",
+      "github_branch_queries": ["relmt", "v4"],
+      "github_matching_branches": ["research/ouro-relmt-cfit-v4-20261127"],
+      "original_prediction_files_verified": 0
+    }
+  },
+  "other_refs_inspected": {
+    "archived_native": "c0efc9d01b7fedc3f485156228a6253eb272d2e2",
+    "archived_v5": "aac82bcf3c3c1ca140a4edc457e4feddc484262e"
+  },
+  "primary_task_pairs": {
+    "arc_challenge": {
+      "archived_bootstrap_draws": 10000,
+      "exact_mcnemar": 4.064469034475184e-34,
+      "expected_zero_label_prediction_sha256": "687d3dfd1fd66ce97a29998c7b5157a08b8da978867c14f5996a01af930c4bc9",
+      "mode": "candidate",
+      "native_archive": {
+        "git_blob": "a6382132cd76fb8e97e756b65aa68e22ec47eabc",
+        "locator_and_receipt_verified": true,
+        "path": "experiments/ouro_minimal_functional_feedback_20261123/stage2/zero_shot/scores/arc_challenge/RESULTS.jsonl.gz",
+        "raw_bytes_rehashed_this_audit": false,
+        "receipt_git_blob": "125c34c9d910c36c508bfea025c46dd5e0bde880",
+        "receipt_url": "https://github.com/Gifoe/looped-transformer-stage1-reproduction/blob/c0efc9d01b7fedc3f485156228a6253eb272d2e2/experiments/ouro_minimal_functional_feedback_20261123/stage2/zero_shot/COMPARISON.json",
+        "ref": "c0efc9d01b7fedc3f485156228a6253eb272d2e2",
+        "request_sha256": "ee9a62b663aab31e181a5b7ca410f0caee6729dcfef9fc53bdbcaab3c1150da0",
+        "rows": 1172,
+        "score_lock_sha256": "570578f30c12b4fefbbdc88ca962b1b3e0328abc409217575f7d4b6f2ebdb52e",
+        "uncompressed_row_sha256": "795edbc8cd4b0c9346ad9017410b339bfde58cb1f35841a56e025e323527ad79"
+      },
+      "native_correct": 619,
+      "ordered_id_coverage_verified_on_raw": false,
+      "paired_ci95": [
+        0.1416382252559727,
+        0.19368600682593856
+      ],
+      "primary": "acc_norm",
+      "rows": 1172,
+      "zero_label_degraded": 43,
+      "zero_label_improved": 239,
+      "zero_label_origin_jsonl": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096/legacy/arc_challenge__new__k4__candidate.jsonl",
+      "zero_label_origin_sidecar": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096/legacy/arc_challenge__new__k4__candidate.json",
+      "zero_label_raw_recovered": false,
+      "zerolabel_correct": 815
+    },
+    "arc_easy": {
+      "archived_bootstrap_draws": 10000,
+      "exact_mcnemar": 3.202433702327947e-53,
+      "expected_zero_label_prediction_sha256": "55d7dac98df04fec92fc032bce2c0f680cf1a4d0c9aa22876e9f0ced505cc8ee",
+      "mode": "candidate",
+      "native_archive": {
+        "git_blob": "d747b5ea379e042024c4e6f32c1b1687213a57d3",
+        "locator_and_receipt_verified": true,
+        "path": "experiments/ouro_minimal_functional_feedback_20261123/stage2/zero_shot/scores/arc_easy/RESULTS.jsonl.gz",
+        "raw_bytes_rehashed_this_audit": false,
+        "receipt_git_blob": "125c34c9d910c36c508bfea025c46dd5e0bde880",
+        "receipt_url": "https://github.com/Gifoe/looped-transformer-stage1-reproduction/blob/c0efc9d01b7fedc3f485156228a6253eb272d2e2/experiments/ouro_minimal_functional_feedback_20261123/stage2/zero_shot/COMPARISON.json",
+        "ref": "c0efc9d01b7fedc3f485156228a6253eb272d2e2",
+        "request_sha256": "e665197eb5fc0e9c29bf02c8ea77e0adc0b0a5011209951d69f9d2856adf5f21",
+        "rows": 2376,
+        "score_lock_sha256": "0a2a7be1b9611bba6c882bf2b93175fc0f75d724c6f6d1c41d85f0c10c32eef3",
+        "uncompressed_row_sha256": "9689c2aeeb584b5ebef236a95604df18b1212026b18aaa8505655703107a6118"
+      },
+      "native_correct": 1822,
+      "ordered_id_coverage_verified_on_raw": false,
+      "paired_ci95": [
+        0.10143097643097643,
+        0.13131313131313133
+      ],
+      "primary": "acc_norm",
+      "rows": 2376,
+      "zero_label_degraded": 43,
+      "zero_label_improved": 319,
+      "zero_label_origin_jsonl": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096/legacy/arc_easy__new__k4__candidate.jsonl",
+      "zero_label_origin_sidecar": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096/legacy/arc_easy__new__k4__candidate.json",
+      "zero_label_raw_recovered": false,
+      "zerolabel_correct": 2098
+    },
+    "hellaswag": {
+      "archived_bootstrap_draws": 10000,
+      "exact_mcnemar": 1.5488556228115132e-68,
+      "expected_zero_label_prediction_sha256": "ba479d71d6b479dd8573e29caf9acf4f56f744d6775c6c8f27c3442f77c1d5e1",
+      "mode": "candidate",
+      "native_archive": {
+        "git_blob": "5edc43d508d0b0440a14c5b320e44679163ea78b",
+        "locator_and_receipt_verified": true,
+        "path": "experiments/ouro_minimal_functional_feedback_20261123/stage2/zero_shot/scores/hellaswag/RESULTS.jsonl.gz",
+        "raw_bytes_rehashed_this_audit": false,
+        "receipt_git_blob": "125c34c9d910c36c508bfea025c46dd5e0bde880",
+        "receipt_url": "https://github.com/Gifoe/looped-transformer-stage1-reproduction/blob/c0efc9d01b7fedc3f485156228a6253eb272d2e2/experiments/ouro_minimal_functional_feedback_20261123/stage2/zero_shot/COMPARISON.json",
+        "ref": "c0efc9d01b7fedc3f485156228a6253eb272d2e2",
+        "request_sha256": "db11095451488edba20b77da71d5ccb9ef1f4688a8f2c23721336160a7ba9082",
+        "rows": 10042,
+        "score_lock_sha256": "111d3c6035741cfc898f4ac604c0205ff48e994769482f51e24aa6084ee7f801",
+        "uncompressed_row_sha256": "f8f0714728c2a3cd5ecd94baab69261645d397930f6f7807db42cf338e57fe30"
+      },
+      "native_correct": 7193,
+      "ordered_id_coverage_verified_on_raw": false,
+      "paired_ci95": [
+        0.05108544114718184,
+        0.06393148775144393
+      ],
+      "primary": "acc_norm",
+      "rows": 10042,
+      "zero_label_degraded": 278,
+      "zero_label_improved": 854,
+      "zero_label_origin_jsonl": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096/legacy/hellaswag__new__k4__candidate.jsonl",
+      "zero_label_origin_sidecar": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096/legacy/hellaswag__new__k4__candidate.json",
+      "zero_label_raw_recovered": false,
+      "zerolabel_correct": 7769
+    },
+    "mmlu": {
+      "archived_bootstrap_draws": 10000,
+      "exact_mcnemar": 0.0017958159689259127,
+      "expected_zero_label_prediction_sha256": "f55a6518705528f07d98ff3a4fcbc3f3855a8326f768210a27aa29ed0feb3ebf",
+      "mode": "candidate",
+      "native_archive": {
+        "git_blob": "58bb180f6699dfcb82377ab644654002e96d58e2",
+        "locator_and_receipt_verified": true,
+        "path": "experiments/ouro_minimal_functional_feedback_20261123/stage2/zero_shot/scores/mmlu/RESULTS.jsonl.gz",
+        "raw_bytes_rehashed_this_audit": false,
+        "receipt_git_blob": "125c34c9d910c36c508bfea025c46dd5e0bde880",
+        "receipt_url": "https://github.com/Gifoe/looped-transformer-stage1-reproduction/blob/c0efc9d01b7fedc3f485156228a6253eb272d2e2/experiments/ouro_minimal_functional_feedback_20261123/stage2/zero_shot/COMPARISON.json",
+        "ref": "c0efc9d01b7fedc3f485156228a6253eb272d2e2",
+        "request_sha256": "1262beee0a03d05f104f9f5ed834307bdcf9d9859bcf4368f9e76b7f508b746f",
+        "rows": 14042,
+        "score_lock_sha256": "c00a18953e7cda25dc6a0969803e691310e720ab3629e114ceaed71d0c880bcf",
+        "uncompressed_row_sha256": "6cb19b81b4ba0fb62487256616eb927ecb972a54a67c5b2e153df60d7cac5770"
+      },
+      "native_correct": 9600,
+      "ordered_id_coverage_verified_on_raw": false,
+      "paired_ci95": [
+        -0.011821677823671842,
+        -0.002706167212647771
+      ],
+      "primary": "acc",
+      "rows": 14042,
+      "zero_label_degraded": 575,
+      "zero_label_improved": 473,
+      "zero_label_origin_jsonl": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096/legacy/mmlu__new__k4__candidate.jsonl",
+      "zero_label_origin_sidecar": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096/legacy/mmlu__new__k4__candidate.json",
+      "zero_label_raw_recovered": false,
+      "zerolabel_correct": 9498
+    },
+    "mmlu_pro": {
+      "archived_bootstrap_draws": 10000,
+      "exact_mcnemar": 5.3466847804834004e-173,
+      "expected_zero_label_prediction_sha256": "6d1330ac2b131e57cd12583256b81a7f5ad071cfd5184f76bb0dc1b850388b9d",
+      "mode": "generated",
+      "native_archive": {
+        "compressed_sha256": "80a9e6d36ddc9a5a80e747cc0081c6d9f7cfd3ecc098c8ff59d1e652f4cdf5c3",
+        "git_blob": "9c440d833b5745bb4f4e9f42c569ca761effc632",
+        "locator_and_receipt_verified": true,
+        "path": "experiments/ouro_minimal_functional_feedback_20261123/generation_followup/results/mmlu_pro/native.jsonl.gz",
+        "raw_bytes_rehashed_this_audit": false,
+        "receipt_git_blob": "bf875c1671202fc48459a75aada5ca32c1e16e9f",
+        "receipt_url": "https://github.com/Gifoe/looped-transformer-stage1-reproduction/blob/c0efc9d01b7fedc3f485156228a6253eb272d2e2/experiments/ouro_minimal_functional_feedback_20261123/generation_followup/COMPARISON.json",
+        "ref": "c0efc9d01b7fedc3f485156228a6253eb272d2e2",
+        "request_parquet_sha256": "0e24a191921c2f453518a537a8b2117bd137e7714d4ef1565e9ba06c1ecb9ad8",
+        "rows": 12032,
+        "uncompressed_row_sha256": "fc10604fb688cd50190bdebee8d8e61e635d63a05dd25dda1f61551c81062a0c"
+      },
+      "native_correct": 3177,
+      "ordered_id_coverage_verified_on_raw": false,
+      "paired_ci95": [
+        0.09375,
+        0.10787898936170212
+      ],
+      "primary": "correct",
+      "rows": 12032,
+      "zero_label_degraded": 393,
+      "zero_label_improved": 1604,
+      "zero_label_origin_jsonl": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096/legacy/mmlu_pro__new__k4__generated.jsonl",
+      "zero_label_origin_sidecar": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096/legacy/mmlu_pro__new__k4__generated.json",
+      "zero_label_raw_recovered": false,
+      "zerolabel_correct": 4388
+    },
+    "piqa": {
+      "archived_bootstrap_draws": 10000,
+      "exact_mcnemar": 0.062339984354519505,
+      "expected_zero_label_prediction_sha256": "814c44527191160da628714cc1b1232a87e845f9da2799e46b933f82b1e7fd5b",
+      "mode": "candidate",
+      "native_archive": {
+        "git_blob": "3ee265c605308b181a6b2258d8ac09d9d1c4b5ec",
+        "locator_and_receipt_verified": true,
+        "path": "experiments/ouro_minimal_functional_feedback_20261123/stage2/scores/piqa/RESULTS.jsonl.gz",
+        "raw_bytes_rehashed_this_audit": false,
+        "receipt_git_blob": "6b9e783ac279118c7de592873572382715e1f2d4",
+        "receipt_url": "https://github.com/Gifoe/looped-transformer-stage1-reproduction/blob/c0efc9d01b7fedc3f485156228a6253eb272d2e2/experiments/ouro_minimal_functional_feedback_20261123/stage2/COMPARISON.json",
+        "ref": "c0efc9d01b7fedc3f485156228a6253eb272d2e2",
+        "request_sha256": "3885a22dd6d8c25889d5814a31e87ce53835da76b5ed9ec39c0d68e6efeeea1d",
+        "rows": 1838,
+        "score_lock_sha256": "2da68edb57eb51def87e27be224238496b013263430fcc5cbf7f921d3cd1d8b7",
+        "uncompressed_row_sha256": "c4d778b0b590ee981a9b2cbfdafbb4e55df38c59513335554a083d65792f13c2"
+      },
+      "native_correct": 1444,
+      "ordered_id_coverage_verified_on_raw": false,
+      "paired_ci95": [
+        0.0,
+        0.029379760609358
+      ],
+      "primary": "acc_norm",
+      "rows": 1838,
+      "zero_label_degraded": 84,
+      "zero_label_improved": 111,
+      "zero_label_origin_jsonl": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096/legacy/piqa__new__k4__candidate.jsonl",
+      "zero_label_origin_sidecar": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096/legacy/piqa__new__k4__candidate.json",
+      "zero_label_raw_recovered": false,
+      "zerolabel_correct": 1471
+    },
+    "sciq": {
+      "archived_bootstrap_draws": 10000,
+      "exact_mcnemar": 8.797645568847656e-05,
+      "expected_zero_label_prediction_sha256": "02afca265373dd9bb5b18322e7aed0284c92835f59f8f7ab373b6945f842bdb3",
+      "mode": "candidate",
+      "native_archive": {
+        "git_blob": "2cc9c06076f63070c6c5f8d02c4e465e4b67b19b",
+        "locator_and_receipt_verified": true,
+        "path": "experiments/ouro_minimal_functional_feedback_20261123/stage2/scores/sciq/RESULTS.jsonl.gz",
+        "raw_bytes_rehashed_this_audit": false,
+        "receipt_git_blob": "6b9e783ac279118c7de592873572382715e1f2d4",
+        "receipt_url": "https://github.com/Gifoe/looped-transformer-stage1-reproduction/blob/c0efc9d01b7fedc3f485156228a6253eb272d2e2/experiments/ouro_minimal_functional_feedback_20261123/stage2/COMPARISON.json",
+        "ref": "c0efc9d01b7fedc3f485156228a6253eb272d2e2",
+        "request_sha256": "790706c306efa8a07a5a57d2b38d459817c03af84329cdbbaad465e1570a8645",
+        "rows": 1000,
+        "score_lock_sha256": "52f90214403d60d94cfc765a466d3de627090e49462d1d3534bbe0ae6ec157e3",
+        "uncompressed_row_sha256": "39235952654e67106168f207187edf239542a88ce7e3aefb5c89084e215a8009"
+      },
+      "native_correct": 947,
+      "ordered_id_coverage_verified_on_raw": false,
+      "paired_ci95": [
+        0.01,
+        0.03
+      ],
+      "primary": "acc_norm",
+      "rows": 1000,
+      "zero_label_degraded": 3,
+      "zero_label_improved": 23,
+      "zero_label_origin_jsonl": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096/legacy/sciq__new__k4__candidate.jsonl",
+      "zero_label_origin_sidecar": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096/legacy/sciq__new__k4__candidate.json",
+      "zero_label_raw_recovered": false,
+      "zerolabel_correct": 967
+    },
+    "winogrande": {
+      "archived_bootstrap_draws": 10000,
+      "exact_mcnemar": 0.04879118972813532,
+      "expected_zero_label_prediction_sha256": "d5aa0b25e9968a1eafef82e596581ed975b5d195398a3f3b4fb64c062f3ac874",
+      "mode": "candidate",
+      "native_archive": {
+        "git_blob": "41fa85becddba8562710823da1a469c9b3f47c3e",
+        "locator_and_receipt_verified": true,
+        "path": "experiments/ouro_minimal_functional_feedback_20261123/stage2/zero_shot/scores/winogrande/RESULTS.jsonl.gz",
+        "raw_bytes_rehashed_this_audit": false,
+        "receipt_git_blob": "125c34c9d910c36c508bfea025c46dd5e0bde880",
+        "receipt_url": "https://github.com/Gifoe/looped-transformer-stage1-reproduction/blob/c0efc9d01b7fedc3f485156228a6253eb272d2e2/experiments/ouro_minimal_functional_feedback_20261123/stage2/zero_shot/COMPARISON.json",
+        "ref": "c0efc9d01b7fedc3f485156228a6253eb272d2e2",
+        "request_sha256": "4e54c970c3a7045043d5c7a690af48b1342219906c4d7906fddd671f1fcea7c3",
+        "rows": 1267,
+        "score_lock_sha256": "c3d9df930dd015236197cfc0348327f297b6bf9788b7a6d1641147344cf46f7f",
+        "uncompressed_row_sha256": "81e452983238e8fd3f0f4cff146d7dc9bf99a61404291c6c780037e450a0f81f"
+      },
+      "native_correct": 843,
+      "ordered_id_coverage_verified_on_raw": false,
+      "paired_ci95": [
+        0.0015785319652722968,
+        0.0489344909234412
+      ],
+      "primary": "acc",
+      "rows": 1267,
+      "zero_label_degraded": 108,
+      "zero_label_improved": 140,
+      "zero_label_origin_jsonl": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096/legacy/winogrande__new__k4__candidate.jsonl",
+      "zero_label_origin_sidecar": "/root/autodl-tmp/ouro-v4-cfit-20261126/official_run/official/Best_ZeroLabel_4096/legacy/winogrande__new__k4__candidate.json",
+      "zero_label_raw_recovered": false,
+      "zerolabel_correct": 875
+    }
+  },
+  "repository": "Gifoe/looped-transformer-stage1-reproduction",
+  "scope": "local CPU metadata and summaries only",
+  "selection": {
+    "aggregate_selection_sha256": "2031b862d44fc2b501039d742ec3df7a8e9d650e00bfc4279373b92fd6c22f66",
+    "alias_freeze_selection_sha256": "31dc2ad3609f3fe9426821f5b624108b0cacb6d6c2380113e231bd2d53844f1d",
+    "base_model_sha256": "58872a72616c736595b8b7662079c5b12c5a162ec16eae94f21c348dfa9885af",
+    "controller_sha256": "dd7b2efb89d364ae2ced3658b21bc0cf1df596b2bfaba15b3818625d63c2ab54",
+    "historical_freeze_sha256": "2d966f1d2cfd37f7c9447af85bce49a604cbea2ef5266b9d22ae20165fef1383",
+    "tag": "self_arc_hardpseudo.s26112681",
+    "validation_heldout_score": 0.6928104575163399
+  },
+  "status": "ZERO_LABEL_RAW_NOT_LOCATED_NATIVE_ARCHIVE_LOCATORS_VERIFIED_PAIRED_SUMMARY_VERIFIED",
+  "v4_published_receipts": {
+    "Best_ZeroLabel_4096_FREEZE.json": {
+      "git_blob": "b99da4cab4a8e777e93df8b1f5a53e1b973931ac",
+      "path": "experiments/ouro_relmt_cfit_v4_20261127/results/official_legacy8/Best_ZeroLabel_4096_FREEZE.json",
+      "ref": "f767b465edc49320b81724be1c519c740dbaf81b",
+      "sha256": "b4d0877b92335044a89e4698c1a81eb9ccbe550e72f9de6c060bb7889cd0d940"
+    },
+    "FINAL_8_OFFICIAL_TABLE.json": {
+      "git_blob": "2becf500daa7ee93156dd4505be4d3b43bcd25be",
+      "path": "experiments/ouro_relmt_cfit_v4_20261127/results/official_legacy8/FINAL_8_OFFICIAL_TABLE.json",
+      "ref": "f767b465edc49320b81724be1c519c740dbaf81b",
+      "sha256": "3aecb9e2f319161a5c968b3311d52b60fbd1f84b16819c174c7fe425aef417c8"
+    },
+    "PAIRED_SIGNIFICANCE_LEGACY8.json": {
+      "git_blob": "17317892ecaeffeeecfcfb44930931a3d2315171",
+      "path": "experiments/ouro_relmt_cfit_v4_20261127/results/official_legacy8/PAIRED_SIGNIFICANCE_LEGACY8.json",
+      "ref": "f767b465edc49320b81724be1c519c740dbaf81b",
+      "sha256": "49f43286d4c927a97ae41d9fb50f2324f8b06adca05564ead88494ab8c8ed970"
+    },
+    "SELECTION_V4.json": {
+      "git_blob": "143845b19828659291a1492fa4befd0f826c3751",
+      "path": "experiments/ouro_relmt_cfit_v4_20261127/results/official_legacy8/SELECTION_V4.json",
+      "ref": "f767b465edc49320b81724be1c519c740dbaf81b",
+      "sha256": "2031b862d44fc2b501039d742ec3df7a8e9d650e00bfc4279373b92fd6c22f66"
+    }
+  }
+}

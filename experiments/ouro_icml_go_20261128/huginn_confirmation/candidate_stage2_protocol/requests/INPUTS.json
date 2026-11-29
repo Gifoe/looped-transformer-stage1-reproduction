@@ -1,0 +1,168 @@
+{
+  "archived_huginn_results_sha256": "59c4db8240116d8106c53d382f093f7cad19dcd9e1d62e34181f5dcab47d8e4f",
+  "candidate_scorer_sha256": "e9768f49fca4f81fbbc59790ed5f222e2487adb91166349ce663da2e738ea1d1",
+  "depth": 32,
+  "huginn_reference_commit": "0a47fc64ff5926e3f9dea13e6611c828c11d5a85",
+  "huginn_revision": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+  "inference_seed": 261125137,
+  "mmlu_current_freeze_sha256": "c3a932ef6c9ab7cc00e37ee02ba5b3d68fd4b9f1fbd611f2e9d6cc66f69e1e87",
+  "mmlu_input_location": "huginn_confirmation/assets/stage2/inputs/mmlu.jsonl",
+  "stage2_reference_commit": "c0efc9d01b7fedc3f485156228a6253eb272d2e2",
+  "status": "CPU_REQUEST_AND_PACKING_RECOVERY_ONLY",
+  "tasks": {
+    "arc_challenge": {
+      "branches": 4687,
+      "config": {
+        "attention_cap": 8388608,
+        "head_rows": 128,
+        "max_batch": 32,
+        "max_length": 4096,
+        "shard_size": 256,
+        "token_cap": 1984
+      },
+      "input_sha256": "ee9a62b663aab31e181a5b7ca410f0caee6729dcfef9fc53bdbcaab3c1150da0",
+      "manifest_sha256": "a8be3a491f07e5c2208e60a5e3065f3f2b237a4600d7f7d3a45421ba6c7b47c5",
+      "n": 1172,
+      "packing_cost": {
+        "forward_calls": 137,
+        "padded_input_tokens": 161409
+      },
+      "packing_sha256": "ef5c2fb6c0ace42a03183e37fd750d71c28c19405e255cff4cf6bb6482f2c538",
+      "primary_metric": "acc_norm",
+      "shards": 5,
+      "source_lock_sha256": "570578f30c12b4fefbbdc88ca962b1b3e0328abc409217575f7d4b6f2ebdb52e"
+    },
+    "arc_easy": {
+      "branches": 9501,
+      "config": {
+        "attention_cap": 8388608,
+        "head_rows": 128,
+        "max_batch": 32,
+        "max_length": 4096,
+        "shard_size": 256,
+        "token_cap": 1984
+      },
+      "input_sha256": "e665197eb5fc0e9c29bf02c8ea77e0adc0b0a5011209951d69f9d2856adf5f21",
+      "manifest_sha256": "fbb4cc99fe24771ca253b68b5a55b1c73e3e16ea2442b3b928054b287e3d1747",
+      "n": 2376,
+      "packing_cost": {
+        "forward_calls": 246,
+        "padded_input_tokens": 255850
+      },
+      "packing_sha256": "acb49380c5022161ea1a3d3a9fedc670a1ea8e3b7facb9c98679f3f8f5652e00",
+      "primary_metric": "acc_norm",
+      "shards": 10,
+      "source_lock_sha256": "0a2a7be1b9611bba6c882bf2b93175fc0f75d724c6f6d1c41d85f0c10c32eef3"
+    },
+    "hellaswag": {
+      "branches": 40168,
+      "config": {
+        "attention_cap": 8388608,
+        "head_rows": 128,
+        "max_batch": 32,
+        "max_length": 4096,
+        "shard_size": 256,
+        "token_cap": 1984
+      },
+      "input_sha256": "db11095451488edba20b77da71d5ccb9ef1f4688a8f2c23721336160a7ba9082",
+      "manifest_sha256": "e3c05781a240b33a98175b401959c63842fb8529cacb6f227d077d6286d081fc",
+      "n": 10042,
+      "packing_cost": {
+        "forward_calls": 1799,
+        "padded_input_tokens": 3216979
+      },
+      "packing_sha256": "8661536aa5d68cb8649d412ca1bc8936d319a4a0be6761b6ff6339f0d6b2d0a2",
+      "primary_metric": "acc_norm",
+      "shards": 40,
+      "source_lock_sha256": "111d3c6035741cfc898f4ac604c0205ff48e994769482f51e24aa6084ee7f801"
+    },
+    "mmlu": {
+      "branches": 56168,
+      "config": {
+        "attention_cap": 8388608,
+        "head_rows": 128,
+        "max_batch": 32,
+        "max_length": 4096,
+        "shard_size": 256,
+        "token_cap": 1984
+      },
+      "input_sha256": "1262beee0a03d05f104f9f5ed834307bdcf9d9859bcf4368f9e76b7f508b746f",
+      "manifest_sha256": "2be27abe690509dd19132e35093fb93015e5b03633a96c3bed9e7ccc7072051c",
+      "n": 14042,
+      "packing_cost": {
+        "forward_calls": 1014,
+        "padded_input_tokens": 1840735
+      },
+      "packing_sha256": "7201224d553f34c16d24c8bbc94ab484640582e2a2413f54ed1d0ff7d34b3a02",
+      "primary_metric": "acc",
+      "shards": 55,
+      "source_lock_sha256": "c00a18953e7cda25dc6a0969803e691310e720ab3629e114ceaed71d0c880bcf"
+    },
+    "piqa": {
+      "branches": 3676,
+      "config": {
+        "attention_cap": 8388608,
+        "head_rows": 128,
+        "max_batch": 32,
+        "max_length": 4096,
+        "shard_size": 256,
+        "token_cap": 1984
+      },
+      "input_sha256": "3885a22dd6d8c25889d5814a31e87ce53835da76b5ed9ec39c0d68e6efeeea1d",
+      "manifest_sha256": "d095af65d2a74a2cd153795b501a55c13cbec2d6ac2dcb3ce8f9a5dd2f6f7601",
+      "n": 1838,
+      "packing_cost": {
+        "forward_calls": 128,
+        "padded_input_tokens": 141745
+      },
+      "packing_sha256": "5501c317ebe30d1024695403b7c1ebf24e85a2aedd324de250747f90ceaa2ac4",
+      "primary_metric": "acc_norm",
+      "shards": 8,
+      "source_lock_sha256": "2da68edb57eb51def87e27be224238496b013263430fcc5cbf7f921d3cd1d8b7"
+    },
+    "sciq": {
+      "branches": 4000,
+      "config": {
+        "attention_cap": 8388608,
+        "head_rows": 128,
+        "max_batch": 32,
+        "max_length": 4096,
+        "shard_size": 256,
+        "token_cap": 1984
+      },
+      "input_sha256": "790706c306efa8a07a5a57d2b38d459817c03af84329cdbbaad465e1570a8645",
+      "manifest_sha256": "0331ebcd2473eb18cb243c963e4b15b2579b8651dec2bedcef456ad84ae83736",
+      "n": 1000,
+      "packing_cost": {
+        "forward_calls": 160,
+        "padded_input_tokens": 277759
+      },
+      "packing_sha256": "1de20e328d153bf760b30984a660ada45cbd0ec415e0208e70d40222b8bb0427",
+      "primary_metric": "acc_norm",
+      "shards": 4,
+      "source_lock_sha256": "52f90214403d60d94cfc765a466d3de627090e49462d1d3534bbe0ae6ec157e3"
+    },
+    "winogrande": {
+      "branches": 2534,
+      "config": {
+        "attention_cap": 8388608,
+        "head_rows": 128,
+        "max_batch": 32,
+        "max_length": 4096,
+        "shard_size": 256,
+        "token_cap": 1984
+      },
+      "input_sha256": "4e54c970c3a7045043d5c7a690af48b1342219906c4d7906fddd671f1fcea7c3",
+      "manifest_sha256": "1d4e847ac17b01c404d72e1223ca630c6e934ea586530d0feaa51602c40853fe",
+      "n": 1267,
+      "packing_cost": {
+        "forward_calls": 80,
+        "padded_input_tokens": 57028
+      },
+      "packing_sha256": "007eba2d84112335cf773cb6280e3b210f81e154e7ead457bb726b6a59782db2",
+      "primary_metric": "acc",
+      "shards": 5,
+      "source_lock_sha256": "c3d9df930dd015236197cfc0348327f297b6bf9788b7a6d1641147344cf46f7f"
+    }
+  }
+}

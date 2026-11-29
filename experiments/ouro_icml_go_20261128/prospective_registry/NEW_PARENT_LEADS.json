@@ -1,0 +1,872 @@
+{
+  "approval": 0,
+  "candidates": [
+    {
+      "approved": false,
+      "cluster": "peerread_conference_manuscripts",
+      "hf_manifest": {
+        "card_license": [
+          "unknown"
+        ],
+        "dataset": "allenai/peer_read",
+        "listed_data_members": [
+          "dataset_infos.json"
+        ],
+        "revision": "53e19322c88bb01c1b0c6a61bde68bc2b1c3028e"
+      },
+      "key": "peerread",
+      "paper": "https://arxiv.org/abs/1804.09635",
+      "parent": "ArXiv conference-submission drafts and opt-in venue archives",
+      "primary_byte_receipts": [],
+      "published_ontology_count": 2,
+      "release": "https://github.com/allenai/PeerRead",
+      "repository_lead": "allenai/peer_read",
+      "required": "Use one released accept/reject partition with author arXiv IDs and original train/dev/test. Keep venue splits as one family. Strip venue results and reviewer text from inputs, verify original draft and dedup journals.",
+      "status": "unverified_for_eligibility"
+    },
+    {
+      "approved": false,
+      "cluster": "icsi_meeting_conversation",
+      "hf_manifest": {
+        "probe_error": "401 Client Error: Unauthorized for url: https://huggingface.co/api/datasets/jhlau/mrda/revision/main"
+      },
+      "key": "mrda",
+      "paper": "https://www.sri.com/publication/the-icsi-meeting-recorder-dialog-act-mrda-corpus/",
+      "parent": "Original ICSI meeting transcripts",
+      "primary_byte_receipts": [],
+      "published_ontology_count": 5,
+      "release": "https://catalog.ldc.upenn.edu/products/LDC2004T04",
+      "repository_lead": "jhlau/mrda",
+      "required": "Five-way coarse dialogue acts are a published variant. Obtain official meetings and group by meeting, verify repartition and license. Distinguish meetings from dialogue corpora.",
+      "status": "unverified_for_eligibility"
+    },
+    {
+      "approved": false,
+      "cluster": "friends_emotionlines",
+      "hf_manifest": {
+        "card_license": "gpl-3.0",
+        "dataset": "declare-lab/MELD",
+        "listed_data_members": [],
+        "revision": "9abc51ee7903424ffb971297608aa6d3d0de3bfa"
+      },
+      "key": "meld",
+      "paper": "https://aclanthology.org/P19-1050/",
+      "parent": "Friends TV dialogue utterances",
+      "primary_byte_receipts": [
+        {
+          "bytes": 1119290,
+          "sha256": "d2fa2d6529cf03cac2989efec05c9b27d8fd2f4c8fc5974c7ae88aa537fa02db",
+          "structure": {
+            "columns": [
+              "Sr No.",
+              "Utterance",
+              "Speaker",
+              "Emotion",
+              "Sentiment",
+              "Dialogue_ID",
+              "Utterance_ID",
+              "Season",
+              "Episode",
+              "StartTime",
+              "EndTime"
+            ],
+            "doc_counts": {
+              "Dialogue_ID": 1038,
+              "Episode": 25
+            },
+            "rows": 9989
+          },
+          "url": "https://raw.githubusercontent.com/declare-lab/MELD/master/data/MELD/train_sent_emo.csv"
+        },
+        {
+          "bytes": 121640,
+          "sha256": "2e89c6f8aa182d6f62f8c6331aece905ac7273ca4999660bfb5213e1d0370c1c",
+          "structure": {
+            "columns": [
+              "Sr No.",
+              "Utterance",
+              "Speaker",
+              "Emotion",
+              "Sentiment",
+              "Dialogue_ID",
+              "Utterance_ID",
+              "Season",
+              "Episode",
+              "StartTime",
+              "EndTime"
+            ],
+            "doc_counts": {
+              "Dialogue_ID": 114,
+              "Episode": 25
+            },
+            "rows": 1109
+          },
+          "url": "https://raw.githubusercontent.com/declare-lab/MELD/master/data/MELD/dev_sent_emo.csv"
+        },
+        {
+          "bytes": 294526,
+          "sha256": "8d37103938f7067600839fe29d5a114a6cd1bcdafb75bec101e06464c5006888",
+          "structure": {
+            "columns": [
+              "Sr No.",
+              "Utterance",
+              "Speaker",
+              "Emotion",
+              "Sentiment",
+              "Dialogue_ID",
+              "Utterance_ID",
+              "Season",
+              "Episode",
+              "StartTime",
+              "EndTime"
+            ],
+            "doc_counts": {
+              "Dialogue_ID": 280,
+              "Episode": 25
+            },
+            "rows": 2610
+          },
+          "url": "https://raw.githubusercontent.com/declare-lab/MELD/master/data/MELD/test_sent_emo.csv"
+        }
+      ],
+      "published_ontology_count": 7,
+      "release": "https://github.com/declare-lab/MELD",
+      "repository_lead": "declare-lab/MELD",
+      "required": "One episode-grouped collection with seven emotion labels. EmotionLines and MELD dyadic variants remain in this family. Source text rights need review.",
+      "status": "unverified_for_eligibility"
+    },
+    {
+      "approved": false,
+      "cluster": "cmu_mosi_mosei_video",
+      "hf_manifest": {
+        "probe_error": "401 Client Error: Unauthorized for url: https://huggingface.co/api/datasets/CMU-MultimodalSDK/CMU-MOSEI/revision/main"
+      },
+      "key": "cmu_mosei",
+      "paper": "https://aclanthology.org/P18-1208/",
+      "parent": "YouTube monologue transcripts with assigned sentiment",
+      "primary_byte_receipts": [],
+      "published_ontology_count": 7,
+      "release": "https://multicomp.cs.cmu.edu/resources/cmu-mosei-dataset/",
+      "repository_lead": "CMU-MultimodalSDK/CMU-MOSEI",
+      "required": "Use the published 7-bin sentiment task after verifying scorer thresholds and grouping by video ID and speaker. MOSI and MOSEI count conservatively as one CMU panel. Text transcript access and license pending.",
+      "status": "unverified_for_eligibility"
+    },
+    {
+      "approved": false,
+      "cluster": "debate_portals_perspectrum",
+      "hf_manifest": {
+        "card_license": "cc-by-sa-4.0",
+        "dataset": "tasksource/perspectrum",
+        "listed_data_members": [
+          "data/test-00000-of-00001.parquet",
+          "data/train-00000-of-00001.parquet",
+          "data/validation-00000-of-00001.parquet",
+          "excluded-questions.jsonl",
+          "provenance.json"
+        ],
+        "revision": "721184de6ed05314fba04c6b706863fff4a5b647"
+      },
+      "key": "perspectrum",
+      "paper": "https://danielkhashabi.com/files/2019_perspectrum/2019_perspectrum_naacl.pdf",
+      "parent": "Claims and perspectives sourced from curated online debate portals",
+      "primary_byte_receipts": [
+        {
+          "bytes": 896802,
+          "sha256": "39d0391d26ebe21efb1cc3162abcc3c4212d2eadfb07514129c3015d6f6ae1f1",
+          "structure": {
+            "top_level_records": 907
+          },
+          "url": "https://raw.githubusercontent.com/CogComp/perspectrum/master/data/dataset/perspectrum_with_answers_v1.0.json"
+        },
+        {
+          "bytes": 13912,
+          "sha256": "5ba5296f6e5956c44a2fd014b15a3f7c10b9a253451162932acaf217f20cd7da",
+          "structure": {
+            "top_level_records": 907
+          },
+          "url": "https://raw.githubusercontent.com/CogComp/perspectrum/master/data/dataset/dataset_split_v1.0.json"
+        }
+      ],
+      "published_ontology_count": 2,
+      "release": "https://github.com/cogcomp/perspectrum",
+      "repository_lead": "tasksource/perspectrum",
+      "required": "Use stance of a supplied perspective toward a claim. Group by original claim and page IDs and resolve any parent overlap with fact-check or stance texts. Do not use evidence annotation as input.",
+      "status": "unverified_for_eligibility"
+    },
+    {
+      "approved": false,
+      "cluster": "nytimes_room_for_debate_comments",
+      "hf_manifest": {
+        "card_license": "other",
+        "dataset": "tasksource/vast",
+        "listed_data_members": [
+          "data/test-00000-of-00001.parquet",
+          "data/train-00000-of-00001.parquet",
+          "data/validation-00000-of-00001.parquet",
+          "excluded-questions.jsonl",
+          "provenance.json"
+        ],
+        "revision": "2b4dd28f8bc4a85911ae52e1ca9402d27678f01a"
+      },
+      "key": "vast",
+      "paper": "https://arxiv.org/abs/2010.03640",
+      "parent": "New York Times Room for Debate comments",
+      "primary_byte_receipts": [
+        {
+          "bytes": 30142407,
+          "sha256": "b2f0d69a73231b8ef22f10e4df7d759cf228505ce5252506068da6aa7fe42109",
+          "structure": {
+            "columns": [
+              "author",
+              "post",
+              "ori_topic",
+              "ori_id",
+              "new_topic",
+              "label",
+              "type_idx",
+              "new_id",
+              "arc_id",
+              "text",
+              "pos_text",
+              "text_s",
+              "topic",
+              "topic_str",
+              "seen?",
+              "contains_topic?"
+            ],
+            "doc_counts": {
+              "topic": 4641
+            },
+            "rows": 13477
+          },
+          "url": "https://raw.githubusercontent.com/emilyallaway/zero-shot-stance/master/data/VAST/vast_train.csv"
+        },
+        {
+          "bytes": 4539019,
+          "sha256": "ea6f4c4aa7d35c1f961a7e041099b7e8a7420cdb1199b96b8f4f1d0e7d01d02c",
+          "structure": {
+            "columns": [
+              "author",
+              "post",
+              "ori_topic",
+              "ori_id",
+              "new_topic",
+              "label",
+              "type_idx",
+              "new_id",
+              "arc_id",
+              "text",
+              "pos_text",
+              "text_s",
+              "topic",
+              "topic_str",
+              "seen?",
+              "contains_topic?"
+            ],
+            "doc_counts": {
+              "topic": 497
+            },
+            "rows": 2062
+          },
+          "url": "https://raw.githubusercontent.com/emilyallaway/zero-shot-stance/master/data/VAST/vast_dev.csv"
+        },
+        {
+          "bytes": 6809879,
+          "sha256": "32931d3390c5bf71fcfbb98e517ae38a11388d4258afbb5b0d612a6211335cec",
+          "structure": {
+            "columns": [
+              "author",
+              "post",
+              "ori_topic",
+              "ori_id",
+              "new_topic",
+              "label",
+              "type_idx",
+              "new_id",
+              "arc_id",
+              "text",
+              "pos_text",
+              "text_s",
+              "topic",
+              "topic_str",
+              "seen?",
+              "contains_topic?",
+              "LexSim",
+              "Qte",
+              "Sarc",
+              "Imp",
+              "mlS",
+              "mlT"
+            ],
+            "doc_counts": {
+              "topic": 759
+            },
+            "rows": 3006
+          },
+          "url": "https://raw.githubusercontent.com/emilyallaway/zero-shot-stance/master/data/VAST/vast_test.csv"
+        }
+      ],
+      "published_ontology_count": 3,
+      "release": "https://github.com/emilyallaway/zero-shot-stance/tree/master/data/VAST",
+      "repository_lead": "tasksource/vast",
+      "required": "Use official three-way stance. Group comment and original article thread. Check reused commentary against protected news archives and do not count generated VAST variants.",
+      "status": "unverified_for_eligibility"
+    },
+    {
+      "approved": false,
+      "cluster": "citysearch_restaurant_absa",
+      "hf_manifest": {
+        "card_license": null,
+        "dataset": "Yaxin/SemEval2014Task4Raw",
+        "listed_data_members": [],
+        "revision": "4b2611a5fcaf8b94553c9d697e95a7d62bcd5557"
+      },
+      "key": "semeval2014_restaurant",
+      "paper": "https://aclanthology.org/S14-2004/",
+      "parent": "CitySearch restaurant-review sentences",
+      "primary_byte_receipts": [
+        {
+          "error": "404 Client Error: Not Found for url: https://alt.qcri.org/semeval2014/task4/data/uploads/Restaurants_Train_v2.xml",
+          "url": "https://alt.qcri.org/semeval2014/task4/data/uploads/Restaurants_Train_v2.xml"
+        }
+      ],
+      "published_ontology_count": 4,
+      "release": "https://alt.qcri.org/semeval2014/task4/",
+      "repository_lead": "Yaxin/SemEval2014Task4Raw",
+      "required": "One family with an annotated aspect cue and native positive/negative/neutral/conflict. Confirm original publisher-source license and restaurant group or source-review ID across official train/test.",
+      "status": "unverified_for_eligibility"
+    },
+    {
+      "approved": false,
+      "cluster": "convabuse_human_bot_transcripts",
+      "hf_manifest": {
+        "probe_error": "401 Client Error: Unauthorized for url: https://huggingface.co/api/datasets/tasksource/convabuse/revision/main"
+      },
+      "key": "convabuse",
+      "paper": "https://aclanthology.org/2021.emnlp-main.587/",
+      "parent": "Human utterances to three conversational systems in the wild",
+      "primary_byte_receipts": [
+        {
+          "bytes": 1316823,
+          "sha256": "01f9c7b467cb2e40c05ee935e00d3bd0df22c0cd5f85ffdbae233db3ba65f9cc",
+          "structure": {
+            "archive_comment": "c0a9469f48956e868276c605d499010ea3c7c0d0",
+            "file_listing": [
+              {
+                "byte_size": 2541921,
+                "path": "convabuse-main/1_full/ConvAbuseEMNLPfull.csv"
+              },
+              {
+                "byte_size": 302095,
+                "path": "convabuse-main/2_splits/ConvAbuseEMNLPtest.csv"
+              },
+              {
+                "byte_size": 878309,
+                "path": "convabuse-main/2_splits/ConvAbuseEMNLPtrain.csv"
+              },
+              {
+                "byte_size": 293536,
+                "path": "convabuse-main/2_splits/ConvAbuseEMNLPvalid.csv"
+              },
+              {
+                "byte_size": 18656,
+                "path": "convabuse-main/LICENSE"
+              },
+              {
+                "byte_size": 5186,
+                "path": "convabuse-main/README.md"
+              },
+              {
+                "byte_size": 2685056,
+                "path": "convabuse-main/convabuse.csv"
+              }
+            ],
+            "split_receipts": {
+              "convabuse-main/2_splits/ConvAbuseEMNLPtest.csv": {
+                "groups": 709,
+                "member_sha256": "8387d70332cd2245a095240534629152dd5729e8e9556e91b6b20dabdc0bb9d0",
+                "rows": 853
+              },
+              "convabuse-main/2_splits/ConvAbuseEMNLPtrain.csv": {
+                "groups": 1844,
+                "member_sha256": "23abab3eff791d0e8cac681cec15a5ef299ed052699e4fca762d1d4640c36936",
+                "rows": 2501
+              },
+              "convabuse-main/2_splits/ConvAbuseEMNLPvalid.csv": {
+                "groups": 681,
+                "member_sha256": "a28bc3083fe3ea305b8c417539a20fda7e68057dc06365507b85c46b60e65443",
+                "rows": 831
+              }
+            }
+          },
+          "url": "https://codeload.github.com/amandacurry/convabuse/zip/refs/heads/main"
+        }
+      ],
+      "published_ontology_count": 2,
+      "release": "https://github.com/amandacurry/convabuse",
+      "repository_lead": "tasksource/convabuse",
+      "required": "The public subset consists of two systems. Bind native binary abuse label and group by conversation. No counting hidden third system or flattening annotator replications into documents.",
+      "status": "unverified_for_eligibility"
+    },
+    {
+      "approved": false,
+      "cluster": "semantic_scholar_citation_intent",
+      "hf_manifest": {
+        "card_license": [
+          "unknown"
+        ],
+        "dataset": "allenai/scicite",
+        "listed_data_members": [
+          "dataset_infos.json"
+        ],
+        "revision": "4c40e64d8eebd9c0a8f27bb630cfbaeffc01c941"
+      },
+      "key": "scicite",
+      "paper": "https://aclanthology.org/N19-1361/",
+      "parent": "Semantic Scholar citation contexts from computer science and medicine papers",
+      "primary_byte_receipts": [
+        {
+          "bytes": 23189911,
+          "sha256": "711ece2c4e61d116c8ae5bb07e9fbb2ee9ff7bba004b4cab7fbd0ac3af499193",
+          "structure": {
+            "split_receipts": {
+              "scicite/dev.jsonl": {
+                "groups": 817,
+                "member_sha256": "0da66e583273fe6de50fd91ab586bb7118e77044be2824e4b89472a24858bbef",
+                "rows": 916
+              },
+              "scicite/test.jsonl": {
+                "groups": 1845,
+                "member_sha256": "e35f6f92ed45f75d7c75e56bb0d5aec3bb8134363c384894916f5c9770fa53a6",
+                "rows": 1861
+              },
+              "scicite/train.jsonl": {
+                "groups": 4664,
+                "member_sha256": "79e2bf9f40116201730b08cc2158959eac4e7f6f652b63cb053799c06b743048",
+                "rows": 8243
+              }
+            }
+          },
+          "url": "https://s3-us-west-2.amazonaws.com/ai2-s2-research/scicite/scicite.tar.gz"
+        }
+      ],
+      "published_ontology_count": 3,
+      "release": "https://github.com/allenai/scicite",
+      "repository_lead": "allenai/scicite",
+      "required": "Three native citation-intent labels. Group by citing paper ID, crosswalk to scientific-document candidates and hold if they share source papers. Maintain same parent for individual split variants.",
+      "status": "unverified_for_eligibility"
+    },
+    {
+      "approved": false,
+      "cluster": "clinicaltrials_gov_breast_cancer_ctr",
+      "hf_manifest": {
+        "probe_error": "401 Client Error: Unauthorized for url: https://huggingface.co/api/datasets/ai-systems/nli4ct/revision/main"
+      },
+      "key": "nli4ct",
+      "paper": "https://aclanthology.org/2023.semeval-1.307/",
+      "parent": "ClinicalTrials.gov breast-cancer trial reports",
+      "primary_byte_receipts": [
+        {
+          "bytes": 2463750,
+          "sha256": "dd972c46e69a5bc5e5fb74c2105b5444722d81879ab96b214545b943e4e7ebbe",
+          "structure": {
+            "archive_comment": "",
+            "file_listing": [
+              {
+                "byte_size": 167684,
+                "path": "Complete_dataset/test.json"
+              },
+              {
+                "byte_size": 276,
+                "path": "__MACOSX/Complete_dataset/._test.json"
+              },
+              {
+                "byte_size": 108395,
+                "path": "Complete_dataset/dev.json"
+              },
+              {
+                "byte_size": 176,
+                "path": "__MACOSX/Complete_dataset/._dev.json"
+              },
+              {
+                "byte_size": 312435,
+                "path": "Complete_dataset/Gold_test.json"
+              },
+              {
+                "byte_size": 276,
+                "path": "__MACOSX/Complete_dataset/._Gold_test.json"
+              },
+              {
+                "byte_size": 1020261,
+                "path": "Complete_dataset/train.json"
+              },
+              {
+                "byte_size": 176,
+                "path": "__MACOSX/Complete_dataset/._train.json"
+              },
+              {
+                "byte_size": 5473,
+                "path": "Complete_dataset/CT json/NCT01997333.json"
+              },
+              {
+                "byte_size": 2719,
+                "path": "Complete_dataset/CT json/NCT02725801.json"
+              },
+              {
+                "byte_size": 7575,
+                "path": "Complete_dataset/CT json/NCT00129389.json"
+              },
+              {
+                "byte_size": 5398,
+                "path": "Complete_dataset/CT json/NCT01106898.json"
+              },
+              {
+                "byte_size": 5153,
+                "path": "Complete_dataset/CT json/NCT01166763.json"
+              },
+              {
+                "byte_size": 8977,
+                "path": "Complete_dataset/CT json/NCT01570036.json"
+              },
+              {
+                "byte_size": 13029,
+                "path": "Complete_dataset/CT json/NCT00464646.json"
+              },
+              {
+                "byte_size": 2974,
+                "path": "Complete_dataset/CT json/NCT00723398.json"
+              },
+              {
+                "byte_size": 6331,
+                "path": "Complete_dataset/CT json/NCT03078751.json"
+              },
+              {
+                "byte_size": 6594,
+                "path": "Complete_dataset/CT json/NCT01803282.json"
+              },
+              {
+                "byte_size": 4992,
+                "path": "Complete_dataset/CT json/NCT00333775.json"
+              },
+              {
+                "byte_size": 3572,
+                "path": "Complete_dataset/CT json/NCT00416715.json"
+              },
+              {
+                "byte_size": 4503,
+                "path": "Complete_dataset/CT json/NCT00982319.json"
+              },
+              {
+                "byte_size": 4328,
+                "path": "Complete_dataset/CT json/NCT00859651.json"
+              },
+              {
+                "byte_size": 3787,
+                "path": "Complete_dataset/CT json/NCT00206427.json"
+              },
+              {
+                "byte_size": 12217,
+                "path": "Complete_dataset/CT json/NCT01216176.json"
+              },
+              {
+                "byte_size": 3430,
+                "path": "Complete_dataset/CT json/NCT03190083.json"
+              },
+              {
+                "byte_size": 7997,
+                "path": "Complete_dataset/CT json/NCT01989546.json"
+              },
+              {
+                "byte_size": 3348,
+                "path": "Complete_dataset/CT json/NCT01451632.json"
+              },
+              {
+                "byte_size": 4413,
+                "path": "Complete_dataset/CT json/NCT00254592.json"
+              },
+              {
+                "byte_size": 5952,
+                "path": "Complete_dataset/CT json/NCT01487954.json"
+              },
+              {
+                "byte_size": 4885,
+                "path": "Complete_dataset/CT json/NCT02435680.json"
+              },
+              {
+                "byte_size": 4510,
+                "path": "Complete_dataset/CT json/NCT00717405.json"
+              },
+              {
+                "byte_size": 3660,
+                "path": "Complete_dataset/CT json/NCT01582971.json"
+              },
+              {
+                "byte_size": 9039,
+                "path": "Complete_dataset/CT json/NCT00436566.json"
+              },
+              {
+                "byte_size": 5152,
+                "path": "Complete_dataset/CT json/NCT00546156.json"
+              },
+              {
+                "byte_size": 7516,
+                "path": "Complete_dataset/CT json/NCT01252290.json"
+              },
+              {
+                "byte_size": 4545,
+                "path": "Complete_dataset/CT json/NCT01028352.json"
+              },
+              {
+                "byte_size": 5396,
+                "path": "Complete_dataset/CT json/NCT01007942.json"
+              },
+              {
+                "byte_size": 4770,
+                "path": "Complete_dataset/CT json/NCT00821964.json"
+              },
+              {
+                "byte_size": 6573,
+                "path": "Complete_dataset/CT json/NCT01446159.json"
+              },
+              {
+                "byte_size": 11631,
+                "path": "Complete_dataset/CT json/NCT00838929.json"
+              },
+              {
+                "byte_size": 4699,
+                "path": "Complete_dataset/CT json/NCT02352779.json"
+              },
+              {
+                "byte_size": 7006,
+                "path": "Complete_dataset/CT json/NCT01827163.json"
+              },
+              {
+                "byte_size": 14998,
+                "path": "Complete_dataset/CT json/NCT01323530.json"
+              },
+              {
+                "byte_size": 4812,
+                "path": "Complete_dataset/CT json/NCT00965523.json"
+              },
+              {
+                "byte_size": 4771,
+                "path": "Complete_dataset/CT json/NCT00368875.json"
+              },
+              {
+                "byte_size": 6301,
+                "path": "Complete_dataset/CT json/NCT02413008.json"
+              },
+              {
+                "byte_size": 4881,
+                "path": "Complete_dataset/CT json/NCT02953860.json"
+              },
+              {
+                "byte_size": 5727,
+                "path": "Complete_dataset/CT json/NCT01535040.json"
+              },
+              {
+                "byte_size": 4461,
+                "path": "Complete_dataset/CT json/NCT00022672.json"
+              },
+              {
+                "byte_size": 8717,
+                "path": "Complete_dataset/CT json/NCT02657889.json"
+              },
+              {
+                "byte_size": 4141,
+                "path": "Complete_dataset/CT json/NCT02202252.json"
+              },
+              {
+                "byte_size": 9210,
+                "path": "Complete_dataset/CT json/NCT01307891.json"
+              },
+              {
+                "byte_size": 3665,
+                "path": "Complete_dataset/CT json/NCT01649271.json"
+              },
+              {
+                "byte_size": 5206,
+                "path": "Complete_dataset/CT json/NCT01422408.json"
+              },
+              {
+                "byte_size": 9876,
+                "path": "Complete_dataset/CT json/NCT01023477.json"
+              },
+              {
+                "byte_size": 7570,
+                "path": "Complete_dataset/CT json/NCT02038218.json"
+              },
+              {
+                "byte_size": 3161,
+                "path": "Complete_dataset/CT json/NCT00721409.json"
+              },
+              {
+                "byte_size": 3808,
+                "path": "Complete_dataset/CT json/NCT00262834.json"
+              },
+              {
+                "byte_size": 6812,
+                "path": "Complete_dataset/CT json/NCT01097642.json"
+              },
+              {
+                "byte_size": 5519,
+                "path": "Complete_dataset/CT json/NCT02455453.json"
+              },
+              {
+                "byte_size": 4920,
+                "path": "Complete_dataset/CT json/NCT00902330.json"
+              },
+              {
+                "byte_size": 5348,
+                "path": "Complete_dataset/CT json/NCT01998906.json"
+              },
+              {
+                "byte_size": 4231,
+                "path": "Complete_dataset/CT json/NCT01516736.json"
+              },
+              {
+                "byte_size": 3600,
+                "path": "Complete_dataset/CT json/NCT00393939.json"
+              },
+              {
+                "byte_size": 7177,
+                "path": "Complete_dataset/CT json/NCT02131064.json"
+              },
+              {
+                "byte_size": 4289,
+                "path": "Complete_dataset/CT json/NCT00435409.json"
+              },
+              {
+                "byte_size": 3666,
+                "path": "Complete_dataset/CT json/NCT01301729.json"
+              },
+              {
+                "byte_size": 4409,
+                "path": "Complete_dataset/CT json/NCT00030823.json"
+              },
+              {
+                "byte_size": 6175,
+                "path": "Complete_dataset/CT json/NCT02222922.json"
+              },
+              {
+                "byte_size": 3741,
+                "path": "Complete_dataset/CT json/NCT00080301.json"
+              },
+              {
+                "byte_size": 3973,
+                "path": "Complete_dataset/CT json/NCT00777101.json"
+              },
+              {
+                "byte_size": 5785,
+                "path": "Complete_dataset/CT json/NCT01646346.json"
+              },
+              {
+                "byte_size": 3616,
+                "path": "Complete_dataset/CT json/NCT03371732.json"
+              },
+              {
+                "byte_size": 4685,
+                "path": "Complete_dataset/CT json/NCT00775645.json"
+              },
+              {
+                "byte_size": 4568,
+                "path": "Complete_dataset/CT json/NCT00490646.json"
+              },
+              {
+                "byte_size": 5712,
+                "path": "Complete_dataset/CT json/NCT00618826.json"
+              },
+              {
+                "byte_size": 2691,
+                "path": "Complete_dataset/CT json/NCT03076190.json"
+              },
+              {
+                "byte_size": 14801,
+                "path": "Complete_dataset/CT json/NCT02513472.json"
+              },
+              {
+                "byte_size": 7109,
+                "path": "Complete_dataset/CT json/NCT01310231.json"
+              },
+              {
+                "byte_size": 3651,
+                "path": "Complete_dataset/CT json/NCT00981305.json"
+              },
+              {
+                "byte_size": 3947,
+                "path": "Complete_dataset/CT json/NCT00994279.json"
+              },
+              {
+                "byte_size": 6768,
+                "path": "Complete_dataset/CT json/NCT01125566.json"
+              },
+              {
+                "byte_size": 5388,
+                "path": "Complete_dataset/CT json/NCT03765996.json"
+              },
+              {
+                "byte_size": 8589,
+                "path": "Complete_dataset/CT json/NCT00194779.json"
+              },
+              {
+                "byte_size": 4621,
+                "path": "Complete_dataset/CT json/NCT00834678.json"
+              },
+              {
+                "byte_size": 3139,
+                "path": "Complete_dataset/CT json/NCT01231659.json"
+              },
+              {
+                "byte_size": 3748,
+                "path": "Complete_dataset/CT json/NCT00871858.json"
+              },
+              {
+                "byte_size": 6254,
+                "path": "Complete_dataset/CT json/NCT00024102.json"
+              },
+              {
+                "byte_size": 13689,
+                "path": "Complete_dataset/CT json/NCT00179309.json"
+              },
+              {
+                "byte_size": 9099,
+                "path": "Complete_dataset/CT json/NCT01105650.json"
+              }
+            ],
+            "split_receipts": {
+              "Complete_dataset/Gold_test.json": {
+                "groups": 249,
+                "member_sha256": "df30c96d47a4f6daff3b5cb7cabb0b28c3483193473295f98d31a732d85a955e",
+                "rows": 500
+              },
+              "Complete_dataset/dev.json": {
+                "groups": 100,
+                "member_sha256": "82a6cf583b3377a0db06f583b1c8f6b173f4fa737df97a896718e962e58ad45f",
+                "rows": 200
+              },
+              "Complete_dataset/test.json": {
+                "groups": 249,
+                "member_sha256": "380c94b9b4b2c49c2e4c52eb20efd93148a5d37c2a6078623de996d70577f600",
+                "rows": 500
+              },
+              "Complete_dataset/train.json": {
+                "groups": 850,
+                "member_sha256": "51e86c799773a3cc2c475245c5d8790cd078e3e49f546c3fa7e1881f74757f7d",
+                "rows": 1700
+              }
+            }
+          },
+          "url": "https://raw.githubusercontent.com/ai-systems/nli4ct/main/Complete_dataset.zip"
+        }
+      ],
+      "published_ontology_count": 2,
+      "release": "https://github.com/ai-systems/nli4ct",
+      "repository_lead": "ai-systems/nli4ct",
+      "required": "Use native entailment/contradiction labels. Collect primary and secondary trial registry IDs and group by trial. Compare against prior medical datasets and any overlapping Evidence Inference trials.",
+      "status": "unverified_for_eligibility"
+    }
+  ],
+  "new_parent_cluster_leads": 10,
+  "parent_count_definition": "Distinct documented original data collection leads. Provenance overlaps, rights, and full screened counts remain open.",
+  "prior_registry_sha256": "69618d4980aa52e0092d85a9e4b79c1e93d231402b89df6287224fbea4f01d31"
+}

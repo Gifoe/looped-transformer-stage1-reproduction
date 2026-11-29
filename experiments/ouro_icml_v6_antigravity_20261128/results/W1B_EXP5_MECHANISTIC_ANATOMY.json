@@ -1,0 +1,448 @@
+{
+  "position_ablation": {
+    "native": {
+      "arc_c": 0.523037542662116,
+      "hellaswag_1500": 0.5553333333333333
+    },
+    "prompt_only": {
+      "arc_c": 0.5656996587030717,
+      "hellaswag_1500": 0.5566666666666666
+    },
+    "first_only": {
+      "arc_c": 0.606655290102389,
+      "hellaswag_1500": 0.5646666666666667
+    },
+    "cont_only": {
+      "arc_c": 0.6075085324232082,
+      "hellaswag_1500": 0.59
+    },
+    "all": {
+      "arc_c": 0.6953924914675768,
+      "hellaswag_1500": 0.59
+    }
+  },
+  "prior_debiasing": {
+    "n_options": 4687,
+    "pearson_delta_norm_vs_prior_norm": -0.24254475368750142,
+    "spearman_delta_norm_vs_prior_norm": -0.25372971720123555,
+    "spearman_delta_sum_vs_char_len": -0.4608425823809991,
+    "mean_delta_norm_gold": 0.07125313709722038,
+    "mean_delta_norm_distractor": -0.10144987449919007,
+    "mean_gold_margin_nat": 0.003781193702039865,
+    "mean_gold_margin_ctl": 0.14269851439603867,
+    "margin_gain_ratio": 0.1389173206939988
+  },
+  "vocab_anatomy": {
+    "entropy_answer_pos_nat": 3.3901309822686017,
+    "entropy_answer_pos_ctl": 3.8714101840741932,
+    "top25_boosted": [
+      {
+        "token": " also",
+        "id": 597,
+        "delta_logp": 5.412663642317057
+      },
+      {
+        "token": " sometime",
+        "id": 23030,
+        "delta_logp": 5.020199492573738
+      },
+      {
+        "token": " sometimes",
+        "id": 2406,
+        "delta_logp": 4.984679665416479
+      },
+      {
+        "token": " possibly",
+        "id": 6482,
+        "delta_logp": 4.956369753926992
+      },
+      {
+        "token": " perhaps",
+        "id": 4012,
+        "delta_logp": 4.898795070126653
+      },
+      {
+        "token": " partly",
+        "id": 11555,
+        "delta_logp": 4.748107861727476
+      },
+      {
+        "token": " somewhere",
+        "id": 10105,
+        "delta_logp": 4.655484188348055
+      },
+      {
+        "token": " some",
+        "id": 634,
+        "delta_logp": 4.64943115785718
+      },
+      {
+        "token": " variously",
+        "id": 41354,
+        "delta_logp": 4.62397887930274
+      },
+      {
+        "token": " so",
+        "id": 588,
+        "delta_logp": 4.575833724811673
+      },
+      {
+        "token": " additionally",
+        "id": 21769,
+        "delta_logp": 4.567309815436602
+      },
+      {
+        "token": " one",
+        "id": 582,
+        "delta_logp": 4.544933251105249
+      },
+      {
+        "token": " elsewhere",
+        "id": 8888,
+        "delta_logp": 4.494389124214649
+      },
+      {
+        "token": " then",
+        "id": 965,
+        "delta_logp": 4.435498293489218
+      },
+      {
+        "token": " furthermore",
+        "id": 41451,
+        "delta_logp": 4.420013137161732
+      },
+      {
+        "token": " another",
+        "id": 1372,
+        "delta_logp": 4.41753357835114
+      },
+      {
+        "token": " again",
+        "id": 1163,
+        "delta_logp": 4.394648423418403
+      },
+      {
+        "token": " somehow",
+        "id": 14458,
+        "delta_logp": 4.37492891587317
+      },
+      {
+        "token": " meanwhile",
+        "id": 24602,
+        "delta_logp": 4.328169193118811
+      },
+      {
+        "token": " maybe",
+        "id": 5196,
+        "delta_logp": 4.280143201351166
+      },
+      {
+        "token": " subst",
+        "id": 2449,
+        "delta_logp": 4.255130019038916
+      },
+      {
+        "token": " occasionally",
+        "id": 10322,
+        "delta_logp": 4.240624273195863
+      },
+      {
+        "token": " combined",
+        "id": 5276,
+        "delta_logp": 4.214270707219839
+      },
+      {
+        "token": " either",
+        "id": 2267,
+        "delta_logp": 4.190133038908243
+      },
+      {
+        "token": " called",
+        "id": 1217,
+        "delta_logp": 4.157081488519907
+      }
+    ],
+    "top25_suppressed": [
+      {
+        "token": " Answer",
+        "id": 19842,
+        "delta_logp": -4.271579805761576
+      },
+      {
+        "token": " Question",
+        "id": 15232,
+        "delta_logp": -3.6990838665515184
+      },
+      {
+        "token": " Focusing",
+        "id": 30429,
+        "delta_logp": -3.5663832295686007
+      },
+      {
+        "token": " Answers",
+        "id": 25515,
+        "delta_logp": -3.540681418031454
+      },
+      {
+        "token": " Magnet",
+        "id": 43853,
+        "delta_logp": -3.5165424095466733
+      },
+      {
+        "token": " Magnetic",
+        "id": 29862,
+        "delta_logp": -3.4364376785233617
+      },
+      {
+        "token": " Nuclear",
+        "id": 16656,
+        "delta_logp": -3.4362278506159782
+      },
+      {
+        "token": " Explanation",
+        "id": 39092,
+        "delta_logp": -3.4151440262794495
+      },
+      {
+        "token": " Investigating",
+        "id": 40527,
+        "delta_logp": -3.344776278361678
+      },
+      {
+        "token": " Option",
+        "id": 29033,
+        "delta_logp": -3.270599433220923
+      },
+      {
+        "token": " Transform",
+        "id": 23778,
+        "delta_logp": -3.2502229772508144
+      },
+      {
+        "token": " Statements",
+        "id": 42066,
+        "delta_logp": -3.224850732833147
+      },
+      {
+        "token": " Volcan",
+        "id": 24836,
+        "delta_logp": -3.220311716198921
+      },
+      {
+        "token": " Micro",
+        "id": 6067,
+        "delta_logp": -3.2187515031546354
+      },
+      {
+        "token": " Polar",
+        "id": 24091,
+        "delta_logp": -3.195619884878397
+      },
+      {
+        "token": " Planetary",
+        "id": 34666,
+        "delta_logp": -3.1650944091379642
+      },
+      {
+        "token": " Biol",
+        "id": 20903,
+        "delta_logp": -3.15731243789196
+      },
+      {
+        "token": " Immediately",
+        "id": 37659,
+        "delta_logp": -3.1468333937227726
+      },
+      {
+        "token": " Zero",
+        "id": 22160,
+        "delta_logp": -3.1448977682739496
+      },
+      {
+        "token": " Bacteria",
+        "id": 30860,
+        "delta_logp": -3.137105766683817
+      },
+      {
+        "token": " Fossil",
+        "id": 37332,
+        "delta_logp": -3.1269768122583628
+      },
+      {
+        "token": " Elect",
+        "id": 6072,
+        "delta_logp": -3.124612891115248
+      },
+      {
+        "token": " Gravity",
+        "id": 39315,
+        "delta_logp": -3.108006516471505
+      },
+      {
+        "token": " Technological",
+        "id": 28897,
+        "delta_logp": -3.0915789864957333
+      },
+      {
+        "token": " Chem",
+        "id": 17536,
+        "delta_logp": -3.0807367134839296
+      }
+    ]
+  },
+  "cross_domain_internal_agreement": {
+    "arc_challenge": {
+      "n": 500,
+      "native_mc_acc": 0.854,
+      "native": {
+        "cloze_acc": 0.502,
+        "mc_cloze_agree": 0.548,
+        "mean_kl_mc_to_clz": 1.6179662521549643
+      },
+      "best_zerolabel": {
+        "cloze_acc": 0.702,
+        "mc_cloze_agree": 0.744,
+        "mean_kl_mc_to_clz": 1.381877679350728
+      },
+      "pareto_zeronll": {
+        "cloze_acc": 0.712,
+        "mc_cloze_agree": 0.758,
+        "mean_kl_mc_to_clz": 1.4000430814826728
+      }
+    },
+    "arc_easy": {
+      "n": 500,
+      "native_mc_acc": 0.966,
+      "native": {
+        "cloze_acc": 0.774,
+        "mc_cloze_agree": 0.778,
+        "mean_kl_mc_to_clz": 1.1045599467039267
+      },
+      "best_zerolabel": {
+        "cloze_acc": 0.892,
+        "mc_cloze_agree": 0.892,
+        "mean_kl_mc_to_clz": 1.0730704022659998
+      },
+      "pareto_zeronll": {
+        "cloze_acc": 0.876,
+        "mc_cloze_agree": 0.876,
+        "mean_kl_mc_to_clz": 1.0438350675791648
+      }
+    },
+    "sciq": {
+      "n": 500,
+      "native_mc_acc": 0.934,
+      "native": {
+        "cloze_acc": 0.834,
+        "mc_cloze_agree": 0.822,
+        "mean_kl_mc_to_clz": 1.9651676691094855
+      },
+      "best_zerolabel": {
+        "cloze_acc": 0.888,
+        "mc_cloze_agree": 0.88,
+        "mean_kl_mc_to_clz": 1.847749960301681
+      },
+      "pareto_zeronll": {
+        "cloze_acc": 0.88,
+        "mc_cloze_agree": 0.874,
+        "mean_kl_mc_to_clz": 1.8296617080556303
+      }
+    },
+    "obqa": {
+      "n": 500,
+      "native_mc_acc": 0.87,
+      "native": {
+        "cloze_acc": 0.442,
+        "mc_cloze_agree": 0.486,
+        "mean_kl_mc_to_clz": 3.109485461570144
+      },
+      "best_zerolabel": {
+        "cloze_acc": 0.576,
+        "mc_cloze_agree": 0.616,
+        "mean_kl_mc_to_clz": 2.854816549730477
+      },
+      "pareto_zeronll": {
+        "cloze_acc": 0.57,
+        "mc_cloze_agree": 0.608,
+        "mean_kl_mc_to_clz": 2.821036328327072
+      }
+    },
+    "csqa": {
+      "n": 500,
+      "native_mc_acc": 0.708,
+      "native": {
+        "cloze_acc": 0.534,
+        "mc_cloze_agree": 0.512,
+        "mean_kl_mc_to_clz": 5.440017969889203
+      },
+      "best_zerolabel": {
+        "cloze_acc": 0.654,
+        "mc_cloze_agree": 0.6,
+        "mean_kl_mc_to_clz": 4.916584322037958
+      },
+      "pareto_zeronll": {
+        "cloze_acc": 0.656,
+        "mc_cloze_agree": 0.612,
+        "mean_kl_mc_to_clz": 4.854351674668036
+      }
+    },
+    "logiqa": {
+      "n": 500,
+      "native_mc_acc": 0.508,
+      "native": {
+        "cloze_acc": 0.288,
+        "mc_cloze_agree": 0.366,
+        "mean_kl_mc_to_clz": 1.1549532781293568
+      },
+      "best_zerolabel": {
+        "cloze_acc": 0.34,
+        "mc_cloze_agree": 0.392,
+        "mean_kl_mc_to_clz": 1.3953252868069597
+      },
+      "pareto_zeronll": {
+        "cloze_acc": 0.322,
+        "mc_cloze_agree": 0.386,
+        "mean_kl_mc_to_clz": 1.286822489789099
+      }
+    },
+    "truthfulqa_mc1": {
+      "n": 500,
+      "native_mc_acc": 0.548,
+      "native": {
+        "cloze_acc": 0.25,
+        "mc_cloze_agree": 0.402,
+        "mean_kl_mc_to_clz": 1.355865303702223
+      },
+      "best_zerolabel": {
+        "cloze_acc": 0.3,
+        "mc_cloze_agree": 0.46,
+        "mean_kl_mc_to_clz": 1.4026113425424473
+      },
+      "pareto_zeronll": {
+        "cloze_acc": 0.282,
+        "mc_cloze_agree": 0.434,
+        "mean_kl_mc_to_clz": 1.2759670011373134
+      }
+    },
+    "aqua_rat": {
+      "n": 254,
+      "native_mc_acc": 0.5866141732283464,
+      "native": {
+        "cloze_acc": 0.5196850393700787,
+        "mc_cloze_agree": 0.484251968503937,
+        "mean_kl_mc_to_clz": 7.379812834525275
+      },
+      "best_zerolabel": {
+        "cloze_acc": 0.49606299212598426,
+        "mc_cloze_agree": 0.5078740157480315,
+        "mean_kl_mc_to_clz": 7.337671750444585
+      },
+      "pareto_zeronll": {
+        "cloze_acc": 0.5039370078740157,
+        "mc_cloze_agree": 0.49606299212598426,
+        "mean_kl_mc_to_clz": 7.3203638515923695
+      }
+    }
+  },
+  "seconds": 734.3720059581101
+}

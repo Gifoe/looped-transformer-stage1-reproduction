@@ -1,0 +1,75 @@
+\section{Experiments}
+\subsection{Full-task Ouro reference panel}
+We report the historical K4 reference panel of 43,769 items and eight benchmark tasks. The panel covers ARC-Challenge, ARC-Easy, SciQ, MMLU, MMLU-Pro, HellaSwag, PIQA, and WinoGrande. We average task accuracies with equal weight. The archive uses the prespecified candidate or generation protocol for each task. In particular, MMLU uses candidate scoring, while MMLU-Pro uses greedy generated answers and a fixed answer parser \citep{wang2024mmlupro}. The same test panel underlies all rows in Table~\ref{tab:archive}.
+
+\begin{table}[t]
+\centering
+\caption{Ouro-1.4B Base at K4 on the eight-task historical panel. The parameter column counts additional trainable weights. The rank-one and parameter-efficient methods are selected trained checkpoints. WikiText-only fitting used labeled development scores for checkpoint selection.}
+\label{tab:archive}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrr}
+\toprule
+Checkpoint & Parameters & Macro-8 (\%) \\
+\midrule
+Native & 0 & 66.96 \\
+Rotation-teacher rank one & 4,096 & 73.14 \\
+Fixed-mean read & 2,048 & 72.58 \\
+NLL-constrained rank one & 4,096 & 72.53 \\
+IA3 & 147,456 & 72.79 \\
+LoRA Q/V & 196,608 & 72.50 \\
+WikiText-only fitting & 4,096 & 69.45 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The rotation-teacher controller uses external ARC prompts and learns from the frozen model's rotated answer probabilities. The fixed-read checkpoint trains only a write vector while using the normalized mean boundary state as its read vector. The NLL-constrained checkpoint combines teacher supervision with a penalty on increased token NLL. Its archived WikiText drift is $+0.0030$ nats per token. IA3 and LoRA provide parameter-efficient references based on activation scaling and low-rank weight adaptation \citep{liu2022ia3,hu2022lora}.
+
+\paragraph{Development scaling.}
+In a separate five-seed sweep with hard pseudo-labels, all-layer query/value LoRA led both boundary controllers in mean Macro4 at all seven ARC training sizes from 16 to 860. Macro4 gives equal weight to three cloze validation groups and an MMLU validation sample. At 64 examples, LoRA gained 9.31 percentage points over Native in this macro-average. At 860 examples, LoRA, fixed-mean read and learned rank one gained 11.30, 8.95 and 8.48 points, respectively. The MMLU changes at that size were $-0.27$, $0.00$ and $-0.33$ points. The sweep shares the sample-selection rule and update count across methods at each size, with method-specific learning rates and batch order. At 64 and 860 examples it uses 64 and 360 updates. These development outcomes compare the fitted recipes. The boundary controller uses fewer trainable weights and intervenes at a single recurrence boundary.
+
+\subsection{Same-checkpoint dose reassignment}
+We evaluate the fixed-mean-read Ouro-1.4B checkpoint at K4, with bound $b=0.45$. We intervene at the single last nonpadding position that predicts an answer letter. The write occurs before the original final recurrence. The 658 prompts combine two previously used MMLU development subcohorts. One repeated question crosses the two assigned roles, so its calibration copy is removed. The locked panel contains 142 eligible calibration items and 515 confirmation items.
+
+We match donors within development subcohort, prompt-length bin, and recipient-state-norm bin. Each donor map assigns the dose of another question and preserves the multiset of normalized doses within the stratum. We also score the stratum mean, zero write, and a reconstruction of the receiver's own dose. The outcome is the gold answer's log probability in the four-letter distribution. We use paired question bootstrap intervals and weight each development subcohort by its original size. The prespecified equivalence range is $\pm0.01$ nats. A comparison qualifies for a causal or equivalence decision if the weighted mean maximum log-probability error of self-reconstruction is at most $0.001$ nats.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../round1_paper/figures/round1_gate_saturation.pdf}
+\caption{Dose saturation and the numerical identity check for the fixed-read Ouro checkpoint at K4. (a) Every uncapped pre-final amplitude on the 658 development prompts exceeds the dashed deployed cap. (b) The actual natural write corrects 24 native misses and introduces 27 errors on the 515 paired confirmation questions. (c) The mean largest four-letter log-probability discrepancy for the identity test exceeds the prespecified numerical limit.}
+\label{fig:saturation}
+\end{figure*}
+
+\paragraph{Observed saturation.}
+The uncapped amplitudes lie between 0.662584 and 0.904818. Every measurement is above the positive cap. Equation~\ref{eq:dose} therefore assigns $S=0.45$ to all measured items. All four donor maps preserve this value on every confirmation item, even as variation in recipient norms yields different raw write magnitudes. The largest extracted floating-point deviation from the canonical cap is $1.08\times10^{-7}$.
+
+This point lies inside a region of identical mathematical writes. Applying the geometric radius to the recorded scalars gives a nominal read perturbation radius of $0.18195$ around a near-unit read vector. Propagating the stated arithmetic envelope yields a sufficient Euclidean radius of $0.1725$ and a fixed-norm angular radius of $11.24^\circ$. These are conditional on the recorded receivers and the same write direction and magnitude. The output identity check below assesses numerical reconstruction separately.
+
+\paragraph{Native comparison and numerical validity.}
+The natural write answers 344 of 515 prompts correctly, compared with 347 for Native. The panel-weighted accuracy difference is $-0.579$ percentage points, with paired 95\% interval $[-3.290,+2.138]$. Gold log probability decreases by $0.12448$ nats, with interval $[-0.18954,-0.06354]$. The original-versus-reconstructed identity discrepancy is $0.001978$ nats, which exceeds the numerical limit. The descriptive natural-minus-shuffle difference is $8.08\times10^{-5}$ nats, with interval $[-1.48,3.34]\times10^{-4}$. We draw the saturation conclusion from the observed doses and Equation~\ref{eq:dose}. The identity result prevents an effect or equivalence decision based on reconstructed output responses.
+
+\subsection{Dose assignment in ordinary next-token prediction}
+We use WikiText-103 articles held out by article origin from the traced adaptation inputs, with a passage screen against the enumerated available historical text. This yields 5,049 eligible articles. The experiment uses one 128-token prefix and its observed next token per article. We use 512 prefixes to screen physical contrast and 2,048 from separate articles to evaluate the selected checkpoint. Across the matched contrasts, the model retains its natural production writes at every other position.
+
+The checkpoint order and physical thresholds are fixed before scoring. Eligibility requires at least 400 supported prefixes, an unsaturated fraction of at least 10\%, a pooled dose-assignment difference of at least 0.02 RMS, and a difference of at least 0.02 in two or more maps for at least 20\% of supported recipients. The fixed-read checkpoint has 44 unsaturated positions among 512 and fails the screen. The NLL-constrained checkpoint passes with all 512 positions unsaturated and 506 recipients meeting the two-map contrast criterion. It is the first eligible checkpoint. On the separate 2,048-prefix confirmation population, the selected checkpoint supports matching on every item and has a pooled amplitude difference of 0.13988 RMS. The comparison uses matched donor, stratum mean, single-position write removal, and self-donor controls. Native provides a reference with all writes removed.
+
+We scored full-vocabulary next-token logits before releasing the confirmation targets. Natural and self-donor logits were identical across the 2,048 prefixes. Natural assignment gained $0.00072$ nats over the mean of four matched donor maps, with a paired article-bootstrap 95\% interval of $[-0.00695,+0.00864]$ conditional on those maps. The interval falls entirely inside the prespecified $\pm 0.01$-nat equivalence range. Calibration forecast a gain of $0.00307$ nats. Relative to the stratum mean, single-position removal, and Native, the estimates were $-0.00502$, $-0.00529$, and $-0.00901$ nats, respectively. All three secondary intervals include zero and extend below $-0.01$ nats (Figure~\ref{fig:dose-assignment}). An independent float64 reconstruction reproduces the primary and secondary intervals.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../round2_paper/figures/dose_assignment_effects.pdf}
+\caption{Natural assignment minus each control on the same 2,048 WikiText-103 articles. Bars show paired 95\% intervals. The shaded equivalence range applies to the prespecified matched-shuffle contrast in blue.}
+\label{fig:dose-assignment}
+\end{figure}
+
+\subsection{Retrospective source-choice comparison}
+We reconstruct all 55 unordered choices among eleven previously assessed source families. Each family's utility is its fitted macro accuracy over five target tasks, averaged over two training seeds. The archived model-conditioned ranking uses gold source choices in a readout ratio. It changes 18 choices relative to preservation, selecting the higher-utility source ten times and the lower-utility source eight times. Across all 55 pairs, these decisions contribute $+0.371$ and $-0.378$ percentage points, respectively. The net gain is $-0.007$ points. A family jackknife gives an approximate 95\% interval of $[-1.10,+1.09]$ points with the target panel and training seeds held fixed. Equation~\ref{eq:forecast} defines a label-blind policy whose accuracy gain can be assessed on new source families.
+
+\paragraph{Transfer against guided decoding.}
+Across the eight archived tasks, the transferred T1 controller scored 3.45 and 2.13 percentage points above LoopCD Fixed on Ouro-1.4B Thinking and Ouro-2.6B Thinking, respectively. Its gains over Adaptive were 3.63 and 2.74 points. On MMLU, both Thinking models and Ouro-2.6B Base scored lower with T1 than with Native and either LoopCD variant. Appendix~\ref{app:archival-transfer} gives the paired coverage and uncertainty.
+
+\subsection{Cross-architecture check on Huginn}
+\label{sec:huginn-protocol}
+Huginn-0125 at K32 provides a second recurrent architecture \citep{geiping2025huginn}. We compare a fresh Native arm with two archived 10,560-parameter rank-one controllers. Both training recipes use the same 600-item ARC source sampling rule, 280 updates, and depths 8, 16, and 32. The first uses human answers with uniform weights. The second uses confidence-weighted frozen-model pseudo-labels. The recipes also differ in training order. All three checkpoints use the same evaluation requests, runtime, and inference seeds.
+
+On all 14,042 official MMLU questions, Native scored 30.21\%, human-label training scored 26.47\%, and pseudo-label training scored 26.96\%. Relative to the human-label checkpoint, the pseudo-label checkpoint corrected 955 answers and lost 886. Its gain of $+0.49$ percentage points has a 95\% interval of $[-0.11,+1.09]$ from 20,000 subject-stratified paired bootstrap draws across 57 subjects. The paired exact McNemar test gives $p=.113$. The primary superiority criterion was a positive lower bound. This criterion was unmet, so the prespecified Native noninferiority test was left unopened. The descriptive pseudo-label minus Native difference is $-3.25$ points with interval $[-4.16,-2.34]$. Both fixed training recipes scored below the fresh backbone on this protocol.

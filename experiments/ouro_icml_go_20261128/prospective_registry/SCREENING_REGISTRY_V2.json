@@ -1,0 +1,2805 @@
+{
+  "approved_source_families": [],
+  "approved_target_roles": [],
+  "candidates": {
+    "amazon_polarity": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://huggingface.co/datasets/fancyzhx/amazon_polarity",
+      "document_family": "amazon_user_reviews",
+      "language": "English cohort only",
+      "parent_corpus": "Binary labels from star ratings on the Amazon Reviews corpus. New versions and Amazon WILDS share the same platform document risk.",
+      "primary": "https://arxiv.org/abs/1509.01626",
+      "reason": "Full pool and product/review ID lineage remain to be checked. No partial shard can count.",
+      "screening_state": "unverified",
+      "status": "unverified",
+      "venue": "NeurIPS",
+      "year": 2015
+    },
+    "banking77": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/PolyAI-LDN/task-specific-datasets",
+      "document_family": "polyai_banking",
+      "language": "English cohort only",
+      "parent_corpus": "Customer banking requests with individual intents.",
+      "primary": "https://aclanthology.org/2020.acl-main.409/",
+      "reason": "Seventy-seven native classes exceed signed range.",
+      "screening_state": "excluded_ontology",
+      "status": "excluded_ontology",
+      "venue": "ACL",
+      "year": 2020
+    },
+    "bioasq_yes_no": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://bioasq.org/participate/challenges",
+      "document_family": "pubmed_bioasq",
+      "language": "English cohort only",
+      "parent_corpus": "Yes/no subset of biomedical question answering with published answer type and PubMed evidence.",
+      "primary": "https://bioasq.org/",
+      "reason": "Pin a primary released train year, audit reused questions and PubMed document IDs, and verify 512 eligible yes/no questions.",
+      "screening_state": "unverified",
+      "status": "unverified",
+      "venue": "Author challenge",
+      "year": 2013
+    },
+    "biomed_mednli": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://physionet.org/content/mednli/1.0.0/",
+      "document_family": "mimic_iii_mednli",
+      "language": "English cohort only",
+      "parent_corpus": "Clinical notes from MIMIC-III with three native NLI labels. Different from public medical exams.",
+      "primary": "https://aclanthology.org/D18-1187/",
+      "reason": "Credentialed access rather than freely downloadable corpus; no use of credentials or assumption of access.",
+      "screening_state": "access_hold",
+      "status": "access_hold",
+      "venue": "EMNLP",
+      "year": 2018
+    },
+    "birdqa": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://cdn.aaai.org/ojs/21430/21430-13-25443-1-2-20220628.pdf",
+      "document_family": "riddle_website_collection",
+      "language": "English cohort only",
+      "parent_corpus": "English/Chinese riddles aligned with native choice app adaptations. English-only split to be verified.",
+      "primary": "https://arxiv.org/abs/2109.11087",
+      "reason": "RiddleSense parent sites and migration may overlap, and English-only native train split count unresolved.",
+      "screening_state": "unverified",
+      "status": "unverified",
+      "venue": "AAAI",
+      "year": 2022
+    },
+    "brain_teaser": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/Columbian/BrainTeaser",
+      "document_family": "lateral_riddle_collections",
+      "language": "English cohort only",
+      "parent_corpus": "Lateral-thinking puzzles and adversarial variants grouped by original puzzle. Sentence/word subsets share challenge protocol.",
+      "primary": "https://aclanthology.org/2024.semeval-1.1/",
+      "reason": "Public riddles may overlap RiddleSense parent sites. Need base-puzzle count after grouping and train-only minimum.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "SemEval",
+      "year": 2024
+    },
+    "casehold": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/reglab/casehold",
+      "document_family": "us_harvard_caselaw_access",
+      "explicit_license_evidence": "CC BY 4.0 for the LexGLUE converted data",
+      "language": "English cohort only",
+      "parent_corpus": "Court judicial opinions from Harvard Caselaw Access Project. Candidate choices come from holdings. LexGLUE uses one split variant of same corpus.",
+      "primary": "https://dho.stanford.edu/wp-content/uploads/CaseHOLD.pdf",
+      "reason": "Mirror offers full prompt and choices, but no original citing opinion docket/document IDs. Do not claim complete doc grouping.",
+      "screening_state": "needs_original_ids",
+      "status": "needs_original_ids",
+      "venue": "ICAIL",
+      "year": 2021
+    },
+    "cbt": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://research.facebook.com/downloads/babi/",
+      "document_family": "gutenberg_cbt",
+      "language": "English cohort only",
+      "parent_corpus": "Children's Book Test uses Project Gutenberg books and native ten-way word selection.",
+      "primary": "https://arxiv.org/abs/1511.02301",
+      "reason": "Potential Gutenberg shared texts with NarrativeQA and QuAIL fiction; need upstream book list and heldout book split, not just 10-option rows.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "ICLR",
+      "year": 2016
+    },
+    "civil_comments": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://wilds.stanford.edu/datasets/",
+      "document_family": "civil_comments_platform",
+      "language": "English cohort only",
+      "parent_corpus": "Civil Comments platform public comments, binary toxicity under published WILDS threshold and subgroup benchmark.",
+      "primary": "https://proceedings.mlr.press/v139/koh21a.html",
+      "reason": "Need WILDS split reproduction, comment/article group mapping, and separation from Jigsaw Civil Comments remixes.",
+      "screening_state": "unverified",
+      "status": "unverified",
+      "venue": "ICML",
+      "year": 2021
+    },
+    "climate_fever": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://www.sustainablefinance.uzh.ch/en/research/climate-fever.html",
+      "document_family": "wikipedia",
+      "language": "English cohort only",
+      "parent_corpus": "Climate claims annotated against English Wikipedia, in style of FEVER.",
+      "primary": "https://arxiv.org/abs/2012.00614",
+      "reason": "No official train split confirmed and shared historical Wikipedia collection risk.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "NeurIPS workshop",
+      "year": 2020
+    },
+    "climatebert_sentiment": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://huggingface.co/datasets/climatebert/climate_sentiment",
+      "document_family": "climate_corporate_reports",
+      "language": "English cohort only",
+      "parent_corpus": "Corporate annual reports and conference communication use a published climate sentiment taxonomy.",
+      "primary": "https://arxiv.org/abs/2110.12010",
+      "reason": "Need original document IDs, exact train and held-out sizes, and copyright/benchmark separation.",
+      "screening_state": "unverified",
+      "status": "unverified",
+      "venue": "Author dataset",
+      "year": 2022
+    },
+    "clinc150": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/clinc/oos-eval",
+      "document_family": "clinc_oos",
+      "language": "English cohort only",
+      "parent_corpus": "Crowd-authored user requests in 150 intents and out-of-scope class.",
+      "primary": "https://aclanthology.org/D19-1131/",
+      "reason": "No 2–10-way original intent measure. The domain ontology and task would need separate approval.",
+      "screening_state": "excluded_ontology",
+      "status": "excluded_ontology",
+      "venue": "EMNLP-IJCNLP",
+      "year": 2019
+    },
+    "cmu_mosei": {
+      "approved_prospective_family": false,
+      "data_manifest": "https://multicomp.cs.cmu.edu/resources/cmu-mosei-dataset/",
+      "document_family": "cmu_mosi_mosei_video",
+      "parent_corpus": "YouTube monologue transcripts with assigned sentiment",
+      "primary": "https://aclanthology.org/P18-1208/",
+      "status": "unverified_for_eligibility",
+      "title": "cmu_mosei"
+    },
+    "codah": {
+      "approved_prospective_family": false,
+      "audited_pools": [
+        {
+          "audit_sha256": "42d3150881a78e5a2a97734f21cfdfee47455042222b78e5c9e95a5013a10785",
+          "blind_sha256": "bc67383b32b990a3b8e1d64bc0026d700994ff882bd72c32865f38bb3082728f",
+          "contextual_template_stem_collisions": {},
+          "draft_panel_documents": 512,
+          "draft_panel_id_sha256": "e06b8f16e343bdadf927b259ce97f945028c5907f2a86923f410552d74379405",
+          "draft_panel_size": 512,
+          "eligible": 1602,
+          "eligible_documents": 1602,
+          "excluded_ids_sha256": "9cfa0b18755619cbb6cfa390f3edcb13b9e5f581c3c69e764370dd491a465eae",
+          "excluded_invalid_train": 1,
+          "filters": {
+            "same_normalized_item_or_option_permutation": 4,
+            "stem_key_exact": 57,
+            "stem_key_near": 8
+          },
+          "full_train_ids_sha256": "2b7781a3106ccaf30a6c470cf600ce00c7ff5cc055d55af5339751057e486baa",
+          "gold_key_sha256": "0336086c8bdedaafce5ef957dbdf8e49b87273aeb5d6bcb3325562265996524c",
+          "overlap_sources": {
+            "held_out/codah/test": 33,
+            "held_out/codah/validation": 35,
+            "public_reference/hellaswag/test": 1,
+            "public_reference/hellaswag/train": 5,
+            "public_reference/hellaswag/validation": 3,
+            "same_source": 2
+          },
+          "provenance": {
+            "backbone_pretraining_exposure": "unknown",
+            "data_manifest": "https://github.com/Websail-NU/CODAH",
+            "document_family": "codah_adversarial",
+            "language": "English cohort only",
+            "parent_corpus": "New adversarially authored commonsense sentence-completion items. Its paper uses SWAG fine-tuned models as adversaries, which is documented lineage exposure even when texts differ.",
+            "primary": "https://aclanthology.org/W19-2008/",
+            "reason": "Only fold zero audited as one complete published fold. Test folds are alternative views of the same overall corpus.",
+            "status": "lineage_hold",
+            "venue": "RepL4NLP",
+            "year": 2019
+          },
+          "provisional_counts_only": true,
+          "quarantined": 62,
+          "raw_split_counts": {
+            "test": 555,
+            "train": 1665,
+            "validation": 556
+          },
+          "reference_scope": "see audit receipt",
+          "upstream": {
+            "card_language": [
+              "en"
+            ],
+            "configs": [
+              "fold_0"
+            ],
+            "data_revision": "4b0e0e7f33b3ae8cd8e69bcdfa09af9611d8f3bd",
+            "license": "odc-by",
+            "manifest": [
+              {
+                "config": "fold_0",
+                "path": "fold_0/test-00000-of-00001.parquet",
+                "split": "test"
+              },
+              {
+                "config": "fold_0",
+                "path": "fold_0/train-00000-of-00001.parquet",
+                "split": "train"
+              },
+              {
+                "config": "fold_0",
+                "path": "fold_0/validation-00000-of-00001.parquet",
+                "split": "validation"
+              }
+            ],
+            "name": "codah",
+            "repo": "jaredfern/codah",
+            "requested_repo": "jaredfern/codah",
+            "role": "candidate",
+            "source_is_conversion": false,
+            "upstream_revision": "4b0e0e7f33b3ae8cd8e69bcdfa09af9611d8f3bd"
+          },
+          "valid_full_train": 1664
+        }
+      ],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/Websail-NU/CODAH",
+      "document_family": "codah_adversarial",
+      "language": "English cohort only",
+      "parent_corpus": "New adversarially authored commonsense sentence-completion items. Its paper uses SWAG fine-tuned models as adversaries, which is documented lineage exposure even when texts differ.",
+      "primary": "https://aclanthology.org/W19-2008/",
+      "reason": "Only fold zero audited as one complete published fold. Test folds are alternative views of the same overall corpus.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "RepL4NLP",
+      "year": 2019
+    },
+    "cola": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://nyu-mll.github.io/CoLA/",
+      "document_family": "cola_23_linguistics_publications",
+      "language": "English cohort only",
+      "parent_corpus": "Grammatical acceptability examples from 23 linguistics publications admitting binary ontology. Group by source publication and author example pair when possible.",
+      "primary": "https://aclanthology.org/Q19-1040/",
+      "reason": "GLUE parquet drops the original source ID. Primary CoLA archive can restore it.",
+      "screening_state": "needs_original_ids",
+      "status": "needs_original_ids",
+      "venue": "TACL",
+      "year": 2019
+    },
+    "cola_primary": {
+      "approved_prospective_family": false,
+      "audited_pools": [
+        {
+          "audit_sha256": "42d3150881a78e5a2a97734f21cfdfee47455042222b78e5c9e95a5013a10785",
+          "blind_sha256": "949999de3d1b6aa309df7ab4670d8a569a034a71a237096217e5c56dadbe3548",
+          "contextual_template_stem_collisions": {},
+          "draft_panel_documents": 17,
+          "draft_panel_id_sha256": "61ce377725808d18c37f4d2b9d25d236c262071b84eef439f5700370f131856d",
+          "draft_panel_size": 512,
+          "eligible": 8477,
+          "eligible_documents": 17,
+          "excluded_ids_sha256": "6471d908a28a7f0043d814b857d936a315ac0ef7aa2648ce6aacb2b54378a577",
+          "excluded_invalid_train": 0,
+          "filters": {
+            "same_normalized_item_or_option_permutation": 59,
+            "stem_key_exact": 21,
+            "stem_key_near": 11
+          },
+          "full_train_ids_sha256": "a441d359cf3750d168a3dda20dfbcc5dd47c38e6e8434ad9c89ce3ffd979cad5",
+          "gold_key_sha256": "e09480f07707c7946255d6058d95f24c4404a69d6da5f2940e52bdf2cf04dd9a",
+          "overlap_sources": {
+            "held_out/cola_primary/test": 12,
+            "held_out/cola_primary/validation": 18,
+            "held_out/mcscript/validation": 1,
+            "public_reference/mnli/train": 3,
+            "same_source": 40
+          },
+          "provenance": {
+            "backbone_pretraining_exposure": "unknown",
+            "data_manifest": "https://nyu-mll.github.io/CoLA/",
+            "document_family": "cola_23_linguistics_publications",
+            "language": "English cohort only",
+            "parent_corpus": "Grammatical acceptability examples from 23 linguistics publications admitting binary ontology. Group by source publication and author example pair when possible.",
+            "primary": "https://aclanthology.org/Q19-1040/",
+            "reason": "Author ZIP retains original linguistic publication IDs. In-domain heldout shares publications by design. Publication-level grouping and target roster still need review.",
+            "status": "lineage_hold",
+            "venue": "TACL",
+            "year": 2019
+          },
+          "provisional_counts_only": true,
+          "quarantined": 74,
+          "raw_split_counts": {
+            "test": 516,
+            "train": 8551,
+            "validation": 527
+          },
+          "reference_scope": "see audit receipt",
+          "upstream": {
+            "archive_url": "https://nyu-mll.github.io/CoLA/cola_public_1.1.zip",
+            "data_revision": "2cf856f46df11c143d38e0cf2f9f34ff2fdb088c521cd859f5c4b9581683278b",
+            "manifest": [
+              {
+                "config": "original",
+                "count": 8551,
+                "local_path": "cola/2cf856f46df11c143d38e0cf2f9f34ff2fdb088c521cd859f5c4b9581683278b/train.parquet",
+                "path": "train.parquet",
+                "sha256": "15e416996ce8273aa3c57198ffab730e8f3f71ddad9db206a87a0cc11d848797",
+                "size": 248682,
+                "split": "train"
+              },
+              {
+                "config": "original",
+                "count": 527,
+                "local_path": "cola/2cf856f46df11c143d38e0cf2f9f34ff2fdb088c521cd859f5c4b9581683278b/validation.parquet",
+                "path": "validation.parquet",
+                "sha256": "7c89071df345ab40e9da4f184413714ccd3c062a811bebf16aba8e1499d9d5c9",
+                "size": 20385,
+                "split": "validation"
+              },
+              {
+                "config": "original",
+                "count": 516,
+                "local_path": "cola/2cf856f46df11c143d38e0cf2f9f34ff2fdb088c521cd859f5c4b9581683278b/test.parquet",
+                "path": "test.parquet",
+                "sha256": "93d5485327c19abf965b7c2d7fd3f5aaa7d60bc692ce605992e6e0db3881d3bb",
+                "size": 17983,
+                "split": "test"
+              }
+            ],
+            "role": "candidate",
+            "source_is_conversion": false,
+            "upstream_revision": "2cf856f46df11c143d38e0cf2f9f34ff2fdb088c521cd859f5c4b9581683278b"
+          },
+          "valid_full_train": 8551
+        }
+      ],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://nyu-mll.github.io/CoLA/",
+      "document_family": "cola_23_linguistics_publications",
+      "language": "English cohort only",
+      "parent_corpus": "Grammatical acceptability examples from 23 linguistics publications admitting binary ontology. Group by source publication and author example pair when possible.",
+      "primary": "https://aclanthology.org/Q19-1040/",
+      "reason": "Author ZIP retains original linguistic publication IDs. In-domain heldout shares publications by design. Publication-level grouping and target roster still need review.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "TACL",
+      "year": 2019
+    },
+    "contract_cuad": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/TheAtticusProject/cuad",
+      "document_family": "sec_commercial_contracts",
+      "language": "English cohort only",
+      "parent_corpus": "Contracts with attorney-annotated extraction spans over 41 categories.",
+      "primary": "https://arxiv.org/abs/2103.06268",
+      "reason": "Native task is extraction and shares SEC commercial filing provenance risk with other contracts.",
+      "screening_state": "excluded_ontology",
+      "status": "excluded_ontology",
+      "venue": "NeurIPS Datasets and Benchmarks",
+      "year": 2021
+    },
+    "contract_nli": {
+      "approved_prospective_family": false,
+      "audited_pools": [
+        {
+          "audit_sha256": "42d3150881a78e5a2a97734f21cfdfee47455042222b78e5c9e95a5013a10785",
+          "blind_sha256": "15c0ef9c4f9f94f18961a75cd7cebe2f45d4cf0e2e46be30a4ab90a664286b1a",
+          "contextual_template_stem_collisions": {
+            "held_out/contract_nli/test": 6819,
+            "held_out/contract_nli/validation": 6819
+          },
+          "draft_panel_documents": 512,
+          "draft_panel_id_sha256": "e958d3b74a06b0cacae13b8a52c6624388521a2c7f699343ac7dbfd2d97b150e",
+          "draft_panel_size": 512,
+          "eligible": 5699,
+          "eligible_documents": 3243,
+          "excluded_ids_sha256": "bc7fff31907abe0ee1a6ce941e1604725346d76375fd08af662a2f9589f1bb4e",
+          "excluded_invalid_train": 0,
+          "filters": {
+            "context_key_exact": 115,
+            "context_key_near": 147,
+            "document_group_quarantine": 237,
+            "same_normalized_item_or_option_permutation": 960
+          },
+          "full_train_ids_sha256": "eaafe1d8cebd3e1cb782e5c6788b15120ea9e6da9d4a01f355b77deb6aa52a6c",
+          "gold_key_sha256": "835a3325c20f6e42d4ef2492418155db96a68d4eb5abc34fee0f55d323f5fbb7",
+          "overlap_sources": {
+            "group": 237,
+            "held_out/contract_nli/test": 208,
+            "held_out/contract_nli/validation": 43,
+            "same_source": 883
+          },
+          "provenance": {
+            "backbone_pretraining_exposure": "unknown",
+            "data_manifest": "https://stanfordnlp.github.io/contract-nli/",
+            "document_family": "nda_contractnli",
+            "language": "English cohort only",
+            "parent_corpus": "Annotated non-disclosure agreements. Standard inference hypotheses are three-way. Parent is NDA contract, not a specific pair of text fields.",
+            "primary": "https://aclanthology.org/2021.findings-emnlp.164/",
+            "reason": "Converted passage rows may omit full contract IDs. Open evidence URLs and source JSON required to disambiguate old SEC contracts and MAUD.",
+            "status": "needs_original_ids",
+            "venue": "Findings EMNLP",
+            "year": 2021
+          },
+          "provisional_counts_only": true,
+          "quarantined": 1120,
+          "raw_split_counts": {
+            "test": 1991,
+            "train": 6819,
+            "validation": 978
+          },
+          "reference_scope": "see audit receipt",
+          "upstream": {
+            "card_language": null,
+            "configs": [
+              "contractnli_a"
+            ],
+            "data_revision": "8fe14d1a5dc3f17a6dcf0d6320137965890a555f",
+            "license": "cc-by-nc-sa-4.0",
+            "manifest": [
+              {
+                "config": "contractnli_a",
+                "path": "contractnli_a/test/0000.parquet",
+                "split": "test"
+              },
+              {
+                "config": "contractnli_a",
+                "path": "contractnli_a/train/0000.parquet",
+                "split": "train"
+              },
+              {
+                "config": "contractnli_a",
+                "path": "contractnli_a/validation/0000.parquet",
+                "split": "validation"
+              }
+            ],
+            "name": "contract_nli",
+            "repo": "kiddothe2b/contract-nli",
+            "requested_repo": "kiddothe2b/contract-nli",
+            "role": "candidate",
+            "source_is_conversion": true,
+            "upstream_revision": "059927b91122a6827e7dbb4f296f6da8f5dcee1c"
+          },
+          "valid_full_train": 6819
+        }
+      ],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://stanfordnlp.github.io/contract-nli/",
+      "document_family": "nda_contractnli",
+      "language": "English cohort only",
+      "parent_corpus": "Annotated non-disclosure agreements. Standard inference hypotheses are three-way. Parent is NDA contract, not a specific pair of text fields.",
+      "primary": "https://aclanthology.org/2021.findings-emnlp.164/",
+      "reason": "Converted passage rows may omit full contract IDs. Open evidence URLs and source JSON required to disambiguate old SEC contracts and MAUD.",
+      "screening_state": "needs_original_ids",
+      "status": "needs_original_ids",
+      "venue": "Findings EMNLP",
+      "year": 2021
+    },
+    "convabuse": {
+      "approved_prospective_family": false,
+      "author_native_draft": {
+        "approved": false,
+        "count": 1223,
+        "document_disjoint_from_author_heldout": true,
+        "full_native_train": 2501,
+        "outcome_labels_in_blind_input": false,
+        "panel": 512,
+        "panel_groups": 512,
+        "verified": true
+      },
+      "data_manifest": "https://github.com/amandacurry/convabuse",
+      "document_family": "convabuse_human_bot_transcripts",
+      "licence_evidence": {
+        "primary": "https://github.com/amandacurry/convabuse/blob/c0a9469f48956e868276c605d499010ea3c7c0d0/LICENSE",
+        "status": "The author archive includes CC BY 4.0. Preserve attribution and the author subset and disclosure scope."
+      },
+      "parent_corpus": "Human utterances to three conversational systems in the wild",
+      "primary": "https://aclanthology.org/2021.emnlp-main.587/",
+      "remaining_checks": "Two publicly released bots count as one family. The draft requires a strict binary majority of all nonmissing annotators; ambiguous votes never supply labels. Aggregate author tables cover an additional unavailable system so their exact denominators are different.",
+      "status": "unverified_for_eligibility",
+      "title": "convabuse"
+    },
+    "copa": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://asgordon.github.io/copa.html",
+      "document_family": "copa_causal_crowd",
+      "language": "English cohort only",
+      "parent_corpus": "Native two-choice causal alternatives. SuperGLUE train partition carries only 400 rows.",
+      "primary": "https://aclanthology.org/L12-1262/",
+      "reason": "Even the nominal train set falls below 512.",
+      "screening_state": "insufficient_train",
+      "status": "insufficient_train",
+      "venue": "LREC",
+      "year": 2012
+    },
+    "coqa": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://stanfordnlp.github.io/coqa/",
+      "document_family": "coqa_mixed_source",
+      "language": "English cohort only",
+      "parent_corpus": "Multi-domain free-answer conversational reading benchmark includes children's stories and other sources.",
+      "primary": "https://aclanthology.org/Q19-1016/",
+      "reason": "No native categorical candidate set for general CoQA.",
+      "screening_state": "excluded_ontology",
+      "status": "excluded_ontology",
+      "venue": "TACL",
+      "year": 2019
+    },
+    "cos_e": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/salesforce/cos-e",
+      "document_family": "commonsenseqa",
+      "language": "English cohort only",
+      "parent_corpus": "Commonsense Explanations augments existing CommonsenseQA question/choice rows with explanations.",
+      "primary": "https://aclanthology.org/P19-1487/",
+      "reason": "CommonsenseQA was a historical source in multiple versions.",
+      "screening_state": "excluded_family",
+      "status": "excluded_family",
+      "venue": "ACL",
+      "year": 2019
+    },
+    "dbpedia_14": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://huggingface.co/datasets/fancyzhx/dbpedia_14",
+      "document_family": "wikipedia",
+      "language": "English cohort only",
+      "parent_corpus": "DBpedia ontology documents derived from Wikipedia leads.",
+      "primary": "https://arxiv.org/abs/1509.01626",
+      "reason": "Fourteen classes exceed range and there is historical Wikipedia exposure.",
+      "screening_state": "excluded_ontology",
+      "status": "excluded_ontology",
+      "venue": "NeurIPS",
+      "year": 2015
+    },
+    "dream": {
+      "approved_prospective_family": false,
+      "audited_pools": [
+        {
+          "audit_sha256": "42d3150881a78e5a2a97734f21cfdfee47455042222b78e5c9e95a5013a10785",
+          "blind_sha256": "406ba7a86e8a9e75b87e65d54bd725bd9448e008d8a0d6fe6adc3e77b70a20f3",
+          "contextual_template_stem_collisions": {
+            "held_out/dream/test": 1279,
+            "held_out/dream/validation": 1295,
+            "held_out/quail/validation": 4,
+            "other_candidate/quail": 10,
+            "public_reference/cosmosqa/test": 6,
+            "public_reference/cosmosqa/train": 52,
+            "public_reference/logiqa/train": 5,
+            "public_reference/medmcqa/validation": 5,
+            "public_reference/mmlu/auxiliary_train": 5,
+            "public_reference/mmlu/test": 5,
+            "public_reference/mmlu_pro/test": 5,
+            "public_reference/obqa/train": 5,
+            "public_reference/obqa/validation": 5,
+            "public_reference/race/test": 9,
+            "public_reference/race/train": 87,
+            "public_reference/race/validation": 11
+          },
+          "draft_panel_documents": 512,
+          "draft_panel_id_sha256": "fd2a58939e4cf0d207b4da64029442db1b54c5da30c0d73fd330c801aeadd008",
+          "draft_panel_size": 512,
+          "eligible": 5960,
+          "eligible_documents": 3789,
+          "excluded_ids_sha256": "800903889a411b3556819e474702137771b07730f9726fa39d005448ffd9bb91",
+          "excluded_invalid_train": 1,
+          "filters": {
+            "context_key_near": 5,
+            "document_group_quarantine": 5,
+            "stem_key_exact": 139,
+            "stem_key_near": 14
+          },
+          "full_train_ids_sha256": "18c77acbf077b55297d5261874561b2a9e630c249ee00112c47364cd93a1a446",
+          "gold_key_sha256": "9f29ad18cb2c5952b65d94572164f6d5f4e52cce8c5fa9216828858593a10186",
+          "overlap_sources": {
+            "group": 5,
+            "held_out/dream/test": 68,
+            "held_out/dream/validation": 55,
+            "held_out/mcscript/test": 2,
+            "held_out/mctest/test": 1,
+            "held_out/mctest/validation": 1,
+            "held_out/mutual/validation": 2,
+            "other_candidate/mcscript": 2,
+            "other_candidate/mctest": 2,
+            "other_candidate/mutual": 3,
+            "public_reference/cosmosqa/train": 2,
+            "public_reference/logiqa/train": 1,
+            "public_reference/mmlu/test": 3,
+            "public_reference/mmlu_pro/test": 2,
+            "public_reference/mnli/train": 2,
+            "public_reference/race/test": 8,
+            "public_reference/race/train": 23,
+            "public_reference/race/validation": 9
+          },
+          "provenance": {
+            "backbone_pretraining_exposure": "unknown",
+            "data_manifest": "https://dataset.org/dream/",
+            "document_family": "chinese_english_exam_family",
+            "language": "English cohort only",
+            "parent_corpus": "English as a foreign language examinations for Chinese students; audio-dialogue orientation does not prove disjoint source collections from RACE.",
+            "primary": "https://aclanthology.org/Q19-1014/",
+            "reason": "Differs in annotation from RACE and MuTual but exact original exam manifests are unavailable.",
+            "status": "lineage_hold",
+            "venue": "TACL",
+            "year": 2019
+          },
+          "provisional_counts_only": true,
+          "quarantined": 155,
+          "raw_split_counts": {
+            "test": 2041,
+            "train": 6116,
+            "validation": 2040
+          },
+          "reference_scope": "see audit receipt",
+          "upstream": {
+            "card_language": [
+              "en"
+            ],
+            "configs": [
+              "plain_text"
+            ],
+            "data_revision": "ca4c45feaf089ecfc37579eb2c594375f70dbfd5",
+            "license": [
+              "unknown"
+            ],
+            "manifest": [
+              {
+                "config": "plain_text",
+                "path": "plain_text/test/0000.parquet",
+                "split": "test"
+              },
+              {
+                "config": "plain_text",
+                "path": "plain_text/train/0000.parquet",
+                "split": "train"
+              },
+              {
+                "config": "plain_text",
+                "path": "plain_text/validation/0000.parquet",
+                "split": "validation"
+              }
+            ],
+            "name": "dream",
+            "repo": "dataset-org/dream",
+            "requested_repo": "dataset-org/dream",
+            "role": "candidate",
+            "source_is_conversion": true,
+            "upstream_revision": "78b128b6aa3ac08913a19a3c71064bf23206bdf6"
+          },
+          "valid_full_train": 6115
+        }
+      ],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://dataset.org/dream/",
+      "document_family": "chinese_english_exam_family",
+      "language": "English cohort only",
+      "parent_corpus": "English as a foreign language examinations for Chinese students; audio-dialogue orientation does not prove disjoint source collections from RACE.",
+      "primary": "https://aclanthology.org/Q19-1014/",
+      "reason": "Differs in annotation from RACE and MuTual but exact original exam manifests are unavailable.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "TACL",
+      "year": 2019
+    },
+    "drop": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://allenai.org/data/drop",
+      "document_family": "wikipedia",
+      "language": "English cohort only",
+      "parent_corpus": "Wikipedia passages with arithmetic or extractive responses.",
+      "primary": "https://aclanthology.org/N19-1246/",
+      "reason": "No native categorical candidate set.",
+      "screening_state": "excluded_ontology",
+      "status": "excluded_ontology",
+      "venue": "NAACL",
+      "year": 2019
+    },
+    "emotion": {
+      "approved_prospective_family": false,
+      "audited_pools": [
+        {
+          "audit_sha256": "42d3150881a78e5a2a97734f21cfdfee47455042222b78e5c9e95a5013a10785",
+          "blind_sha256": "7894018bc2710fd33d267d49f8d02a35baa05e229b52d1128c072f719837ffb6",
+          "contextual_template_stem_collisions": {},
+          "draft_panel_documents": 512,
+          "draft_panel_id_sha256": "9a665815bda1d10f721e787366daa4d1e203fca0ea340953c3934fae561827e7",
+          "draft_panel_size": 512,
+          "eligible": 15950,
+          "eligible_documents": 15950,
+          "excluded_ids_sha256": "6f7d7345f3e0bb65801661fe81cf403ef6cae33ce7f3760291aa128a2d50c8f7",
+          "excluded_invalid_train": 0,
+          "filters": {
+            "same_normalized_item_or_option_permutation": 47,
+            "stem_key_exact": 16,
+            "stem_key_near": 3
+          },
+          "full_train_ids_sha256": "ff69c8041b072f01e0f5f9a76659bb137a9947879f13dabab3b4ca72aeb3c859",
+          "gold_key_sha256": "0ca9252014ff99896754f22e7e96dcca5c74d0b76436f1bcc4906312113f1fc6",
+          "overlap_sources": {
+            "held_out/emotion/test": 13,
+            "held_out/emotion/validation": 6,
+            "same_source": 31
+          },
+          "provenance": {
+            "backbone_pretraining_exposure": "unknown",
+            "data_manifest": "https://huggingface.co/datasets/dair-ai/emotion",
+            "document_family": "twitter_saravia_emotion",
+            "language": "English cohort only",
+            "parent_corpus": "Hashtag-collected Twitter emotion corpus with six labels. Mirror is a specific split; original source paper genealogy and exposure relationship with SemEval/TweetEval require review.",
+            "primary": "https://aclanthology.org/2020.emnlp-main.692/",
+            "reason": "Raw posts elsewhere are reused through tweet benchmark remixes. No original tweet IDs in parquet.",
+            "status": "lineage_hold",
+            "venue": "EMNLP",
+            "year": 2020
+          },
+          "provisional_counts_only": true,
+          "quarantined": 50,
+          "raw_split_counts": {
+            "test": 2000,
+            "train": 16000,
+            "validation": 2000
+          },
+          "reference_scope": "see audit receipt",
+          "upstream": {
+            "card_language": [
+              "en"
+            ],
+            "configs": [
+              "split"
+            ],
+            "data_revision": "cab853a1dbdf4c42c2b3ef2173804746df8825fe",
+            "license": [
+              "other"
+            ],
+            "manifest": [
+              {
+                "config": "split",
+                "path": "split/test-00000-of-00001.parquet",
+                "split": "test"
+              },
+              {
+                "config": "split",
+                "path": "split/train-00000-of-00001.parquet",
+                "split": "train"
+              },
+              {
+                "config": "split",
+                "path": "split/validation-00000-of-00001.parquet",
+                "split": "validation"
+              }
+            ],
+            "name": "emotion",
+            "repo": "dair-ai/emotion",
+            "requested_repo": "dair-ai/emotion",
+            "role": "candidate",
+            "source_is_conversion": false,
+            "upstream_revision": "cab853a1dbdf4c42c2b3ef2173804746df8825fe"
+          },
+          "valid_full_train": 16000
+        }
+      ],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://huggingface.co/datasets/dair-ai/emotion",
+      "document_family": "twitter_saravia_emotion",
+      "language": "English cohort only",
+      "parent_corpus": "Hashtag-collected Twitter emotion corpus with six labels. Mirror is a specific split; original source paper genealogy and exposure relationship with SemEval/TweetEval require review.",
+      "primary": "https://aclanthology.org/2020.emnlp-main.692/",
+      "reason": "Raw posts elsewhere are reused through tweet benchmark remixes. No original tweet IDs in parquet.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "EMNLP",
+      "year": 2020
+    },
+    "enron_spam": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "http://www2.aueb.gr/users/ion/data/enron-spam/",
+      "document_family": "enron_emails_plus_spam",
+      "language": "English cohort only",
+      "parent_corpus": "Binary labels from Enron mail directories plus spam corpora, with grouping by email thread/file.",
+      "primary": "http://www2.aueb.gr/users/ion/data/enron-spam/",
+      "reason": "Mirrors use distinct splits. Need full publication-aligned partition and licensing before counting.",
+      "screening_state": "unverified",
+      "status": "unverified",
+      "venue": "CEAS",
+      "year": 2006
+    },
+    "evidence_inference": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://evidence-inference.ebm-nlp.com/",
+      "document_family": "clinical_trials_fulltext",
+      "language": "English cohort only",
+      "parent_corpus": "Medical evidence inference over randomized controlled trial articles using three inferred effect labels.",
+      "primary": "https://aclanthology.org/N19-1371/",
+      "reason": "Pin original split and compare shared articles with biomedical cohorts before counting independent families.",
+      "screening_state": "unverified",
+      "status": "unverified",
+      "venue": "NAACL",
+      "year": 2019
+    },
+    "fakenewsnet": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/KaiDMML/FakeNewsNet",
+      "document_family": "politifact_liar",
+      "language": "English cohort only",
+      "parent_corpus": "PolitiFact and GossipCop fact-check collections, dataset reconstruction depends on external scraped sources.",
+      "primary": "https://doi.org/10.1089/big.2020.0062",
+      "reason": "Shares a published parent with LIAR and may require external downloads beyond stable full release.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "Big Data",
+      "year": 2020
+    },
+    "fever": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://fever.ai/dataset/fever.html",
+      "document_family": "wikipedia",
+      "language": "English cohort only",
+      "parent_corpus": "Claims generated from and checked against English Wikipedia. Related FEVER datasets may reuse a parent dump.",
+      "primary": "https://aclanthology.org/N18-1074/",
+      "reason": "Historical SQuAD, BoolQ, WikiText and other QA panels also use Wikipedia. Need page-level and snapshot segregation to claim family independence.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "NAACL",
+      "year": 2018
+    },
+    "financial_phrasebank": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://huggingface.co/datasets/takala/financial_phrasebank",
+      "document_family": "financial_news_phrasebank",
+      "language": "English cohort only",
+      "parent_corpus": "Three classes on financial news sentences. Four agreement groups are nested views of the same corpus.",
+      "primary": "https://doi.org/10.1002/asi.23062",
+      "reason": "Release exposes agreement-config all rows as train without a native independent test. Hold until the original partition rule is resolved.",
+      "screening_state": "no_native_train",
+      "status": "no_native_train",
+      "venue": "JASIST",
+      "year": 2014
+    },
+    "fnc1": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/FakeNewsChallenge/fnc-1",
+      "document_family": "emergent_financial_news_claims",
+      "language": "English cohort only",
+      "parent_corpus": "Emergent rumor/news headline pairs with four-way stance, fit split grouped on article body. Potential parent Reuters overlaps historical AG News.",
+      "primary": "https://www.fakenewschallenge.org/",
+      "reason": "Need source/body isolation and version-pinned native CSV receipts.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "FNC challenge",
+      "year": 2017
+    },
+    "folio": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/Yale-LILY/FOLIO",
+      "document_family": "folio_english_logic",
+      "language": "English cohort only",
+      "parent_corpus": "Natural language first-order logical reasoning with native true/false/unknown. Author-constructed premises with grouped story IDs.",
+      "primary": "https://arxiv.org/abs/2209.00840",
+      "reason": "Hub artifact requests 401 unauthenticated; primary Git is a potential alternative. Counts and source IDs pending.",
+      "screening_state": "acquire_primary",
+      "status": "acquire_primary",
+      "venue": "EMNLP",
+      "year": 2024
+    },
+    "go_emotions": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/google-research/google-research/tree/master/goemotions",
+      "document_family": "reddit_goemotions",
+      "language": "English cohort only",
+      "parent_corpus": "Reddit comments with 27 emotion types plus neutral, frequently multi-label. Official coarse categories can be investigated as a distinct protocol choice.",
+      "primary": "https://aclanthology.org/2020.acl-main.372/",
+      "reason": "Exceeds ten choices under native ontology. Post hoc single-label coarsening not approved.",
+      "screening_state": "excluded_ontology",
+      "status": "excluded_ontology",
+      "venue": "ACL",
+      "year": 2020
+    },
+    "hover": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://hover-nlp.github.io/",
+      "document_family": "wikipedia",
+      "language": "English cohort only",
+      "parent_corpus": "Multi-hop support chains use English Wikipedia pages; heldout dataset relationships overlap the Wikipedia family.",
+      "primary": "https://arxiv.org/abs/2011.03088",
+      "reason": "Shared document collection risk, never count in addition to another unresolved Wikipedia source.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "Findings EMNLP",
+      "year": 2020
+    },
+    "imdb": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://ai.stanford.edu/~amaas/data/sentiment/",
+      "document_family": "imdb_user_reviews",
+      "language": "English cohort only",
+      "parent_corpus": "Stanford Large Movie Review Dataset drawn from IMDb, split on movie so exact native original review paths preserve movie structure.",
+      "primary": "https://aclanthology.org/P11-1015/",
+      "reason": "Parquet preserves reviews and labels but discards official file IDs and movie grouping. Content keys suffice to identify exact+near overlap, not to restore original grouping.",
+      "screening_state": "needs_original_ids",
+      "status": "needs_original_ids",
+      "venue": "ACL",
+      "year": 2011
+    },
+    "liar": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://www.cs.ucsb.edu/~william/data/liar_dataset.zip",
+      "document_family": "politifact_liar",
+      "language": "English cohort only",
+      "parent_corpus": "PolitiFact fact-checked claims with six published truth labels. Aggregate fact-check corpora can include the same PolitiFact review IDs.",
+      "primary": "https://aclanthology.org/P17-2067/",
+      "reason": "Downloaded UKPLab mirror is binary and explicitly excluded as a substitute. Original six-way package pending.",
+      "screening_state": "needs_original_ids",
+      "status": "needs_original_ids",
+      "venue": "ACL",
+      "year": 2017
+    },
+    "liar_plus": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/Tariq60/LIAR-PLUS",
+      "document_family": "politifact_liar",
+      "language": "English cohort only",
+      "parent_corpus": "Same original LIAR claims with extracted fact-check justifications.",
+      "primary": "https://arxiv.org/abs/1806.01383",
+      "reason": "No additional independent family.",
+      "screening_state": "duplicate_candidate_family",
+      "status": "duplicate_candidate_family",
+      "venue": "Workshop",
+      "year": 2018
+    },
+    "liar_primary": {
+      "approved_prospective_family": false,
+      "audited_pools": [
+        {
+          "audit_sha256": "42d3150881a78e5a2a97734f21cfdfee47455042222b78e5c9e95a5013a10785",
+          "blind_sha256": "1feb6b8e67dc3d33921546fe2a92991fa270b9391b3b1570570a69317c3a6acc",
+          "contextual_template_stem_collisions": {},
+          "draft_panel_documents": 512,
+          "draft_panel_id_sha256": "60599f86f8b28eb302b9bff1633129964bcbd1d069c6ea5ce0b4b492a46771d6",
+          "draft_panel_size": 512,
+          "eligible": 10236,
+          "eligible_documents": 10236,
+          "excluded_ids_sha256": "e72cfb05b1db726deaccc16c2247082d13f20facf13111cb72d5bcac8edb47e3",
+          "excluded_invalid_train": 0,
+          "filters": {
+            "same_normalized_item_or_option_permutation": 32,
+            "stem_key_exact": 8,
+            "stem_key_near": 1
+          },
+          "full_train_ids_sha256": "d61d4d9919bf22ce18048ae9a210bbe7110ed2850d3baa85c5dcc6ae6d9a0130",
+          "gold_key_sha256": "562c0618390b190b0e63e8d3088e5925fdf4ad21bb9fabb4b5cec07811736635",
+          "overlap_sources": {
+            "held_out/liar_primary/test": 7,
+            "held_out/liar_primary/validation": 6,
+            "same_source": 20
+          },
+          "provenance": {
+            "backbone_pretraining_exposure": "unknown",
+            "data_manifest": "https://www.cs.ucsb.edu/~william/data/liar_dataset.zip",
+            "document_family": "politifact_liar",
+            "language": "English cohort only",
+            "parent_corpus": "PolitiFact fact-checked claims with six published truth labels. Aggregate fact-check corpora can include the same PolitiFact review IDs.",
+            "primary": "https://aclanthology.org/P17-2067/",
+            "reason": "Author ZIP with native PolitiFact IDs and the full six-label training ontology. UKPLab binary mirror omitted.",
+            "status": "candidate",
+            "venue": "ACL",
+            "year": 2017
+          },
+          "provisional_counts_only": true,
+          "quarantined": 33,
+          "raw_split_counts": {
+            "test": 1283,
+            "train": 10269,
+            "validation": 1284
+          },
+          "reference_scope": "see audit receipt",
+          "upstream": {
+            "archive_url": "https://www.cs.ucsb.edu/~william/data/liar_dataset.zip",
+            "data_revision": "611c1addad919743dde15822b87a60bfb760d8f85597f25289e34621800654c7",
+            "manifest": [
+              {
+                "config": "original",
+                "count": 10269,
+                "local_path": "liar/611c1addad919743dde15822b87a60bfb760d8f85597f25289e34621800654c7/train.parquet",
+                "path": "train.parquet",
+                "sha256": "67139d76ab176d0fdfed7d0549ef90d7258759cc3feab34556d401f2560b63be",
+                "size": 809260,
+                "split": "train"
+              },
+              {
+                "config": "original",
+                "count": 1284,
+                "local_path": "liar/611c1addad919743dde15822b87a60bfb760d8f85597f25289e34621800654c7/validation.parquet",
+                "path": "validation.parquet",
+                "sha256": "aa7b6741d28fa747052891e5f5374ef8b5c8138d51ac2d8c70e04edce4927de0",
+                "size": 103599,
+                "split": "validation"
+              },
+              {
+                "config": "original",
+                "count": 1283,
+                "local_path": "liar/611c1addad919743dde15822b87a60bfb760d8f85597f25289e34621800654c7/test.parquet",
+                "path": "test.parquet",
+                "sha256": "6c8c8d8bf68db25b1c681a7c6d130e8a149cd1d699790d9394b9c54eb293a519",
+                "size": 102853,
+                "split": "test"
+              }
+            ],
+            "role": "candidate",
+            "source_is_conversion": false,
+            "upstream_revision": "611c1addad919743dde15822b87a60bfb760d8f85597f25289e34621800654c7"
+          },
+          "valid_full_train": 10269
+        }
+      ],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://www.cs.ucsb.edu/~william/data/liar_dataset.zip",
+      "document_family": "politifact_liar",
+      "language": "English cohort only",
+      "parent_corpus": "PolitiFact fact-checked claims with six published truth labels. Aggregate fact-check corpora can include the same PolitiFact review IDs.",
+      "primary": "https://aclanthology.org/P17-2067/",
+      "reason": "Author ZIP with native PolitiFact IDs and the full six-label training ontology. UKPLab binary mirror omitted.",
+      "screening_state": "public_pool_screen_pass_pending_archive_and_panel",
+      "status": "candidate",
+      "venue": "ACL",
+      "year": 2017
+    },
+    "massive": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/alexa/massive",
+      "document_family": "slurp_massive",
+      "language": "English cohort only",
+      "parent_corpus": "SLURP voice-assistant intent utterances translated to many languages, including the English source.",
+      "primary": "https://arxiv.org/abs/2204.08582",
+      "reason": "Native task has 60 intents and 18 domains. All translations count once.",
+      "screening_state": "excluded_ontology",
+      "status": "excluded_ontology",
+      "venue": "Author release",
+      "year": 2022
+    },
+    "math_qa": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://math-qa.github.io/math-QA/",
+      "document_family": "aqua_rat",
+      "language": "English cohort only",
+      "parent_corpus": "Direct AQuA-RAT reannotation with operation programs.",
+      "primary": "https://aclanthology.org/N19-1245/",
+      "reason": "AQuA-RAT is historical V4 and V6; reannotations remain one family.",
+      "screening_state": "excluded_family",
+      "status": "excluded_family",
+      "venue": "NAACL",
+      "year": 2019
+    },
+    "maud": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://www.atticusprojectai.org/maud",
+      "document_family": "sec_merger_agreements",
+      "language": "English cohort only",
+      "parent_corpus": "Expert-annotated merger agreements and deal-point study. One group per contract_name. Must prove no shared filings versus other candidate corpora.",
+      "primary": "https://aclanthology.org/2023.emnlp-main.1019/",
+      "reason": "This mirror has gold answer categories per row but no gold-blind published prompt-to-choice map. Pull official deal point ontology before export.",
+      "screening_state": "needs_ontology",
+      "status": "needs_ontology",
+      "venue": "EMNLP",
+      "year": 2023
+    },
+    "mcscript": {
+      "approved_prospective_family": false,
+      "audited_pools": [
+        {
+          "audit_sha256": "42d3150881a78e5a2a97734f21cfdfee47455042222b78e5c9e95a5013a10785",
+          "blind_sha256": "cf8f94b863115e211e3a980a26d16d7a5c0d0f252c3003aed91d4bc0e9bca72c",
+          "contextual_template_stem_collisions": {
+            "held_out/mcscript/test": 207,
+            "held_out/mcscript/validation": 106,
+            "other_candidate/dream": 1,
+            "other_candidate/mctest": 10
+          },
+          "draft_panel_documents": 512,
+          "draft_panel_id_sha256": "85b57e4136e3ec6fbf87b28800462d9b915f0fa8fce2b7b8e99b8553e83d9f69",
+          "draft_panel_size": 512,
+          "eligible": 14068,
+          "eligible_documents": 2495,
+          "excluded_ids_sha256": "7130e55a761ea925e2d574157cbfc21573a5d909dd94b49bd0b37963c0e637df",
+          "excluded_invalid_train": 0,
+          "filters": {
+            "stem_key_exact": 121,
+            "stem_key_near": 1
+          },
+          "full_train_ids_sha256": "6fd65823c437afbc1173eb6ba0784a495283b8c31e99565c55f3736c3c506945",
+          "gold_key_sha256": "302ed9899e051c80e51c9dfe4d19221b46de9a6e40f1dc76b28c7be4dedee855",
+          "overlap_sources": {
+            "held_out/dream/test": 2,
+            "held_out/dream/validation": 2,
+            "held_out/mcscript/test": 61,
+            "held_out/mcscript/validation": 44,
+            "held_out/mctest/validation": 1,
+            "other_candidate/dream": 1,
+            "other_candidate/mctest": 3,
+            "other_candidate/quail": 3,
+            "public_reference/cosmosqa/train": 7,
+            "public_reference/race/test": 1,
+            "public_reference/race/train": 2,
+            "public_reference/social_iqa/train": 1
+          },
+          "provenance": {
+            "backbone_pretraining_exposure": "unknown",
+            "data_manifest": "https://huggingface.co/datasets/tasksource/mcscript2",
+            "document_family": "mcscript_crowd_narratives",
+            "language": "English cohort only",
+            "parent_corpus": "Crowdsourced stories and script knowledge about everyday scenarios. Group MCScript 1.0 and 2.0 conservatively pending joint comparison.",
+            "primary": "https://aclanthology.org/S19-1012/",
+            "reason": "Native two-choice and document-level grouping by release story metadata.",
+            "status": "candidate",
+            "venue": "*SEM",
+            "year": 2019
+          },
+          "provisional_counts_only": true,
+          "quarantined": 122,
+          "raw_split_counts": {
+            "test": 3610,
+            "train": 14190,
+            "validation": 2020
+          },
+          "reference_scope": "see audit receipt",
+          "upstream": {
+            "card_language": null,
+            "configs": [
+              "default"
+            ],
+            "data_revision": "484d515c3022e9b71644c132f9368398e970d966",
+            "license": "other",
+            "manifest": [
+              {
+                "config": "default",
+                "path": "default/test/0000.parquet",
+                "split": "test"
+              },
+              {
+                "config": "default",
+                "path": "default/train/0000.parquet",
+                "split": "train"
+              },
+              {
+                "config": "default",
+                "path": "default/validation/0000.parquet",
+                "split": "validation"
+              }
+            ],
+            "name": "mcscript",
+            "repo": "tasksource/mcscript2",
+            "requested_repo": "tasksource/mcscript2",
+            "role": "candidate",
+            "source_is_conversion": true,
+            "upstream_revision": "b35bd845972580b24ed04b001db2e75f4e2e6854"
+          },
+          "valid_full_train": 14190
+        }
+      ],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://huggingface.co/datasets/tasksource/mcscript2",
+      "document_family": "mcscript_crowd_narratives",
+      "language": "English cohort only",
+      "parent_corpus": "Crowdsourced stories and script knowledge about everyday scenarios. Group MCScript 1.0 and 2.0 conservatively pending joint comparison.",
+      "primary": "https://aclanthology.org/S19-1012/",
+      "reason": "Native two-choice and document-level grouping by release story metadata.",
+      "screening_state": "public_pool_screen_pass_pending_archive_and_panel",
+      "status": "candidate",
+      "venue": "*SEM",
+      "year": 2019
+    },
+    "mctest": {
+      "approved_prospective_family": false,
+      "audited_pools": [
+        {
+          "audit_sha256": "42d3150881a78e5a2a97734f21cfdfee47455042222b78e5c9e95a5013a10785",
+          "blind_sha256": "e73c4cf794ab591013ca45e49414fedaa0ae0477dea9e7f9cf5c3c7e94a17c13",
+          "contextual_template_stem_collisions": {
+            "held_out/mctest/test": 3,
+            "held_out/mctest/validation": 2
+          },
+          "draft_panel_documents": 370,
+          "draft_panel_id_sha256": "d8ac4bf1d98bf03b7ede99897538611398d37fe3894a50892a6c67d75cc4b566",
+          "draft_panel_size": 512,
+          "eligible": 1466,
+          "eligible_documents": 370,
+          "excluded_ids_sha256": "89b4b41cb6600c2bb59aa50d7877f5d7ee82200814ec0bc462a66998439871b9",
+          "excluded_invalid_train": 0,
+          "filters": {
+            "stem_key_exact": 14
+          },
+          "full_train_ids_sha256": "4b7f08a78791c782f4803bf115905761460caa9bc89635dd79d47db794c733d6",
+          "gold_key_sha256": "f4b6796edeed9348ee3e948d11bd2d0d2c91fb3f6ff437d2743db0ec565a0bbd",
+          "overlap_sources": {
+            "held_out/dream/test": 2,
+            "held_out/mcscript/test": 2,
+            "held_out/mcscript/validation": 1,
+            "held_out/mctest/test": 2,
+            "other_candidate/dream": 3,
+            "other_candidate/mcscript": 4,
+            "other_candidate/quail": 2,
+            "public_reference/cosmosqa/train": 2,
+            "public_reference/race/train": 3
+          },
+          "provenance": {
+            "backbone_pretraining_exposure": "unknown",
+            "data_manifest": "https://mattr1.github.io/mctest/data.html",
+            "document_family": "mctest_new_crowdsourced_stories",
+            "explicit_license_evidence": "MSR-LA from primary ZIP",
+            "language": "English cohort only",
+            "parent_corpus": "Two public task sizes MC160 and MC500, one family. Crowdsourced original elementary stories and four expert-filtered questions per story.",
+            "primary": "https://aclanthology.org/D13-1020/",
+            "reason": "All 2640 primary questions/options and train/dev labels match the pinned conversion after restoring literal newline escapes. Native Microsoft Research license accompanies the author original.",
+            "status": "candidate",
+            "venue": "EMNLP",
+            "year": 2013
+          },
+          "provisional_counts_only": true,
+          "quarantined": 14,
+          "raw_split_counts": {
+            "test": 840,
+            "train": 1480,
+            "validation": 320
+          },
+          "reference_scope": "see audit receipt",
+          "upstream": {
+            "card_language": [
+              "en"
+            ],
+            "configs": [
+              "mc160",
+              "mc500"
+            ],
+            "data_revision": "89fd33c1e1dc2b33449642372abc98ec88c25424",
+            "license": [
+              "other"
+            ],
+            "manifest": [
+              {
+                "config": "mc160",
+                "path": "mc160/test/0000.parquet",
+                "split": "test"
+              },
+              {
+                "config": "mc160",
+                "path": "mc160/train/0000.parquet",
+                "split": "train"
+              },
+              {
+                "config": "mc160",
+                "path": "mc160/validation/0000.parquet",
+                "split": "validation"
+              },
+              {
+                "config": "mc500",
+                "path": "mc500/test/0000.parquet",
+                "split": "test"
+              },
+              {
+                "config": "mc500",
+                "path": "mc500/train/0000.parquet",
+                "split": "train"
+              },
+              {
+                "config": "mc500",
+                "path": "mc500/validation/0000.parquet",
+                "split": "validation"
+              }
+            ],
+            "name": "mctest",
+            "repo": "sagnikrayc/mctest",
+            "requested_repo": "sagnikrayc/mctest",
+            "role": "candidate",
+            "source_is_conversion": true,
+            "upstream_revision": "00355bee8104a40d80665be0e4570f4a8b2c96f7"
+          },
+          "valid_full_train": 1480
+        }
+      ],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://mattr1.github.io/mctest/data.html",
+      "document_family": "mctest_new_crowdsourced_stories",
+      "explicit_license_evidence": "MSR-LA from primary ZIP",
+      "language": "English cohort only",
+      "parent_corpus": "Two public task sizes MC160 and MC500, one family. Crowdsourced original elementary stories and four expert-filtered questions per story.",
+      "primary": "https://aclanthology.org/D13-1020/",
+      "reason": "All 2640 primary questions/options and train/dev labels match the pinned conversion after restoring literal newline escapes. Native Microsoft Research license accompanies the author original.",
+      "screening_state": "public_pool_screen_pass_pending_archive_and_panel",
+      "status": "candidate",
+      "venue": "EMNLP",
+      "year": 2013
+    },
+    "measuring_hate_speech": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://huggingface.co/datasets/ucberkeley-dlab/measuring-hate-speech",
+      "document_family": "crowd_hate_speech_platform_mix",
+      "language": "English cohort only",
+      "parent_corpus": "Comment ratings from Reddit, Twitter, and YouTube with multiple annotators per comment ID.",
+      "primary": "https://aclanthology.org/2022.nlperspectives-1.11/",
+      "reason": "Need published binary target, split grouped by comment, and data-source splits against Twitter candidates.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "ACL Workshop",
+      "year": 2022
+    },
+    "meld": {
+      "approved_prospective_family": false,
+      "author_native_draft": {
+        "approved": false,
+        "count": 1077,
+        "document_disjoint_from_author_heldout": true,
+        "full_native_train": 9989,
+        "outcome_labels_in_blind_input": false,
+        "panel": 512,
+        "panel_groups": 32,
+        "verified": true
+      },
+      "data_manifest": "https://github.com/declare-lab/MELD",
+      "document_family": "friends_emotionlines",
+      "licence_evidence": {
+        "primary": "https://github.com/declare-lab/MELD/blob/e8cedf27b5d2877e198332c957127e16eb214afe/LICENSE",
+        "status": "GPL-3.0 repository license; permission for underlying third-party Friends text is unresolved."
+      },
+      "parent_corpus": "Friends TV dialogue utterances",
+      "primary": "https://aclanthology.org/P19-1050/",
+      "remaining_checks": "Same television series underlies related EmotionLines versions. Native held-out episodes and inconsistent author chronology were reserved. Underlying text use and source-frame effective group count remain open.",
+      "status": "unverified_for_eligibility",
+      "title": "meld"
+    },
+    "mrda": {
+      "approved_prospective_family": false,
+      "data_manifest": "https://catalog.ldc.upenn.edu/products/LDC2004T04",
+      "document_family": "icsi_meeting_conversation",
+      "parent_corpus": "Original ICSI meeting transcripts",
+      "primary": "https://www.sri.com/publication/the-icsi-meeting-recorder-dialog-act-mrda-corpus/",
+      "status": "unverified_for_eligibility",
+      "title": "mrda"
+    },
+    "mrpc": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://www.microsoft.com/en-us/download/details.aspx?id=52398",
+      "document_family": "msr_news_paraphrase",
+      "language": "English cohort only",
+      "parent_corpus": "Automatically retrieved then human labeled pairs of news sentences. Compare Reuters-containing AG News plus source article/cluster IDs before counting as an independent family.",
+      "primary": "https://aclanthology.org/I05-5002/",
+      "reason": "GLUE parquet contains pairs but not native resource IDs or publishers.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "IWP",
+      "year": 2005
+    },
+    "multifc": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/Andreas-Augustin/MultiFC",
+      "document_family": "politifact_liar",
+      "language": "English cohort only",
+      "parent_corpus": "Multiple global fact-check sources, including PolitiFact; label dictionaries differ by site.",
+      "primary": "https://aclanthology.org/D19-1475/",
+      "reason": "Group with LIAR unless legally usable non-overlapping site family and ontology defined beforehand.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "EMNLP-IJCNLP",
+      "year": 2019
+    },
+    "mutual": {
+      "approved_prospective_family": false,
+      "audited_pools": [
+        {
+          "audit_sha256": "42d3150881a78e5a2a97734f21cfdfee47455042222b78e5c9e95a5013a10785",
+          "blind_sha256": "0ab531ff2dafb328f851f1d12b2e1fa941f47c2abb6515aa6f73f2384eda37b6",
+          "contextual_template_stem_collisions": {
+            "held_out/mutual/test": 7081,
+            "held_out/mutual/validation": 7081
+          },
+          "draft_panel_documents": 512,
+          "draft_panel_id_sha256": "ba8385739bacaa188901a1ed2d80269c9e0cbe57e1adb02bbc8db5d497fd3c74",
+          "draft_panel_size": 512,
+          "eligible": 6966,
+          "eligible_documents": 6558,
+          "excluded_ids_sha256": "fd61cd391678000f4b37435a82a612113fc5412b89d9359b7bf642795c532774",
+          "excluded_invalid_train": 7,
+          "filters": {
+            "context_key_exact": 57,
+            "context_key_near": 59,
+            "document_group_quarantine": 114,
+            "same_normalized_item_or_option_permutation": 1
+          },
+          "full_train_ids_sha256": "23058572aecfeb87e7ac4834f31affb808d3644c378107cc51255b42cb6a4bea",
+          "gold_key_sha256": "01ae6de4c4c267a818a12b2ca129ec97c3306991690609390f78354ab54a0fe6",
+          "overlap_sources": {
+            "group": 114,
+            "held_out/dream/test": 4,
+            "held_out/dream/validation": 5,
+            "held_out/mutual/test": 54,
+            "held_out/mutual/validation": 50,
+            "other_candidate/dream": 3,
+            "same_source": 1
+          },
+          "provenance": {
+            "backbone_pretraining_exposure": "unknown",
+            "data_manifest": "https://github.com/Nealcly/MuTual",
+            "document_family": "chinese_english_exam_family",
+            "language": "English cohort only",
+            "parent_corpus": "Chinese high school English listening exams with manual response candidates; MuTual+ shares dialogues with MuTual.",
+            "primary": "https://aclanthology.org/2020.acl-main.130/",
+            "reason": "One risk cluster with DREAM and historical RACE pending original exam provenance.",
+            "status": "lineage_hold",
+            "venue": "ACL",
+            "year": 2020
+          },
+          "provisional_counts_only": true,
+          "quarantined": 115,
+          "raw_split_counts": {
+            "test": 886,
+            "train": 7088,
+            "validation": 886
+          },
+          "reference_scope": "see audit receipt",
+          "upstream": {
+            "card_language": null,
+            "configs": [
+              "default"
+            ],
+            "data_revision": "f04b30ffff2c4590b055f6e8135d1b6662ce2db3",
+            "license": null,
+            "manifest": [
+              {
+                "config": "default",
+                "path": "default/test/0000.parquet",
+                "split": "test"
+              },
+              {
+                "config": "default",
+                "path": "default/train/0000.parquet",
+                "split": "train"
+              },
+              {
+                "config": "default",
+                "path": "default/validation/0000.parquet",
+                "split": "validation"
+              }
+            ],
+            "name": "mutual",
+            "repo": "tasksource/mutual",
+            "requested_repo": "tasksource/mutual",
+            "role": "candidate",
+            "source_is_conversion": true,
+            "upstream_revision": "c88b7565a979a51e3f3d86dd41cea0093d5ae650"
+          },
+          "valid_full_train": 7081
+        }
+      ],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/Nealcly/MuTual",
+      "document_family": "chinese_english_exam_family",
+      "language": "English cohort only",
+      "parent_corpus": "Chinese high school English listening exams with manual response candidates; MuTual+ shares dialogues with MuTual.",
+      "primary": "https://aclanthology.org/2020.acl-main.130/",
+      "reason": "One risk cluster with DREAM and historical RACE pending original exam provenance.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "ACL",
+      "year": 2020
+    },
+    "narrativeqa": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/deepmind/narrativeqa",
+      "document_family": "gutenberg_scripts_narrativeqa",
+      "language": "English cohort only",
+      "parent_corpus": "Books and film scripts as document parents for free-form QA.",
+      "primary": "https://aclanthology.org/Q18-1023/",
+      "reason": "Native open-answer generation, lacks fixed native options.",
+      "screening_state": "excluded_ontology",
+      "status": "excluded_ontology",
+      "venue": "TACL",
+      "year": 2018
+    },
+    "nli4ct": {
+      "approved_prospective_family": false,
+      "author_native_draft": {
+        "approved": false,
+        "count": 1195,
+        "document_disjoint_from_author_heldout": true,
+        "full_native_train": 1700,
+        "outcome_labels_in_blind_input": false,
+        "panel": 512,
+        "panel_groups": 401,
+        "verified": true
+      },
+      "data_manifest": "https://github.com/ai-systems/nli4ct",
+      "document_family": "clinicaltrials_gov_breast_cancer_ctr",
+      "licence_evidence": {
+        "primary": "https://clinicaltrials.gov/terms-conditions",
+        "status": "No dataset license in the author archive. ClinicalTrials.gov terms note possible third-party rights."
+      },
+      "parent_corpus": "ClinicalTrials.gov breast-cancer trial reports",
+      "primary": "https://aclanthology.org/2023.semeval-1.307/",
+      "remaining_checks": "Both primary and secondary trial IDs are protected. Check shared ClinicalTrials.gov identifiers with Evidence Inference and medication-related candidate parents. NLI4CT-P remains a derivative.",
+      "status": "unverified_for_eligibility",
+      "title": "nli4ct"
+    },
+    "paws": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/google-research-datasets/paws",
+      "document_family": "wikipedia_and_quora",
+      "language": "English cohort only",
+      "parent_corpus": "Adversarial paraphrases generated from Wikipedia and Quora; PAWS-X translates the one corpus.",
+      "primary": "https://aclanthology.org/N19-1131/",
+      "reason": "Has Wikipedia historical parent for Wiki, and QQP parent for its Quora variant. No independent-family credit.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "NAACL",
+      "year": 2019
+    },
+    "paws_x": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/google-research-datasets/paws",
+      "document_family": "wikipedia_and_quora",
+      "language": "English cohort only",
+      "parent_corpus": "Language translations of PAWS, with inherited original pairs.",
+      "primary": "https://aclanthology.org/D19-1382/",
+      "reason": "Never one family per language.",
+      "screening_state": "duplicate_candidate_family",
+      "status": "duplicate_candidate_family",
+      "venue": "EMNLP-IJCNLP",
+      "year": 2019
+    },
+    "peerread": {
+      "approved_prospective_family": false,
+      "data_manifest": "https://github.com/allenai/PeerRead",
+      "document_family": "peerread_conference_manuscripts",
+      "parent_corpus": "ArXiv conference-submission drafts and opt-in venue archives",
+      "primary": "https://arxiv.org/abs/1804.09635",
+      "status": "unverified_for_eligibility",
+      "title": "peerread"
+    },
+    "perspectrum": {
+      "approved_prospective_family": false,
+      "author_native_draft": {
+        "approved": false,
+        "count": 5093,
+        "document_disjoint_from_author_heldout": true,
+        "full_native_train": 6978,
+        "outcome_labels_in_blind_input": false,
+        "panel": 512,
+        "panel_groups": 450,
+        "verified": true
+      },
+      "data_manifest": "https://github.com/cogcomp/perspectrum",
+      "document_family": "debate_portals_perspectrum",
+      "licence_evidence": {
+        "primary": "https://github.com/CogComp/perspectrum/blob/b42c27b85f20f2a35c0a0895698fa242ccf160ab/data/dataset/license.txt",
+        "status": "The author dataset-specific license is CC BY-SA 4.0. Parent document identity and any source-specific rights remain under review."
+      },
+      "parent_corpus": "Claims and perspectives sourced from curated online debate portals",
+      "primary": "https://danielkhashabi.com/files/2019_perspectrum/2019_perspectrum_naacl.pdf",
+      "remaining_checks": "All claims and all perspective IDs in held-out author assignments are protected. Reused debate sites and claim-source identities require cross-corpus checks before approval.",
+      "status": "unverified_for_eligibility",
+      "title": "perspectrum"
+    },
+    "proofwriter": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/allenai/proofwriter",
+      "document_family": "ruletaker_proofwriter",
+      "language": "English cohort only",
+      "parent_corpus": "Generated logical facts, rules and natural-language inferences, extending RuleTaker. Count them once.",
+      "primary": "https://aclanthology.org/2021.findings-acl.317/",
+      "reason": "Require primary train release, ontology and task-design signoff on generated language.",
+      "screening_state": "unverified",
+      "status": "unverified",
+      "venue": "Findings ACL",
+      "year": 2021
+    },
+    "propara": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://allenai.org/data/propara",
+      "document_family": "propara_wiqa",
+      "language": "English cohort only",
+      "parent_corpus": "Author dataset of procedural paragraphs and state changes. WIQA explicitly reuses ProPara train paragraphs.",
+      "primary": "https://aclanthology.org/N18-1144/",
+      "reason": "ProPara is a reference parent of WIQA and contributes no additional family.",
+      "screening_state": "duplicate_candidate_family",
+      "status": "duplicate_candidate_family",
+      "venue": "NAACL",
+      "year": 2018
+    },
+    "pubmedqa": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/pubmedqa/pubmedqa",
+      "document_family": "pubmedqa_abstracts",
+      "language": "English cohort only",
+      "parent_corpus": "PubMed abstracts with native yes/no/maybe labels, including 1,000 expert labeled and a larger generated pool.",
+      "primary": "https://aclanthology.org/D19-1259/",
+      "reason": "Confirm original labeled split and document-level cross-check against candidate biomedical datasets; synthetic and unlabeled variants cannot inflate family count.",
+      "screening_state": "unverified",
+      "status": "unverified",
+      "venue": "EMNLP-IJCNLP",
+      "year": 2019
+    },
+    "qqp": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://huggingface.co/datasets/nyu-mll/glue",
+      "document_family": "quora_question_pairs",
+      "language": "English cohort only",
+      "parent_corpus": "Canonical Quora duplicate question pairs. Related PAWS-QQP and QuAIL Quora content need family overlap and shared document review.",
+      "primary": "https://quoradata.quora.com/First-Quora-Dataset-Release-Question-Pairs",
+      "reason": "GLUE mirror strips original pair and question identifiers.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "Quora author release",
+      "year": 2017
+    },
+    "quac": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://quac.ai/",
+      "document_family": "wikipedia",
+      "language": "English cohort only",
+      "parent_corpus": "Wikipedia excerpts with structured question answering in dialogues.",
+      "primary": "https://aclanthology.org/D18-1241/",
+      "reason": "Shares broad Wikipedia lineage and main task uses span answers.",
+      "screening_state": "excluded_ontology",
+      "status": "excluded_ontology",
+      "venue": "EMNLP",
+      "year": 2018
+    },
+    "quail": {
+      "approved_prospective_family": false,
+      "audited_pools": [
+        {
+          "audit_sha256": "42d3150881a78e5a2a97734f21cfdfee47455042222b78e5c9e95a5013a10785",
+          "blind_sha256": "60a8fa61008fbca65c3014f749f835e3f080db72940d58b30940879120243f33",
+          "contextual_template_stem_collisions": {
+            "held_out/quail/challenge": 114,
+            "held_out/quail/validation": 261,
+            "public_reference/cosmosqa/test": 42,
+            "public_reference/cosmosqa/train": 43,
+            "public_reference/cosmosqa/validation": 39,
+            "public_reference/race/test": 5,
+            "public_reference/race/train": 27
+          },
+          "draft_panel_documents": 473,
+          "draft_panel_id_sha256": "fcda88d4dc1d775c04ed946018ca2b3c42a2356ca70e2dd48c68d3b51d6f0bd5",
+          "draft_panel_size": 512,
+          "eligible": 10144,
+          "eligible_documents": 473,
+          "excluded_ids_sha256": "545612492c55192b5906d73988ed9c8de52fd60995f90f66f648dc77a131c8bd",
+          "excluded_invalid_train": 13,
+          "filters": {
+            "context_key_near": 18,
+            "document_group_quarantine": 18,
+            "same_normalized_item_or_option_permutation": 1,
+            "stem_key_exact": 54,
+            "stem_key_near": 18
+          },
+          "full_train_ids_sha256": "0ac7c7fe9633fafd618d8c19ba2b76e40f24b70629e67ba874443c2ef0b952e9",
+          "gold_key_sha256": "b7caea2ec2f416729c4960b271952bc4c184a2decb301661b5fd57c61c742e63",
+          "overlap_sources": {
+            "group": 18,
+            "held_out/dream/test": 3,
+            "held_out/dream/validation": 3,
+            "held_out/mcscript/test": 1,
+            "held_out/mctest/test": 1,
+            "held_out/quail/challenge": 7,
+            "held_out/quail/validation": 63,
+            "other_candidate/dream": 2,
+            "other_candidate/mcscript": 3,
+            "other_candidate/mctest": 1,
+            "public_reference/cosmosqa/test": 1,
+            "public_reference/cosmosqa/train": 6,
+            "public_reference/cosmosqa/validation": 1,
+            "public_reference/race/train": 8,
+            "public_reference/squad/train": 1,
+            "same_source": 1
+          },
+          "provenance": {
+            "backbone_pretraining_exposure": "unknown",
+            "data_manifest": "https://github.com/text-machine-lab/quail",
+            "document_family": "quail_mixed_documents",
+            "language": "English cohort only",
+            "parent_corpus": "Creative Commons fiction, VOA news, blogs and Quora users' stories; grouped by original URL. Includes a separate held-out challenge split.",
+            "primary": "https://ojs.aaai.org/index.php/AAAI/article/view/6398",
+            "reason": "Parent collection overlaps with prospective QQP via Quora at the platform level; establish original URL collection and granular reuse/license before qualifying either together.",
+            "status": "lineage_hold",
+            "venue": "AAAI",
+            "year": 2020
+          },
+          "provisional_counts_only": true,
+          "quarantined": 89,
+          "raw_split_counts": {
+            "challenge": 556,
+            "train": 10246,
+            "validation": 2164
+          },
+          "reference_scope": "see audit receipt",
+          "upstream": {
+            "card_language": [
+              "en"
+            ],
+            "configs": [
+              "quail"
+            ],
+            "data_revision": "2bd9d7f90a532fe1a910b70972cef5fda341c8fe",
+            "license": [
+              "cc-by-nc-sa-4.0"
+            ],
+            "manifest": [
+              {
+                "config": "quail",
+                "path": "quail/challenge-00000-of-00001.parquet",
+                "split": "challenge"
+              },
+              {
+                "config": "quail",
+                "path": "quail/train-00000-of-00001.parquet",
+                "split": "train"
+              },
+              {
+                "config": "quail",
+                "path": "quail/validation-00000-of-00001.parquet",
+                "split": "validation"
+              }
+            ],
+            "name": "quail",
+            "repo": "textmachinelab/quail",
+            "requested_repo": "textmachinelab/quail",
+            "role": "candidate",
+            "source_is_conversion": false,
+            "upstream_revision": "2bd9d7f90a532fe1a910b70972cef5fda341c8fe"
+          },
+          "valid_full_train": 10233
+        }
+      ],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/text-machine-lab/quail",
+      "document_family": "quail_mixed_documents",
+      "language": "English cohort only",
+      "parent_corpus": "Creative Commons fiction, VOA news, blogs and Quora users' stories; grouped by original URL. Includes a separate held-out challenge split.",
+      "primary": "https://ojs.aaai.org/index.php/AAAI/article/view/6398",
+      "reason": "Parent collection overlaps with prospective QQP via Quora at the platform level; establish original URL collection and granular reuse/license before qualifying either together.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "AAAI",
+      "year": 2020
+    },
+    "quarel": {
+      "approved_prospective_family": false,
+      "audited_pools": [
+        {
+          "audit_sha256": "42d3150881a78e5a2a97734f21cfdfee47455042222b78e5c9e95a5013a10785",
+          "blind_sha256": "3f1afc7f34b17bf3775d6bec06ccdafe4fac7d2e1d1b1160228588f323eaff80",
+          "contextual_template_stem_collisions": {},
+          "draft_panel_documents": 512,
+          "draft_panel_id_sha256": "d27a75c50b1cbf1b01030e3951933b49257fcf5bdbd057693ae25bb1fdb09a50",
+          "draft_panel_size": 512,
+          "eligible": 1941,
+          "eligible_documents": 1941,
+          "excluded_ids_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "excluded_invalid_train": 0,
+          "filters": {},
+          "full_train_ids_sha256": "a4ce5baf6421c3f6d6834750de4d9bed05579d8dd311d8db460bc10df341cb52",
+          "gold_key_sha256": "c41b327b2f265038c606ea59d5af71d9d6d20d040836de2a77e8dfae709477c3",
+          "overlap_sources": {},
+          "provenance": {
+            "backbone_pretraining_exposure": "unknown",
+            "data_manifest": "https://allenai.org/data/quarel",
+            "document_family": "qualitative_crowd_quarel",
+            "language": "English cohort only",
+            "parent_corpus": "Crowdsourced scenarios seeded from a finite formal ontology of qualitative relations; compare historical QuaRTz, which annotates a distinct corpus of 400 mined statements.",
+            "primary": "https://arxiv.org/abs/1811.08048",
+            "reason": "Mentioned in old preparation code with no verified prior fit. Related ontology or task template does not by itself prove shared document collection.",
+            "status": "candidate",
+            "venue": "AAAI",
+            "year": 2019
+          },
+          "provisional_counts_only": true,
+          "quarantined": 0,
+          "raw_split_counts": {
+            "test": 552,
+            "train": 1941,
+            "validation": 278
+          },
+          "reference_scope": "see audit receipt",
+          "upstream": {
+            "card_language": [
+              "en"
+            ],
+            "configs": [
+              "default"
+            ],
+            "data_revision": "11051f647638e842d3e55fc7f901a53552d4b115",
+            "license": null,
+            "manifest": [
+              {
+                "config": "default",
+                "path": "default/test/0000.parquet",
+                "split": "test"
+              },
+              {
+                "config": "default",
+                "path": "default/train/0000.parquet",
+                "split": "train"
+              },
+              {
+                "config": "default",
+                "path": "default/validation/0000.parquet",
+                "split": "validation"
+              }
+            ],
+            "name": "quarel",
+            "repo": "community-datasets/quarel",
+            "requested_repo": "community-datasets/quarel",
+            "role": "candidate",
+            "source_is_conversion": true,
+            "upstream_revision": "52be7f062d2c13d401a9e53b6963d8fbcc4abeb4"
+          },
+          "valid_full_train": 1941
+        }
+      ],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://allenai.org/data/quarel",
+      "document_family": "qualitative_crowd_quarel",
+      "language": "English cohort only",
+      "parent_corpus": "Crowdsourced scenarios seeded from a finite formal ontology of qualitative relations; compare historical QuaRTz, which annotates a distinct corpus of 400 mined statements.",
+      "primary": "https://arxiv.org/abs/1811.08048",
+      "reason": "Mentioned in old preparation code with no verified prior fit. Related ontology or task template does not by itself prove shared document collection.",
+      "screening_state": "public_pool_screen_pass_pending_archive_and_panel",
+      "status": "candidate",
+      "venue": "AAAI",
+      "year": 2019
+    },
+    "question_nli": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://huggingface.co/datasets/nyu-mll/glue",
+      "document_family": "squad",
+      "language": "English cohort only",
+      "parent_corpus": "Question NLI directly derived from SQuAD and uses Wikipedia documents.",
+      "primary": "https://openreview.net/forum?id=rJ4km2R5t7",
+      "reason": "Historical SQuAD was a V3/V5 study source and V6 evaluator.",
+      "screening_state": "excluded_family",
+      "status": "excluded_family",
+      "venue": "ICLR benchmark",
+      "year": 2018
+    },
+    "quoref": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://allenai.org/data/quoref",
+      "document_family": "wikipedia",
+      "language": "English cohort only",
+      "parent_corpus": "Wikipedia paragraph spans with coreference questions.",
+      "primary": "https://aclanthology.org/D19-1606/",
+      "reason": "Native extractive answers plus Wikipedia lineage overlap.",
+      "screening_state": "excluded_ontology",
+      "status": "excluded_ontology",
+      "venue": "EMNLP",
+      "year": 2019
+    },
+    "riddle_sense": {
+      "approved_prospective_family": false,
+      "audited_pools": [
+        {
+          "audit_sha256": "42d3150881a78e5a2a97734f21cfdfee47455042222b78e5c9e95a5013a10785",
+          "blind_sha256": "32e0c27c282eb83e6dfd8d41f3d086c20b54d394c9e3e8985e468c55a908906a",
+          "contextual_template_stem_collisions": {},
+          "draft_panel_documents": 512,
+          "draft_panel_id_sha256": "6bfbe980ed20ae5ce8ca019bf76c0d250aea37dfa7ed12d4e495e25746027676",
+          "draft_panel_size": 512,
+          "eligible": 3464,
+          "eligible_documents": 3464,
+          "excluded_ids_sha256": "78b7a9aecf48dd0e266f7fd876291aae0fcf76b35c623f606e1829a448524ac4",
+          "excluded_invalid_train": 0,
+          "filters": {
+            "stem_key_exact": 30,
+            "stem_key_near": 17
+          },
+          "full_train_ids_sha256": "da2a165ead2fd00efb8825fb840e7a00af1e48cf7b9b9cdb958f925c98aff861",
+          "gold_key_sha256": "2007aae34a617c0360134b441800359b02e78fa764830308be561d9e36d89d07",
+          "overlap_sources": {
+            "held_out/riddle_sense/test": 26,
+            "held_out/riddle_sense/validation": 18,
+            "other_candidate/trec": 2,
+            "public_reference/aqua_rat/train": 1,
+            "public_reference/mmlu/auxiliary_train": 2,
+            "public_reference/obqa/train": 2,
+            "public_reference/piqa/train": 1
+          },
+          "provenance": {
+            "backbone_pretraining_exposure": "unknown",
+            "data_manifest": "https://github.com/INK-USC/RiddleSense",
+            "document_family": "human_riddle_websites",
+            "language": "English cohort only",
+            "parent_corpus": "Riddles collected from public riddle websites and filtered with native five-way distractors. ConceptNet is used for comparative analysis, so that alone does not merge with CommonsenseQA.",
+            "primary": "https://aclanthology.org/2021.findings-acl.131/",
+            "reason": "Mentioned in old preparation code. Parent website terms and distinctness from other riddle corpora remain open.",
+            "status": "verify_terms",
+            "venue": "Findings ACL",
+            "year": 2021
+          },
+          "provisional_counts_only": true,
+          "quarantined": 46,
+          "raw_split_counts": {
+            "test": 1184,
+            "train": 3510,
+            "validation": 1021
+          },
+          "reference_scope": "see audit receipt",
+          "upstream": {
+            "card_language": [
+              "en"
+            ],
+            "configs": [
+              "default"
+            ],
+            "data_revision": "ffd627f9d0ba2d22cefc54abda6fc9397eb1075a",
+            "license": [
+              "other"
+            ],
+            "manifest": [
+              {
+                "config": "default",
+                "path": "default/test/0000.parquet",
+                "split": "test"
+              },
+              {
+                "config": "default",
+                "path": "default/train/0000.parquet",
+                "split": "train"
+              },
+              {
+                "config": "default",
+                "path": "default/validation/0000.parquet",
+                "split": "validation"
+              }
+            ],
+            "name": "riddle_sense",
+            "repo": "INK-USC/riddle_sense",
+            "requested_repo": "INK-USC/riddle_sense",
+            "role": "candidate",
+            "source_is_conversion": true,
+            "upstream_revision": "839cbbe6d7faef6204c3a79a2f7b852ffdc505b8"
+          },
+          "valid_full_train": 3510
+        }
+      ],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/INK-USC/RiddleSense",
+      "document_family": "human_riddle_websites",
+      "language": "English cohort only",
+      "parent_corpus": "Riddles collected from public riddle websites and filtered with native five-way distractors. ConceptNet is used for comparative analysis, so that alone does not merge with CommonsenseQA.",
+      "primary": "https://aclanthology.org/2021.findings-acl.131/",
+      "reason": "Mentioned in old preparation code. Parent website terms and distinctness from other riddle corpora remain open.",
+      "screening_state": "verify_terms",
+      "status": "verify_terms",
+      "venue": "Findings ACL",
+      "year": 2021
+    },
+    "ropes": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://allenai.org/data/ropes",
+      "document_family": "ropes_relational_text",
+      "language": "English cohort only",
+      "parent_corpus": "Reasoning over text from open resources. Native answer is extractive string.",
+      "primary": "https://aclanthology.org/D19-5808/",
+      "reason": "Generating distractors changes the task under the signed criteria.",
+      "screening_state": "excluded_ontology",
+      "status": "excluded_ontology",
+      "venue": "MRQA at EMNLP-IJCNLP",
+      "year": 2019
+    },
+    "rte": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://huggingface.co/datasets/nyu-mll/glue",
+      "document_family": "pascal_tac_rte",
+      "language": "English cohort only",
+      "parent_corpus": "GLUE RTE combines RTE challenge labels from multiple original collections. RTE versions should count as one family pending challenge sources.",
+      "primary": "https://tac.nist.gov/2009/RTE/",
+      "reason": "Source news corpora may share articles with already exposed sources. The GLUE card alone does not show row-original provenance.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "TAC source series",
+      "year": 2009
+    },
+    "ruletaker": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://allenai.org/data/ruletaker",
+      "document_family": "ruletaker_proofwriter",
+      "language": "English cohort only",
+      "parent_corpus": "Generated language rules and statements. ProofWriter is same family.",
+      "primary": "https://arxiv.org/abs/2002.05867",
+      "reason": "Can screen a canonical representative but cannot count as an additional family.",
+      "screening_state": "duplicate_candidate_family",
+      "status": "duplicate_candidate_family",
+      "venue": "IJCAI",
+      "year": 2020
+    },
+    "scicite": {
+      "approved_prospective_family": false,
+      "author_native_draft": {
+        "approved": false,
+        "count": 6051,
+        "document_disjoint_from_author_heldout": true,
+        "full_native_train": 8243,
+        "outcome_labels_in_blind_input": false,
+        "panel": 512,
+        "panel_groups": 512,
+        "verified": true
+      },
+      "data_manifest": "https://github.com/allenai/scicite",
+      "document_family": "semantic_scholar_citation_intent",
+      "licence_evidence": {
+        "primary": "https://github.com/allenai/scicite/blob/b33a8cd0df5743c9d483b1d0fdce8ec62bc8f135/LICENSE",
+        "status": "The author source-code repository includes Apache-2.0. The independently released dataset tarball has no license file."
+      },
+      "parent_corpus": "Semantic Scholar citation contexts from computer science and medicine papers",
+      "primary": "https://aclanthology.org/N19-1361/",
+      "remaining_checks": "Group by citing paper, reserve all held-out citing papers, and verify paper-ID lineage against scientific venues and broader Semantic Scholar derivatives before approval.",
+      "status": "unverified_for_eligibility",
+      "title": "scicite"
+    },
+    "scifact": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/allenai/scifact",
+      "document_family": "science_abstracts_scifact",
+      "language": "English cohort only",
+      "parent_corpus": "Scientific claims and cited abstracts. Use gold-blind predefined candidate evidence inputs in a veracity protocol, grouped by cited abstract IDs.",
+      "primary": "https://aclanthology.org/2020.emnlp-main.609/",
+      "reason": "Claims parquet has label-dependent evidence selection. Do not turn evidence labels into candidate input via the raw evidence field.",
+      "screening_state": "needs_ontology",
+      "status": "needs_ontology",
+      "venue": "EMNLP",
+      "year": 2020
+    },
+    "semeval2014_restaurant": {
+      "approved_prospective_family": false,
+      "data_manifest": "https://alt.qcri.org/semeval2014/task4/",
+      "document_family": "citysearch_restaurant_absa",
+      "parent_corpus": "CitySearch restaurant-review sentences",
+      "primary": "https://aclanthology.org/S14-2004/",
+      "status": "unverified_for_eligibility",
+      "title": "semeval2014_restaurant"
+    },
+    "slurp": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/pswietojanski/slurp",
+      "document_family": "slurp_massive",
+      "language": "English cohort only",
+      "parent_corpus": "English original source for MASSIVE language variants, with intent and slot labels.",
+      "primary": "https://aclanthology.org/2020.emnlp-main.588/",
+      "reason": "No independent family alongside MASSIVE and high-cardinality native labels.",
+      "screening_state": "duplicate_candidate_family",
+      "status": "duplicate_candidate_family",
+      "venue": "EMNLP",
+      "year": 2020
+    },
+    "sms_spam": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
+      "document_family": "sms_spam_collection",
+      "language": "English cohort only",
+      "parent_corpus": "Binary SMS spam collection combines four documented precursors.",
+      "primary": "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
+      "reason": "Original release is a single labeled file. Need signed split construction policy or a canonical partition.",
+      "screening_state": "no_native_train",
+      "status": "no_native_train",
+      "venue": "UCI",
+      "year": 2011
+    },
+    "snips": {
+      "approved_prospective_family": false,
+      "audited_pools": [
+        {
+          "audit_sha256": "42d3150881a78e5a2a97734f21cfdfee47455042222b78e5c9e95a5013a10785",
+          "blind_sha256": "36953131132896309198a7fc47ef2166825d965ddfdd2698197fd6738fb11406",
+          "contextual_template_stem_collisions": {},
+          "draft_panel_documents": 512,
+          "draft_panel_id_sha256": "d8d1e5785331e52594564882bb847bcff9c96ec7fdf7816f349ce4305d1a8f29",
+          "draft_panel_size": 512,
+          "eligible": 12814,
+          "eligible_documents": 12814,
+          "excluded_ids_sha256": "c4e90ab20fcaf9a11c6eee421b46d4fbacec3b6e6d07966f259c5095af06e465",
+          "excluded_invalid_train": 0,
+          "filters": {
+            "same_normalized_item_or_option_permutation": 267,
+            "stem_key_exact": 31,
+            "stem_key_near": 3
+          },
+          "full_train_ids_sha256": "9085af41f5b1e1e156d3d7d3e8ab293cef64951047a72080c5959ee3a750fe8b",
+          "gold_key_sha256": "4550e71ef476b2ed452d8a050b4f90a0fbbc1635ed480f1743189c3abfbe48d4",
+          "overlap_sources": {
+            "held_out/snips/test": 49,
+            "same_source": 221
+          },
+          "provenance": {
+            "backbone_pretraining_exposure": "unknown",
+            "data_manifest": "https://github.com/sonos/nlu-benchmark/tree/master/2017-06-custom-intent-engines",
+            "document_family": "snips_crowd_intents",
+            "explicit_license_evidence": "CC0-1.0",
+            "language": "English cohort only",
+            "parent_corpus": "Seven built-in crowd-authored virtual assistant intents; later translations and converters remain one family.",
+            "primary": "https://arxiv.org/abs/1805.10190",
+            "reason": "Seven-label mapping verified against label-specific examples and author's ontology; official corpus is CC0.",
+            "status": "candidate",
+            "venue": "Interspeech/author technical report",
+            "year": 2018
+          },
+          "provisional_counts_only": true,
+          "quarantined": 270,
+          "raw_split_counts": {
+            "test": 1400,
+            "train": 13084
+          },
+          "reference_scope": "see audit receipt",
+          "upstream": {
+            "card_language": [
+              "en"
+            ],
+            "configs": [
+              "data"
+            ],
+            "data_revision": "45f42ebd9641832fd31137317ca5fc5885c86094",
+            "license": null,
+            "manifest": [
+              {
+                "config": "data",
+                "path": "data/test-00000-of-00001.parquet",
+                "split": "test"
+              },
+              {
+                "config": "data",
+                "path": "data/train-00000-of-00001.parquet",
+                "split": "train"
+              }
+            ],
+            "name": "snips",
+            "repo": "DeepPavlov/snips",
+            "requested_repo": "DeepPavlov/snips",
+            "role": "candidate",
+            "source_is_conversion": false,
+            "upstream_revision": "45f42ebd9641832fd31137317ca5fc5885c86094"
+          },
+          "valid_full_train": 13084
+        }
+      ],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/sonos/nlu-benchmark/tree/master/2017-06-custom-intent-engines",
+      "document_family": "snips_crowd_intents",
+      "explicit_license_evidence": "CC0-1.0",
+      "language": "English cohort only",
+      "parent_corpus": "Seven built-in crowd-authored virtual assistant intents; later translations and converters remain one family.",
+      "primary": "https://arxiv.org/abs/1805.10190",
+      "reason": "Seven-label mapping verified against label-specific examples and author's ontology; official corpus is CC0.",
+      "screening_state": "public_pool_screen_pass_pending_archive_and_panel",
+      "status": "candidate",
+      "venue": "Interspeech/author technical report",
+      "year": 2018
+    },
+    "snli": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://nlp.stanford.edu/projects/snli/",
+      "document_family": "flickr30k_snli",
+      "language": "English cohort only",
+      "parent_corpus": "Flickr30k image descriptions paired with new crowdsourced hypotheses; distinguish from historical MultiNLI multi-genre premises. e-SNLI and SNLI-hard variants are the same family.",
+      "primary": "https://aclanthology.org/D15-1075/",
+      "reason": "Only if full reference overlap and image/premise grouping resolve; corpus is large.",
+      "screening_state": "documented_candidate_no_pool_audit",
+      "status": "candidate",
+      "venue": "EMNLP",
+      "year": 2015
+    },
+    "sst": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://nlp.stanford.edu/sentiment/",
+      "document_family": "rotten_tomatoes_review_sentences",
+      "language": "English cohort only",
+      "parent_corpus": "Sentiment Treebank derived from Pang and Lee Rotten Tomatoes review sentences. GLUE SST-2 training includes constituent phrases; SST-2, canonical SST and Rotten Tomatoes reviews share family.",
+      "primary": "https://aclanthology.org/D13-1170/",
+      "reason": "GLUE derived phrase rows lack parent tree/root IDs in this mirror. Do not treat them as independent documents.",
+      "screening_state": "needs_original_ids",
+      "status": "needs_original_ids",
+      "venue": "EMNLP",
+      "year": 2013
+    },
+    "strategyqa": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/eladsegal/strategyqa",
+      "document_family": "strategyqa_crowd_with_wikipedia",
+      "language": "English cohort only",
+      "parent_corpus": "Crowd-authored yes/no questions with explicit reasoning steps; evidence from Wikipedia. Requires evidence isolation if prompt uses articles already in BoolQ/SQuAD/WikiText.",
+      "primary": "https://aclanthology.org/2021.tacl-1.21/",
+      "reason": "No independent documentary claim pending Wikipedia document/prompt decisions.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "TACL",
+      "year": 2021
+    },
+    "trec": {
+      "approved_prospective_family": false,
+      "audited_pools": [
+        {
+          "audit_sha256": "42d3150881a78e5a2a97734f21cfdfee47455042222b78e5c9e95a5013a10785",
+          "blind_sha256": "d54ed5388a7c655d7c48a329cd03f71c427afcbb5f8d5c6a163b6f9c44efaa80",
+          "contextual_template_stem_collisions": {},
+          "draft_panel_documents": 512,
+          "draft_panel_id_sha256": "057c6d2a4e13df0ec1343c65f0d119960a6461bc5a2744b4ba9e222546b34138",
+          "draft_panel_size": 512,
+          "eligible": 5351,
+          "eligible_documents": 5351,
+          "excluded_ids_sha256": "05049f93539a78cc96e11806d65d87a5769c215be4fc99da8ae86af731782512",
+          "excluded_invalid_train": 0,
+          "filters": {
+            "same_normalized_item_or_option_permutation": 87,
+            "stem_key_exact": 21
+          },
+          "full_train_ids_sha256": "4373e55bcca53c64cc5083a3c26f8d5fcbe65947ade033cb8797f6b91537d06c",
+          "gold_key_sha256": "2bb1adbe3257ff0000fef3d7319a63246cf114d02f8f929d2830c67a3b177763",
+          "overlap_sources": {
+            "held_out/trec/test": 11,
+            "other_candidate/riddle_sense": 1,
+            "public_reference/mmlu/auxiliary_train": 1,
+            "public_reference/mmlu/test": 1,
+            "public_reference/mmlu_pro/test": 1,
+            "public_reference/mnli/train": 1,
+            "public_reference/obqa/train": 1,
+            "public_reference/piqa/test": 1,
+            "public_reference/qasc/train": 1,
+            "public_reference/scienceqa/test": 1,
+            "public_reference/scienceqa/train": 1,
+            "public_reference/scienceqa/val": 1,
+            "public_reference/sciq/train": 1,
+            "public_reference/squad/train": 4,
+            "public_reference/squad/validation": 1,
+            "public_reference/truthfulqa/validation": 2,
+            "same_source": 76
+          },
+          "provenance": {
+            "backbone_pretraining_exposure": "unknown",
+            "data_manifest": "https://cogcomp.seas.upenn.edu/Data/QA/QC/",
+            "document_family": "trec_uiuc_question_typing",
+            "language": "English cohort only",
+            "parent_corpus": "Six published coarse labels; curated Web questions and TREC resources support the task. 50-label fine type falls outside scope.",
+            "primary": "https://aclanthology.org/C02-1150/",
+            "reason": "Train and heldout present. Original question source inventory and usage terms need resolution.",
+            "status": "verify_terms",
+            "venue": "COLING",
+            "year": 2002
+          },
+          "provisional_counts_only": true,
+          "quarantined": 101,
+          "raw_split_counts": {
+            "test": 500,
+            "train": 5452
+          },
+          "reference_scope": "see audit receipt",
+          "upstream": {
+            "card_language": [
+              "en"
+            ],
+            "configs": [
+              "default"
+            ],
+            "data_revision": "65752bf53af25bc935a0dce92fb5b6c930728450",
+            "license": [
+              "unknown"
+            ],
+            "manifest": [
+              {
+                "config": "default",
+                "path": "default/test/0000.parquet",
+                "split": "test"
+              },
+              {
+                "config": "default",
+                "path": "default/train/0000.parquet",
+                "split": "train"
+              }
+            ],
+            "name": "trec",
+            "repo": "CogComp/trec",
+            "requested_repo": "CogComp/trec",
+            "role": "candidate",
+            "source_is_conversion": true,
+            "upstream_revision": "eb1e45c1ba990fecca7cf84b67ce845edbcf49bf"
+          },
+          "valid_full_train": 5452
+        }
+      ],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://cogcomp.seas.upenn.edu/Data/QA/QC/",
+      "document_family": "trec_uiuc_question_typing",
+      "language": "English cohort only",
+      "parent_corpus": "Six published coarse labels; curated Web questions and TREC resources support the task. 50-label fine type falls outside scope.",
+      "primary": "https://aclanthology.org/C02-1150/",
+      "reason": "Train and heldout present. Original question source inventory and usage terms need resolution.",
+      "screening_state": "verify_terms",
+      "status": "verify_terms",
+      "venue": "COLING",
+      "year": 2002
+    },
+    "tweet_eval": {
+      "approved_prospective_family": false,
+      "audited_pools": [
+        {
+          "audit_sha256": "42d3150881a78e5a2a97734f21cfdfee47455042222b78e5c9e95a5013a10785",
+          "blind_sha256": "69bbb1b29346d7958fc72ba44540eda082985b8f82334a5c8b3bdf756c144092",
+          "contextual_template_stem_collisions": {},
+          "draft_panel_documents": 512,
+          "draft_panel_id_sha256": "3565f07e91a7ba4eb5f6998b0c447460055820df97dbcd646584c0cbfa73261b",
+          "draft_panel_size": 512,
+          "eligible": 8685,
+          "eligible_documents": 8685,
+          "excluded_ids_sha256": "aa0643f17679ace136e1c6a97f68b489f4878a70af6ba4dd69bab7b584ff77e3",
+          "excluded_invalid_train": 8,
+          "filters": {
+            "same_normalized_item_or_option_permutation": 266,
+            "stem_key_exact": 245,
+            "stem_key_near": 43
+          },
+          "full_train_ids_sha256": "c698094b8ef9aa8518c49dc6d0a45dfd91a8a2610705a63dabddcf76aabcdd96",
+          "gold_key_sha256": "f7c7296b2bf8da109e8874a0d7684d612cfcd7e4a1c8130900b16ba080cc9d9a",
+          "overlap_sources": {
+            "held_out/tweet_eval/test": 284,
+            "held_out/tweet_eval/validation": 9,
+            "same_source": 14
+          },
+          "provenance": {
+            "backbone_pretraining_exposure": "unknown",
+            "data_manifest": "https://github.com/cardiffnlp/tweeteval",
+            "document_family": "semeval_hateval",
+            "language": "English cohort only",
+            "parent_corpus": "Candidate is hate only and inherits multilingual SemEval HatEval English. Other tweeting tasks may have independent collections but TweetEval itself is a bundle.",
+            "primary": "https://aclanthology.org/2020.findings-emnlp.148/",
+            "reason": "License, original Tweet IDs, and overlap against other Twitter candidates remain open.",
+            "status": "lineage_hold",
+            "venue": "Findings EMNLP",
+            "year": 2020
+          },
+          "provisional_counts_only": true,
+          "quarantined": 307,
+          "raw_split_counts": {
+            "test": 2970,
+            "train": 9000,
+            "validation": 1000
+          },
+          "reference_scope": "see audit receipt",
+          "upstream": {
+            "card_language": [
+              "en"
+            ],
+            "configs": [
+              "hate"
+            ],
+            "data_revision": "b3a375baf0f409c77e6bc7aa35102b7b3534f8be",
+            "license": [
+              "unknown"
+            ],
+            "manifest": [
+              {
+                "config": "hate",
+                "path": "hate/test-00000-of-00001.parquet",
+                "split": "test"
+              },
+              {
+                "config": "hate",
+                "path": "hate/train-00000-of-00001.parquet",
+                "split": "train"
+              },
+              {
+                "config": "hate",
+                "path": "hate/validation-00000-of-00001.parquet",
+                "split": "validation"
+              }
+            ],
+            "name": "tweet_eval",
+            "repo": "cardiffnlp/tweet_eval",
+            "requested_repo": "cardiffnlp/tweet_eval",
+            "role": "candidate",
+            "source_is_conversion": false,
+            "upstream_revision": "b3a375baf0f409c77e6bc7aa35102b7b3534f8be"
+          },
+          "valid_full_train": 8992
+        }
+      ],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/cardiffnlp/tweeteval",
+      "document_family": "semeval_hateval",
+      "language": "English cohort only",
+      "parent_corpus": "Candidate is hate only and inherits multilingual SemEval HatEval English. Other tweeting tasks may have independent collections but TweetEval itself is a bundle.",
+      "primary": "https://aclanthology.org/2020.findings-emnlp.148/",
+      "reason": "License, original Tweet IDs, and overlap against other Twitter candidates remain open.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "Findings EMNLP",
+      "year": 2020
+    },
+    "twenty_newsgroups": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://www.cs.cmu.edu/afs/cs.cmu.edu/project/theo-20/www/data/news20.html",
+      "document_family": "usenet_20newsgroups",
+      "language": "English cohort only",
+      "parent_corpus": "Organized Usenet conversations with published class/topic ontology.",
+      "primary": "https://qwone.com/~jason/20Newsgroups/",
+      "reason": "Twenty native classes exceed the signed range. No post hoc subset chosen.",
+      "screening_state": "excluded_ontology",
+      "status": "excluded_ontology",
+      "venue": "Author corpus",
+      "year": 1995
+    },
+    "vast": {
+      "approved_prospective_family": false,
+      "author_native_draft": {
+        "approved": false,
+        "count": 11771,
+        "document_disjoint_from_author_heldout": true,
+        "full_native_train": 13477,
+        "outcome_labels_in_blind_input": false,
+        "panel": 512,
+        "panel_groups": 512,
+        "verified": true
+      },
+      "data_manifest": "https://github.com/emilyallaway/zero-shot-stance/tree/master/data/VAST",
+      "document_family": "nytimes_room_for_debate_comments",
+      "licence_evidence": {
+        "primary": "https://github.com/emilyallaway/zero-shot-stance/tree/e7c4775182b184730f350995f8260579c9e066fe/data/VAST",
+        "status": "A dataset-specific license was not found in the author snapshot. The reused newspaper comments need a rights check."
+      },
+      "parent_corpus": "New York Times Room for Debate comments",
+      "primary": "https://arxiv.org/abs/2010.03640",
+      "remaining_checks": "Both arc_id and stripped argument ID were tracked. NYT article/thread parent URLs are unavailable and the annotation-code map relies on the published TATA implementation plus author ontology.",
+      "status": "unverified_for_eligibility",
+      "title": "vast"
+    },
+    "vitaminc": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://github.com/TalSchuster/VitaminC",
+      "document_family": "wikipedia",
+      "language": "English cohort only",
+      "parent_corpus": "Wikipedia factual revisions and generated claims create contrast pairs.",
+      "primary": "https://aclanthology.org/2021.naacl-main.52/",
+      "reason": "English Wikipedia is a historical parent collection. Need full page revision identities and protections.",
+      "screening_state": "lineage_hold",
+      "status": "lineage_hold",
+      "venue": "NAACL",
+      "year": 2021
+    },
+    "wiqa": {
+      "approved_prospective_family": false,
+      "audited_pools": [
+        {
+          "audit_sha256": "42d3150881a78e5a2a97734f21cfdfee47455042222b78e5c9e95a5013a10785",
+          "blind_sha256": "ca70c4947764214c2fbd65a20a6732b088bc18b2bff490652a984adf0b3e8a92",
+          "contextual_template_stem_collisions": {
+            "held_out/wiqa/test": 4,
+            "held_out/wiqa/validation": 18
+          },
+          "draft_panel_documents": 261,
+          "draft_panel_id_sha256": "968ab946b405d61d546be9762161b583473c5b31cfe5e96fa53246a929fe532a",
+          "draft_panel_size": 512,
+          "eligible": 29280,
+          "eligible_documents": 261,
+          "excluded_ids_sha256": "f2190b9e66cc350785b74ca440eb60b507f07774618b909ae7812b1c467b3c14",
+          "excluded_invalid_train": 0,
+          "filters": {
+            "same_normalized_item_or_option_permutation": 466,
+            "stem_key_exact": 6,
+            "stem_key_near": 56
+          },
+          "full_train_ids_sha256": "c365c743945930ba529817e91353e954c903271bbfed5db1c3a5d020f75d3bdb",
+          "gold_key_sha256": "11076ad078c776eb3e3e6c1761aab7d1fa00397dc6c5ce9c043fb4f23799c91e",
+          "overlap_sources": {
+            "held_out/wiqa/test": 27,
+            "held_out/wiqa/validation": 40,
+            "same_source": 466
+          },
+          "provenance": {
+            "backbone_pretraining_exposure": "unknown",
+            "data_manifest": "https://allenai.org/data/wiqa",
+            "document_family": "propara_wiqa",
+            "explicit_license_evidence": "unspecified in author dataset card",
+            "language": "English cohort only",
+            "parent_corpus": "Section 3 uses the 377 ProPara training paragraphs and new crowdsourced influence graphs, so ProPara and WIQA share one parent family.",
+            "primary": "https://aclanthology.org/D19-1629/",
+            "reason": "Public full input exists. Data origin is documented and the author data card leaves license unresolved.",
+            "status": "verify_terms",
+            "venue": "EMNLP-IJCNLP",
+            "year": 2019
+          },
+          "provisional_counts_only": true,
+          "quarantined": 528,
+          "raw_split_counts": {
+            "test": 3003,
+            "train": 29808,
+            "validation": 6894
+          },
+          "reference_scope": "see audit receipt",
+          "upstream": {
+            "card_language": [
+              "en"
+            ],
+            "configs": [
+              "default"
+            ],
+            "data_revision": "762ae337e9418a7d8f0de6686f5a8bc2f379d0cc",
+            "license": null,
+            "manifest": [
+              {
+                "config": "default",
+                "path": "default/test/0000.parquet",
+                "split": "test"
+              },
+              {
+                "config": "default",
+                "path": "default/train/0000.parquet",
+                "split": "train"
+              },
+              {
+                "config": "default",
+                "path": "default/validation/0000.parquet",
+                "split": "validation"
+              }
+            ],
+            "name": "wiqa",
+            "repo": "allenai/wiqa",
+            "requested_repo": "allenai/wiqa",
+            "role": "candidate",
+            "source_is_conversion": true,
+            "upstream_revision": "8dda4b5e237452fb939b39326f68ad6607e75ab6"
+          },
+          "valid_full_train": 29808
+        }
+      ],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://allenai.org/data/wiqa",
+      "document_family": "propara_wiqa",
+      "explicit_license_evidence": "unspecified in author dataset card",
+      "language": "English cohort only",
+      "parent_corpus": "Section 3 uses the 377 ProPara training paragraphs and new crowdsourced influence graphs, so ProPara and WIQA share one parent family.",
+      "primary": "https://aclanthology.org/D19-1629/",
+      "reason": "Public full input exists. Data origin is documented and the author data card leaves license unresolved.",
+      "screening_state": "verify_terms",
+      "status": "verify_terms",
+      "venue": "EMNLP-IJCNLP",
+      "year": 2019
+    },
+    "wsc": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://cs.nyu.edu/~davise/papers/WinogradSchemas/WS.html",
+      "document_family": "winograd_schemas",
+      "language": "English cohort only",
+      "parent_corpus": "Original Winograd schemas have finite native choice examples, many downstream datasets adapt templates.",
+      "primary": "https://cdn.aaai.org/ocs/4492/4492-22037-1-PB.pdf",
+      "reason": "Below threshold and potential historical WinoGrande conceptual/template lineage.",
+      "screening_state": "insufficient_train",
+      "status": "insufficient_train",
+      "venue": "KR",
+      "year": 2012
+    },
+    "yahoo_answers_topics": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://huggingface.co/datasets/community-datasets/yahoo_answers_topics",
+      "document_family": "yahoo_answers_topics",
+      "language": "English cohort only",
+      "parent_corpus": "Published ten-label ontology from Yahoo Answers forum question and answer documents.",
+      "primary": "https://arxiv.org/abs/1509.01626",
+      "reason": "Need full shard acquisition and original Yahoo Answers license/collection details.",
+      "screening_state": "unverified",
+      "status": "unverified",
+      "venue": "NeurIPS",
+      "year": 2015
+    },
+    "yelp": {
+      "approved_prospective_family": false,
+      "audited_pools": [],
+      "backbone_pretraining_exposure": "unknown",
+      "data_manifest": "https://huggingface.co/datasets/Yelp/yelp_review_full",
+      "document_family": "yelp_reviews",
+      "language": "English cohort only",
+      "parent_corpus": "Five ordinal sentiment labels from Yelp Dataset Challenge review corpus; Yelp polarity is a derivative.",
+      "primary": "https://arxiv.org/abs/1509.01626",
+      "reason": "Need full train corpus, review ID document grouping and original data-license restrictions. No count against the 50 target yet.",
+      "screening_state": "unverified",
+      "status": "unverified",
+      "venue": "NeurIPS",
+      "year": 2015
+    }
+  },
+  "documentary_parent_clusters": 70,
+  "draft_replay": {
+    "convabuse": {
+      "approved": false,
+      "count": 1223,
+      "document_disjoint_from_author_heldout": true,
+      "full_native_train": 2501,
+      "outcome_labels_in_blind_input": false,
+      "panel": 512,
+      "panel_groups": 512,
+      "verified": true
+    },
+    "meld": {
+      "approved": false,
+      "count": 1077,
+      "document_disjoint_from_author_heldout": true,
+      "full_native_train": 9989,
+      "outcome_labels_in_blind_input": false,
+      "panel": 512,
+      "panel_groups": 32,
+      "verified": true
+    },
+    "nli4ct": {
+      "approved": false,
+      "count": 1195,
+      "document_disjoint_from_author_heldout": true,
+      "full_native_train": 1700,
+      "outcome_labels_in_blind_input": false,
+      "panel": 512,
+      "panel_groups": 401,
+      "verified": true
+    },
+    "perspectrum": {
+      "approved": false,
+      "count": 5093,
+      "document_disjoint_from_author_heldout": true,
+      "full_native_train": 6978,
+      "outcome_labels_in_blind_input": false,
+      "panel": 512,
+      "panel_groups": 450,
+      "verified": true
+    },
+    "scicite": {
+      "approved": false,
+      "count": 6051,
+      "document_disjoint_from_author_heldout": true,
+      "full_native_train": 8243,
+      "outcome_labels_in_blind_input": false,
+      "panel": 512,
+      "panel_groups": 512,
+      "verified": true
+    },
+    "vast": {
+      "approved": false,
+      "count": 11771,
+      "document_disjoint_from_author_heldout": true,
+      "full_native_train": 13477,
+      "outcome_labels_in_blind_input": false,
+      "panel": 512,
+      "panel_groups": 512,
+      "verified": true
+    }
+  },
+  "licensing_scope": "Recorded publisher evidence for review. The author repository license and third-party source rights are different checks.",
+  "original_license_hashes": {
+    "meld": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "perspectrum": "e74cf0a67a45f86f07464dbd5cb1333bea2e24bfcb4551044c5e3943a4bd04aa",
+    "scicite": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+  },
+  "six_source_draft_receipt_sha256": "c820899243be28a55427f334e591178601e20daf0e7150c6e3bae74a6cdeb89f",
+  "source_frame_rows": 87
+}

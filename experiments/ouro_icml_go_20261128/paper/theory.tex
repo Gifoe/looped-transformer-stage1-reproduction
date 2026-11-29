@@ -1,0 +1,71 @@
+\section{Bounded Writes and Dose Assignment}
+Let $h\in\mathbb R^d$ be a token's state before the final recurrent block. The base model stays frozen. A rank-one controller proposes $(w^\top h)u$. With relative root-mean-square bound $b$ and away from the numerical floor at zero norm, the deployed write is
+\begin{equation}
+  d(u,w,h)=\Pi_{\norm{d}\leq b\norm{h}}\big((w^\top h)u\big),
+  \label{eq:write}
+\end{equation}
+where $\Pi$ projects onto the indicated Euclidean ball. RMS differs from the Euclidean norm by the same factor on the proposal and the receiver. For $h,u\ne 0$, write $v=u/\norm{u}$ and let the normalized signed amplitude be
+\begin{equation}
+  S(h)=\clip\left(\frac{\norm{u}w^\top h}{\norm{h}},\,-b,\,b\right).
+  \label{eq:dose}
+\end{equation}
+The deployed write is $\norm{h}S(h)v$. If $S(h)$ is constant within a group of receivers, permuting those amplitudes preserves the mathematical intervention on every item. The state norm still changes across items. Changes under the controller can therefore arise from the direction $v$, the receiver norm, and the downstream response even when the read amplitude has lost its variation.
+
+At an all-positive saturated operating point, the range of indistinguishable read vectors can have positive volume. Hold $u$ and the pre-write receivers fixed, and set $x_i=h_i/\norm{h_i}$, $U=\norm{u}$, and $t_i=Uw^\top x_i$. The read vectors that preserve the positive cap belong to the intersection of half-spaces $U{w'}^\top x_i\ge b$. The radius of the largest centered ball within this region is $\min_i(t_i-b)/U$ when the $t_i$ are exact and greater than $b$. This is the distance to the nearest bounding hyperplane. At fixed read norm $W$, its angular counterpart is the minimum over receivers of $\arccos[b/(UW)]-\arccos[t_i/(UW)]$. Both expressions refer to the physical write at the recorded receiver states.
+
+\subsection{The value of assigning an amplitude}
+For a receiver $i$, let $f_i(a)$ be its output utility when its amplitude is set to $a$ while the receiver norm and direction remain fixed. Let $Z_i$ be observed matching strata. We compare the natural amplitude $S_i$ with a donor $S_i'$ from the same conditional distribution given $Z_i$, independent of the receiver's response within that stratum. The following identity distinguishes a useful assignment from an amplitude distribution that is useful on average.
+
+\begin{proposition}[Finite-dose assignment]
+Suppose $f_i$ is absolutely continuous on $[-b,b]$ and its derivative is integrable in expectation. With $I_i(a)=\mathbf{1}\{S_i\ge a\}$, the natural-minus-donor utility satisfies
+\begin{equation}
+ \E[f_i(S_i)-f_i(S_i')]
+ = \int_{-b}^{b}\E_{Z_i}\Cov\big(I_i(a), f_i'(a)\mid Z_i\big) da.
+ \label{eq:finite}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Write $f_i(s)=f_i(-b)+\int_{-b}^b\mathbf 1\{s\ge a\}f'_i(a)\,da$ and apply conditional expectation to the difference between $S_i$ and $S'_i$. Conditional independence factors the donor term into the conditional tail probability and the conditional mean derivative. Subtraction gives the covariance.
+\end{proof}
+
+The discrete version replaces the integral with a sum over ordered dose values $a_k$. Its response term is $f_i(a_k)-f_i(a_{k-1})$, obtained by telescoping. Our paired experiment uses fixed within-stratum maps. Its finite-sample contrast uses the realized natural and donor amplitudes for every receiver. A small-dose derivative and a comparison with the stratum mean answer separate questions. A derivative can miss a change of sign at deployment. A mean control can change the spread of amplitudes, while a permutation preserves it exactly within each stratum.
+
+\section{Finite-Dose Training-Source Selection}
+\subsection{A source policy before fitting}
+We consider a fixed read direction $w$ and a family of candidate training sources. For source $s$, a finite-dose proxy uses the signed first AdamW update of the write vector from the source's confidence-weighted pseudo-label loss. We normalize this direction and set its magnitude to the reference checkpoint's write norm. On unlabeled target probes, $q(x)$ is the teacher distribution obtained by rotating answer options and aligning their content. The proxy distribution $p_s(x)$ scores candidates with the bounded write. Relative to the native candidate distribution $p_0(x)$, its improvement in teacher log score is
+\begin{equation}
+ F_s=\E_Q\sum_c q_c(x)\log\frac{p_{s,c}(x)}{p_{0,c}(x)}.
+ \label{eq:forecast}
+\end{equation}
+Here $Q$ uses fixed task weights and every source receives the same probe requests. On a separate fidelity corpus let $L_s$ be the change in mean token negative log likelihood. The finite-dose policy restricts its preferred choices to $L_s\le 0.05$ nats per token when at least one source is feasible. Within that set it selects the larger $F_s$. It falls back to the smaller $L_s$ when neither source is feasible. The preservation policy always chooses the smaller $L_s$. Alongside these two policies, matched-donor dose, a zero-dose derivative, teacher confidence, protocol disagreement, and optimizer-aware gradient similarity isolate information that ranking by $F_s$ may add.
+
+\subsection{From the proxy to fitted accuracy}
+Training can change the write direction and norm. For fixed $w,h$, Equation~\ref{eq:write} is nonexpansive in its proposal. For the proxy vector $\hat u_s$ and a fitted vector $u_{sk}$ at seed $k$,
+\begin{equation}
+ \norm{d(u_{sk},w,h)-d(\hat u_s,w,h)}
+ \le |w^\top h|\,\norm{u_{sk}-\hat u_s}.
+ \label{eq:projection}
+\end{equation}
+When both writes saturate, their deployed norm stays fixed as their proposed norm increases. Changes in direction still move the projected point. Translating Equation~\ref{eq:projection} into a score guarantee requires a bound on downstream sensitivity. A direct check compares the full proxy and fitted score vectors on matched inputs. The proxy winner is preserved when its gap over the runner-up exceeds twice the maximum coordinate difference between the score vectors.
+
+Let $A_s$ denote fitted accuracy averaged over the registered seeds on target distribution $T$. Let $a_s$ be the proxy's top class, $\eta(x)$ the gold class distribution, and $C=q_{a_s}-q_{a_t}$ for two sources. Write $V_s$ for the target probability of a disagreement between the proxy and fitted top classes. For any fixed positive conversion factor $\kappa$ from nats to accuracy units, define
+\begin{align*}
+ H &= |\E_Q C-\kappa(F_s-F_t)|,\\
+ J &= |\E_T C-\E_Q C|,\\
+ B &= \E_T |(\eta-q)_{a_s}-(\eta-q)_{a_t}|.
+\end{align*}
+These are the log-score versus hard-decision discrepancy, the probe-to-target shift, and the teacher-to-gold discrepancy on proxy disagreements. Replacing each fitted choice with its proxy choice changes expected accuracy by at most $V_s$ for source $s$. Applying the triangle inequality to the remaining replacements yields
+\begin{equation}
+ |(A_s-A_t)-\kappa(F_s-F_t)|\le H+J+B+V_s+V_t.
+ \label{eq:gap}
+\end{equation}
+A sufficiently large source-score gap predicts the sign if the right-hand side has an independent upper bound. The diagnostic terms can also explain a reversal after evaluation. Even a perfect teacher and exact proxy can disagree with the accuracy ordering. On two equally weighted binary items, gold probabilities of $(0.99,0.49)$ have a higher mean log score than $(0.51,0.51)$, while accuracy is $0.5$ versus $1$.
+
+\subsection{Measuring the quality of a source decision}
+For two eligible source families $s,t$, let $\pi_P(s,t)$ be the probability that policy $P$ selects $s$. We give ties half weight. The difference in expected selected-controller accuracy relative to baseline policy $P_0$ is exactly
+\begin{equation}
+ U(P)-U(P_0)=\E_{\{s,t\}}[(\pi_P-\pi_{P_0})(A_s-A_t)].
+ \label{eq:utility}
+\end{equation}
+Pairs where the policies agree contribute zero. For the preservation baseline and the finite-dose policy, any additional accuracy gain or loss must come from pairs where both sources satisfy the proxy fidelity threshold. When exactly one source is feasible, both policies choose it. When neither is feasible, both use preservation. For a feasible pair with a strict score ordering, Equation~\ref{eq:gap} bounds the oracle regret by $[H+J+B+V_s+V_t-\kappa|F_s-F_t|]_+$. Uncertainty treats the source family as the unit because the same family appears in multiple decisions.

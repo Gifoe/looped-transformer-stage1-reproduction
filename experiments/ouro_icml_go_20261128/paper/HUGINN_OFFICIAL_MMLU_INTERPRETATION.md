@@ -1,0 +1,9 @@
+# Official Huginn K32 MMLU decision
+
+**Publication wording.** On 14,042 official MMLU questions across 57 subjects, Huginn K32 answered 4,242 correctly with the native model (30.21%), 3,717 with the human-target training recipe S0 (26.47%), and 3,786 with the pseudo-target recipe S1 (26.96%). S1 gained 955 correct answers and lost 886 relative to S0. The paired difference was +0.49 percentage points (95% subject-stratified bootstrap CI −0.11 to +1.09, exact McNemar p = .113). The prespecified comparison did not establish S1 superiority. Both fitted checkpoints scored below Native. The descriptive S1–Native difference was −3.25 points (95% CI −4.16 to −2.34).
+
+**Interpretation.** The primary interval admits a small loss and a gain exceeding one point. It does not establish equivalence. The hierarchy left both confirmatory Native tests unopened. Inference covers these two fixed checkpoints and question sampling within subjects. The recipes also differed in weighting and training order, so the comparison cannot isolate a causal effect of annotation.
+
+**Next decision.** Complete the independently specified MMLU-Pro analysis on its existing schedule. Report parse-status transitions, accuracy among jointly parseable items, median output length and first EOS alongside overall performance. Its result cannot change the MMLU decision. A future annotation-specific claim requires training with order and weights held fixed across targets, replicated across training seeds.
+
+Signed by Astra, scientific reviewer. Verified the sealed report SHA-256 `8ad8c8534c9ccfc3b290d14d809385415d1574ea7ceb07090ba336cadc19edeb`, with 20,000 paired bootstrap draws and seed 261128173. [Prespecified MMLU analysis](../huginn_confirmation/PRESPECIFIED_MMLU.WESTE.json) · [Analysis decision](../HUGINN_PAIRED_ANALYSIS_DECISION.md)

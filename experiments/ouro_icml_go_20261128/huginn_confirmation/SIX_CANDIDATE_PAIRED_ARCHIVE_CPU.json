@@ -1,0 +1,700 @@
+{
+  "cpu_replay_packages": {
+    "numpy": "2.2.6",
+    "tokenizers": "0.22.2"
+  },
+  "frozen_scorer_sha256": "e9768f49fca4f81fbbc59790ed5f222e2487adb91166349ce663da2e738ea1d1",
+  "historical_fit": {
+    "checkpoint_sha256": "a902e673be2a8e28f0e18e488bcf5f33e2e9d5b5bea35d989e67d0ede0c87ee0",
+    "examples": 1119,
+    "steps": 280,
+    "trainable_params": 10560
+  },
+  "packing_receipt_sha256": "28d4ac8c60c6caf0e72c588084137c7624ab5fade2d58cb4ffcb8c1d5738f133",
+  "questions_per_arm": 17695,
+  "source": {
+    "commit": "0a47fc64ff5926e3f9dea13e6611c828c11d5a85",
+    "release_artifacts_sha256": {
+      "PAIRED_POPULATION_AUDIT.json": "accada76f2d73156ebd1202270db1a41451f2d6ac955981dbcb2ca2d01728d49",
+      "results/huginn-0125/FREEZE.json": "f672d2c25fb7277f076f2924a5645972df2b7a58fe23db25f8f68acbd1f0eef6",
+      "results/huginn-0125/RESULTS.json": "59c4db8240116d8106c53d382f093f7cad19dcd9e1d62e34181f5dcab47d8e4f",
+      "results/huginn-0125/fit/FIT.json": "04fa31643c82bbee394b1d8740400b466e2a477fa8cfd6cf7fef62e32d2bf0c0",
+      "results/loopcd/huginn-0125/RESULTS.json": "e08e8244d34ef4c8dbd2ae7539a968c780ea7d694cdb15f90e1909a4ce1742fd"
+    },
+    "release_manifest_sha256": "26ffdd0530d11370d318b5af000fd6b954abb569c4953b08ceccd565319ff308",
+    "release_path": "experiments/cross_model_functional_controllability_20261125",
+    "repository": "Gifoe/looped-transformer-stage1-reproduction"
+  },
+  "status": "CPU_HISTORICAL_NATIVE_RANK1_MATCHED",
+  "tasks": {
+    "arc_challenge": {
+      "arms": {
+        "native": {
+          "archive_path": "results/huginn-0125/arc_challenge__native.jsonl.gz",
+          "archive_sha256": "88db4ed29c7c23c42014055e480cc5b5417a0dd5274749badc2ae1cf7abd12ff",
+          "normalization_changes_winner_rows": 449,
+          "ordered_identity_sha256": "cd1aeb165102ab1aee6b73a1a2259c6d792305a77cc54898b3f3de53c2e4c965",
+          "raw_and_normalized_option_sha256": "321963f3b73779165fa6ebea1fe4b691d2fb2a513eb3532353db48564c16d9cb",
+          "rows_sha256": "844885bb8a607780ff03b22b9d9896d9ece956cbc5883e3000636d93ef4bac8e",
+          "runtime": {
+            "bos": 65504,
+            "dtype": "torch.bfloat16",
+            "eos": 65505,
+            "gpu": "NVIDIA GeForce RTX 4090 D",
+            "name": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+            "pad": 65509,
+            "seed": 261125137,
+            "torch": "2.7.1+cu128",
+            "width": 5280
+          },
+          "sidecar_path": "results/huginn-0125/arc_challenge__native.json",
+          "sidecar_sha256": "265a99aca66f60de37722f99391310837621fe323a4d59fa04fe05d637398279",
+          "status": "verified",
+          "verified_raw_and_normalized_option_count": 4687
+        },
+        "t1": {
+          "archive_path": "results/huginn-0125/arc_challenge__t1.jsonl.gz",
+          "archive_sha256": "b20fbbd7b8ab389bcc85ee79df0498fa0ff0d51ec1f04b89962c72b0c0d0a8f4",
+          "normalization_changes_winner_rows": 426,
+          "ordered_identity_sha256": "cd1aeb165102ab1aee6b73a1a2259c6d792305a77cc54898b3f3de53c2e4c965",
+          "raw_and_normalized_option_sha256": "0bf1935e0c581673fdcf76beedae7c00cb33d8ff10c426940ae84e26110ff997",
+          "rows_sha256": "88bf2da6e4ed697695d6128246eba2debc7c4e3c12d0f6227d2fabf252d28b08",
+          "runtime": {
+            "bos": 65504,
+            "dtype": "torch.bfloat16",
+            "eos": 65505,
+            "gpu": "NVIDIA GeForce RTX 4090 D",
+            "name": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+            "pad": 65509,
+            "seed": 261125137,
+            "torch": "2.7.1+cu128",
+            "width": 5280
+          },
+          "sidecar_path": "results/huginn-0125/arc_challenge__t1.json",
+          "sidecar_sha256": "e6549fc7b6367540be7f9dba3ce4452cb705efc61cd7b4c63a64f32ab561e5a6",
+          "status": "verified",
+          "verified_raw_and_normalized_option_count": 4687
+        }
+      },
+      "candidate_requests": 4687,
+      "gaps": [
+        "no_per_token_or_full_vocab_values_for_reconstructing_stored_model_likelihoods",
+        "historical_loopcd_is_aggregate_only_for_this_task"
+      ],
+      "inputs": {
+        "input_sha256": "ee9a62b663aab31e181a5b7ca410f0caee6729dcfef9fc53bdbcaab3c1150da0",
+        "manifest_sha256": "a8be3a491f07e5c2208e60a5e3065f3f2b237a4600d7f7d3a45421ba6c7b47c5",
+        "source_lock_sha256": "570578f30c12b4fefbbdc88ca962b1b3e0328abc409217575f7d4b6f2ebdb52e"
+      },
+      "packing": {
+        "config": {
+          "attention_cap": 8388608,
+          "head_rows": 128,
+          "max_batch": 32,
+          "max_length": 4096,
+          "shard_size": 256,
+          "token_cap": 1984
+        },
+        "dense_loop_token_calls": 5165088,
+        "forward_calls": 137,
+        "head_calls": 277,
+        "padded_input_tokens": 161409,
+        "predictor_positions": 27491,
+        "sha256": "ef5c2fb6c0ace42a03183e37fd750d71c28c19405e255cff4cf6bb6482f2c538",
+        "shards": 5
+      },
+      "paired": {
+        "acc": {
+          "damage": 51,
+          "delta": 0.06484641638225255,
+          "mcnemar": 1.1450505574953306e-08,
+          "n": 1172,
+          "native": 0.34812286689419797,
+          "native_count": 408,
+          "paired_ci95": [
+            0.042662116040955635,
+            0.08703071672354949
+          ],
+          "rescue": 127,
+          "t1": 0.4129692832764505,
+          "t1_count": 484
+        },
+        "acc_norm": {
+          "damage": 42,
+          "delta": 0.08873720136518772,
+          "mcnemar": 1.1599723419288982e-14,
+          "n": 1172,
+          "native": 0.3848122866894198,
+          "native_count": 451,
+          "paired_ci95": [
+            0.06655290102389079,
+            0.11092150170648464
+          ],
+          "rescue": 146,
+          "t1": 0.4735494880546075,
+          "t1_count": 555
+        }
+      },
+      "primary_metric": "acc_norm",
+      "questions": 1172
+    },
+    "arc_easy": {
+      "arms": {
+        "native": {
+          "archive_path": "results/huginn-0125/arc_easy__native.jsonl.gz",
+          "archive_sha256": "1963b012f6e6c8701918e37f37def0863fe7941d66bcd697c4de3cd27be2202d",
+          "normalization_changes_winner_rows": 781,
+          "ordered_identity_sha256": "749464bc058291df5b36636ff3ec5d04082e2791217368a7cfa86bb18f1952f2",
+          "raw_and_normalized_option_sha256": "8da235e6e00d88afe709c7dc4addc3ce571805177043bb8169373be2d0caa402",
+          "rows_sha256": "b0e3f5d4c7eae9333994f3c0a67a7f612ff752dc79e00b17236c5e8e3eb6fed9",
+          "runtime": {
+            "bos": 65504,
+            "dtype": "torch.bfloat16",
+            "eos": 65505,
+            "gpu": "NVIDIA GeForce RTX 4090 D",
+            "name": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+            "pad": 65509,
+            "seed": 261125137,
+            "torch": "2.7.1+cu128",
+            "width": 5280
+          },
+          "sidecar_path": "results/huginn-0125/arc_easy__native.json",
+          "sidecar_sha256": "886ed860dbe084956f4b6545bb046c1e2b062f68f62b5c027c59e9f29dcb16e2",
+          "status": "verified",
+          "verified_raw_and_normalized_option_count": 9501
+        },
+        "t1": {
+          "archive_path": "results/huginn-0125/arc_easy__t1.jsonl.gz",
+          "archive_sha256": "9668c2f4bea56214e9b684ea139806e4b0640a65f32b79a06faa96e00f53f994",
+          "normalization_changes_winner_rows": 661,
+          "ordered_identity_sha256": "749464bc058291df5b36636ff3ec5d04082e2791217368a7cfa86bb18f1952f2",
+          "raw_and_normalized_option_sha256": "a1bde1def6aa7660310a0b96dd8f3b72cef7deddbc254e9c24addb5f23b75921",
+          "rows_sha256": "6c5173d6e150339b5071b7a491b930782f31210b6c1181189512bc39d29ce45c",
+          "runtime": {
+            "bos": 65504,
+            "dtype": "torch.bfloat16",
+            "eos": 65505,
+            "gpu": "NVIDIA GeForce RTX 4090 D",
+            "name": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+            "pad": 65509,
+            "seed": 261125137,
+            "torch": "2.7.1+cu128",
+            "width": 5280
+          },
+          "sidecar_path": "results/huginn-0125/arc_easy__t1.json",
+          "sidecar_sha256": "706b176e1443606cd9bf05aad20e4e1227e92df2a9d8dc63be3aec1fb2653315",
+          "status": "verified",
+          "verified_raw_and_normalized_option_count": 9501
+        }
+      },
+      "candidate_requests": 9501,
+      "gaps": [
+        "no_per_token_or_full_vocab_values_for_reconstructing_stored_model_likelihoods",
+        "historical_loopcd_is_aggregate_only_for_this_task"
+      ],
+      "inputs": {
+        "input_sha256": "e665197eb5fc0e9c29bf02c8ea77e0adc0b0a5011209951d69f9d2856adf5f21",
+        "manifest_sha256": "fbb4cc99fe24771ca253b68b5a55b1c73e3e16ea2442b3b928054b287e3d1747",
+        "source_lock_sha256": "0a2a7be1b9611bba6c882bf2b93175fc0f75d724c6f6d1c41d85f0c10c32eef3"
+      },
+      "packing": {
+        "config": {
+          "attention_cap": 8388608,
+          "head_rows": 128,
+          "max_batch": 32,
+          "max_length": 4096,
+          "shard_size": 256,
+          "token_cap": 1984
+        },
+        "dense_loop_token_calls": 8187200,
+        "forward_calls": 246,
+        "head_calls": 434,
+        "padded_input_tokens": 255850,
+        "predictor_positions": 40170,
+        "sha256": "acb49380c5022161ea1a3d3a9fedc670a1ea8e3b7facb9c98679f3f8f5652e00",
+        "shards": 10
+      },
+      "paired": {
+        "acc": {
+          "damage": 119,
+          "delta": 0.026936026936026935,
+          "mcnemar": 0.0002752078998793159,
+          "n": 2376,
+          "native": 0.6864478114478114,
+          "native_count": 1631,
+          "paired_ci95": [
+            0.012626262626262626,
+            0.041245791245791245
+          ],
+          "rescue": 183,
+          "t1": 0.7133838383838383,
+          "t1_count": 1695
+        },
+        "acc_norm": {
+          "damage": 111,
+          "delta": 0.05260942760942761,
+          "mcnemar": 1.7045611407403982e-11,
+          "n": 2376,
+          "native": 0.6435185185185185,
+          "native_count": 1529,
+          "paired_ci95": [
+            0.03745791245791246,
+            0.06776094276094276
+          ],
+          "rescue": 236,
+          "t1": 0.6961279461279462,
+          "t1_count": 1654
+        }
+      },
+      "primary_metric": "acc_norm",
+      "questions": 2376
+    },
+    "hellaswag": {
+      "arms": {
+        "native": {
+          "archive_path": "results/huginn-0125/hellaswag__native.jsonl.gz",
+          "archive_sha256": "0938dad3de2c17039fd78c5708444717c57efcc3463638635c7cf5cfdc6bf321",
+          "normalization_changes_winner_rows": 4511,
+          "ordered_identity_sha256": "503c5fccb69848ce389c793620786f98fc19a46ef0cd8d4e32201a65a380a45c",
+          "raw_and_normalized_option_sha256": "d2c0b6a25556996554733da281dbe087397f5f377f66ccd9f86695d48ec96be4",
+          "rows_sha256": "9f75e64de457309280e522f1e10b540df821a7e606889fe992e224d20be68717",
+          "runtime": {
+            "bos": 65504,
+            "dtype": "torch.bfloat16",
+            "eos": 65505,
+            "gpu": "NVIDIA GeForce RTX 4090 D",
+            "name": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+            "pad": 65509,
+            "seed": 261125137,
+            "torch": "2.7.1+cu128",
+            "width": 5280
+          },
+          "sidecar_path": "results/huginn-0125/hellaswag__native.json",
+          "sidecar_sha256": "72c5c5755aa07022b871f6d293ef8a9736c15e8fd196ac0dbd7a3cefcc6511cb",
+          "status": "verified",
+          "verified_raw_and_normalized_option_count": 40168
+        },
+        "t1": {
+          "archive_path": "results/huginn-0125/hellaswag__t1.jsonl.gz",
+          "archive_sha256": "0c3cd6e86c207df833dd51f3846c242edf592608c932899dc49b2643c3ed73ba",
+          "normalization_changes_winner_rows": 4562,
+          "ordered_identity_sha256": "503c5fccb69848ce389c793620786f98fc19a46ef0cd8d4e32201a65a380a45c",
+          "raw_and_normalized_option_sha256": "6215a296a2067c966f51f999fa93f6afc3b58ad0ff58ddf14423085285767c71",
+          "rows_sha256": "995d2f8f7668657ec8f5833ab5aec3f743863a63595a2c51a89b10c3484740ce",
+          "runtime": {
+            "bos": 65504,
+            "dtype": "torch.bfloat16",
+            "eos": 65505,
+            "gpu": "NVIDIA GeForce RTX 4090 D",
+            "name": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+            "pad": 65509,
+            "seed": 261125137,
+            "torch": "2.7.1+cu128",
+            "width": 5280
+          },
+          "sidecar_path": "results/huginn-0125/hellaswag__t1.json",
+          "sidecar_sha256": "cb995fe7c25bb269254e59e1899aa1f5de0cfc101ca2a52dba12a44d2655adbe",
+          "status": "verified",
+          "verified_raw_and_normalized_option_count": 40168
+        }
+      },
+      "candidate_requests": 40168,
+      "gaps": [
+        "no_per_token_or_full_vocab_values_for_reconstructing_stored_model_likelihoods",
+        "historical_loopcd_is_aggregate_only_for_this_task"
+      ],
+      "inputs": {
+        "input_sha256": "db11095451488edba20b77da71d5ccb9ef1f4688a8f2c23721336160a7ba9082",
+        "manifest_sha256": "e3c05781a240b33a98175b401959c63842fb8529cacb6f227d077d6286d081fc",
+        "source_lock_sha256": "111d3c6035741cfc898f4ac604c0205ff48e994769482f51e24aa6084ee7f801"
+      },
+      "packing": {
+        "config": {
+          "attention_cap": 8388608,
+          "head_rows": 128,
+          "max_batch": 32,
+          "max_length": 4096,
+          "shard_size": 256,
+          "token_cap": 1984
+        },
+        "dense_loop_token_calls": 102943328,
+        "forward_calls": 1799,
+        "head_calls": 10223,
+        "padded_input_tokens": 3216979,
+        "predictor_positions": 1197564,
+        "sha256": "8661536aa5d68cb8649d412ca1bc8936d319a4a0be6761b6ff6339f0d6b2d0a2",
+        "shards": 40
+      },
+      "paired": {
+        "acc": {
+          "damage": 66,
+          "delta": 0.002688707428799044,
+          "mcnemar": 0.038877995222780744,
+          "n": 10042,
+          "native": 0.48894642501493724,
+          "native_count": 4910,
+          "paired_ci95": [
+            0.00019916351324437363,
+            0.005178251344353714
+          ],
+          "rescue": 93,
+          "t1": 0.4916351324437363,
+          "t1_count": 4937
+        },
+        "acc_norm": {
+          "damage": 76,
+          "delta": 0.009261103365863374,
+          "mcnemar": 2.707521449040554e-09,
+          "n": 10042,
+          "native": 0.654052977494523,
+          "native_count": 6568,
+          "paired_ci95": [
+            0.006174068910575582,
+            0.012348137821151165
+          ],
+          "rescue": 169,
+          "t1": 0.6633140808603863,
+          "t1_count": 6661
+        }
+      },
+      "primary_metric": "acc_norm",
+      "questions": 10042
+    },
+    "piqa": {
+      "arms": {
+        "native": {
+          "archive_path": "results/huginn-0125/piqa__native.jsonl.gz",
+          "archive_sha256": "039510554dacc8e9d88f4127b811810d0403e95c112831bf2589482970006546",
+          "normalization_changes_winner_rows": 318,
+          "ordered_identity_sha256": "ff0758c13c8a8a912975b97a03003081e7c337db31d652ef7b2a88cfae42881f",
+          "raw_and_normalized_option_sha256": "cc5a6380a996f992790df78637611429c75e8064d0a9b13d5f1a2fc033072d2e",
+          "rows_sha256": "cc4557e245335576a4c5a271f90c8b1e5067c23833a45300fa89e6080c944b8a",
+          "runtime": {
+            "bos": 65504,
+            "dtype": "torch.bfloat16",
+            "eos": 65505,
+            "gpu": "NVIDIA GeForce RTX 4090 D",
+            "name": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+            "pad": 65509,
+            "seed": 261125137,
+            "torch": "2.7.1+cu128",
+            "width": 5280
+          },
+          "sidecar_path": "results/huginn-0125/piqa__native.json",
+          "sidecar_sha256": "0fea7a646b525a16dbe3254dfc545b302917d4848411a928f27daea905c8eb6e",
+          "status": "verified",
+          "verified_raw_and_normalized_option_count": 3676
+        },
+        "t1": {
+          "archive_path": "results/huginn-0125/piqa__t1.jsonl.gz",
+          "archive_sha256": "d433e8e9d6a3ec75cb2c2626f14e72f8d0482184dbb63fb93ccf3fcb7ee0e439",
+          "normalization_changes_winner_rows": 307,
+          "ordered_identity_sha256": "ff0758c13c8a8a912975b97a03003081e7c337db31d652ef7b2a88cfae42881f",
+          "raw_and_normalized_option_sha256": "e76d70b5d99faebe4b9c480e8fbb039f28811eb9429299131a5ec81dfb04da51",
+          "rows_sha256": "f76da559e1298b89cc274f56d2fdd3f405bf684e588ed573c51f2228037ade4f",
+          "runtime": {
+            "bos": 65504,
+            "dtype": "torch.bfloat16",
+            "eos": 65505,
+            "gpu": "NVIDIA GeForce RTX 4090 D",
+            "name": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+            "pad": 65509,
+            "seed": 261125137,
+            "torch": "2.7.1+cu128",
+            "width": 5280
+          },
+          "sidecar_path": "results/huginn-0125/piqa__t1.json",
+          "sidecar_sha256": "9da74f4aedbbc2115b842f3b4891a9f78bbb86047a6ed7a190347545567a00b8",
+          "status": "verified",
+          "verified_raw_and_normalized_option_count": 3676
+        }
+      },
+      "candidate_requests": 3676,
+      "gaps": [
+        "no_per_token_or_full_vocab_values_for_reconstructing_stored_model_likelihoods",
+        "historical_loopcd_is_aggregate_only_for_this_task"
+      ],
+      "inputs": {
+        "input_sha256": "3885a22dd6d8c25889d5814a31e87ce53835da76b5ed9ec39c0d68e6efeeea1d",
+        "manifest_sha256": "d095af65d2a74a2cd153795b501a55c13cbec2d6ac2dcb3ce8f9a5dd2f6f7601",
+        "source_lock_sha256": "2da68edb57eb51def87e27be224238496b013263430fcc5cbf7f921d3cd1d8b7"
+      },
+      "packing": {
+        "config": {
+          "attention_cap": 8388608,
+          "head_rows": 128,
+          "max_batch": 32,
+          "max_length": 4096,
+          "shard_size": 256,
+          "token_cap": 1984
+        },
+        "dense_loop_token_calls": 4535840,
+        "forward_calls": 128,
+        "head_calls": 723,
+        "padded_input_tokens": 141745,
+        "predictor_positions": 84069,
+        "sha256": "5501c317ebe30d1024695403b7c1ebf24e85a2aedd324de250747f90ceaa2ac4",
+        "shards": 8
+      },
+      "paired": {
+        "acc": {
+          "damage": 25,
+          "delta": 0.003808487486398259,
+          "mcnemar": 0.42704285650325524,
+          "n": 1838,
+          "native": 0.7448313384113167,
+          "native_count": 1369,
+          "paired_ci95": [
+            -0.004352557127312296,
+            0.011969532100108813
+          ],
+          "rescue": 32,
+          "t1": 0.7486398258977149,
+          "t1_count": 1376
+        },
+        "acc_norm": {
+          "damage": 27,
+          "delta": 0.007616974972796518,
+          "mcnemar": 0.11425430684992328,
+          "n": 1838,
+          "native": 0.7557127312295974,
+          "native_count": 1389,
+          "paired_ci95": [
+            -0.001088139281828074,
+            0.01632208922742111
+          ],
+          "rescue": 41,
+          "t1": 0.7633297062023939,
+          "t1_count": 1403
+        }
+      },
+      "primary_metric": "acc_norm",
+      "questions": 1838
+    },
+    "sciq": {
+      "arms": {
+        "native": {
+          "archive_path": "results/huginn-0125/sciq__native.jsonl.gz",
+          "archive_sha256": "5fed59cebd742c5f0f7ef250016d5c0e7d49cb77141520fbd1b4cc03e1b3feb3",
+          "normalization_changes_winner_rows": 74,
+          "ordered_identity_sha256": "1fe281379c92d7b434c0dd2ef60a7c234b94400c57c2578889c3463205b4acb9",
+          "raw_and_normalized_option_sha256": "0c21358ecfa2ae00fb299217225c131aee8478d6508943da12325febd5b21400",
+          "rows_sha256": "c681c1eaf8d3af67b0dd3863add4268c2855d8053ecf5a51d6a7a13e4cac4738",
+          "runtime": {
+            "bos": 65504,
+            "dtype": "torch.bfloat16",
+            "eos": 65505,
+            "gpu": "NVIDIA GeForce RTX 4090 D",
+            "name": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+            "pad": 65509,
+            "seed": 261125137,
+            "torch": "2.7.1+cu128",
+            "width": 5280
+          },
+          "sidecar_path": "results/huginn-0125/sciq__native.json",
+          "sidecar_sha256": "75c220124bacd7867df6dfcd2bde84f61325d0cd1c62f2aae9fd94a343b9f482",
+          "status": "verified",
+          "verified_raw_and_normalized_option_count": 4000
+        },
+        "t1": {
+          "archive_path": "results/huginn-0125/sciq__t1.jsonl.gz",
+          "archive_sha256": "c10db661265fc8f3187bc5636ea0d11f9ca8096857e9f1b5f9ad9c4d764ad40e",
+          "normalization_changes_winner_rows": 58,
+          "ordered_identity_sha256": "1fe281379c92d7b434c0dd2ef60a7c234b94400c57c2578889c3463205b4acb9",
+          "raw_and_normalized_option_sha256": "ad0bdac28f4e2f3ef3e5f1088ac6d008221f628671eb5a2f00ae4ad4f3d8ae2d",
+          "rows_sha256": "6c9653f05437889d4a039d6e5849df2c62fe778095cd7bf1178c3e14b6868802",
+          "runtime": {
+            "bos": 65504,
+            "dtype": "torch.bfloat16",
+            "eos": 65505,
+            "gpu": "NVIDIA GeForce RTX 4090 D",
+            "name": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+            "pad": 65509,
+            "seed": 261125137,
+            "torch": "2.7.1+cu128",
+            "width": 5280
+          },
+          "sidecar_path": "results/huginn-0125/sciq__t1.json",
+          "sidecar_sha256": "4551a5f55f9af398bb8a1fda2fb886030a145493a5d08d7deb49be7813781c41",
+          "status": "verified",
+          "verified_raw_and_normalized_option_count": 4000
+        }
+      },
+      "candidate_requests": 4000,
+      "gaps": [
+        "no_per_token_or_full_vocab_values_for_reconstructing_stored_model_likelihoods",
+        "historical_loopcd_is_aggregate_only_for_this_task"
+      ],
+      "inputs": {
+        "input_sha256": "790706c306efa8a07a5a57d2b38d459817c03af84329cdbbaad465e1570a8645",
+        "manifest_sha256": "0331ebcd2473eb18cb243c963e4b15b2579b8651dec2bedcef456ad84ae83736",
+        "source_lock_sha256": "52f90214403d60d94cfc765a466d3de627090e49462d1d3534bbe0ae6ec157e3"
+      },
+      "packing": {
+        "config": {
+          "attention_cap": 8388608,
+          "head_rows": 128,
+          "max_batch": 32,
+          "max_length": 4096,
+          "shard_size": 256,
+          "token_cap": 1984
+        },
+        "dense_loop_token_calls": 8888288,
+        "forward_calls": 160,
+        "head_calls": 160,
+        "padded_input_tokens": 277759,
+        "predictor_positions": 5911,
+        "sha256": "1de20e328d153bf760b30984a660ada45cbd0ec415e0208e70d40222b8bb0427",
+        "shards": 4
+      },
+      "paired": {
+        "acc": {
+          "damage": 27,
+          "delta": -0.01,
+          "mcnemar": 0.17417114727072658,
+          "n": 1000,
+          "native": 0.934,
+          "native_count": 934,
+          "paired_ci95": [
+            -0.023,
+            0.003
+          ],
+          "rescue": 17,
+          "t1": 0.924,
+          "t1_count": 924
+        },
+        "acc_norm": {
+          "damage": 20,
+          "delta": 0.01,
+          "mcnemar": 0.20263875106454066,
+          "n": 1000,
+          "native": 0.911,
+          "native_count": 911,
+          "paired_ci95": [
+            -0.004,
+            0.024
+          ],
+          "rescue": 30,
+          "t1": 0.921,
+          "t1_count": 921
+        }
+      },
+      "primary_metric": "acc_norm",
+      "questions": 1000
+    },
+    "winogrande": {
+      "arms": {
+        "native": {
+          "archive_path": "results/huginn-0125/winogrande__native.jsonl.gz",
+          "archive_sha256": "778cfb44a9ef43958209fdaef0f25a49cfce94d836af4ceb7f03d2766e0f4bfb",
+          "normalization_changes_winner_rows": 171,
+          "ordered_identity_sha256": "26d02e938506abedc02bb297411498a00a791324ef299a42f96b33aa605dd4e9",
+          "raw_and_normalized_option_sha256": "4b837ebd361d337dbb21aa97a6b39ae1d71db82e45898b9d8045adef2bc913a2",
+          "rows_sha256": "7c5428f04df02311090e51e9207fa567ecf6e1996305d9329848438f9a8aa0ec",
+          "runtime": {
+            "bos": 65504,
+            "dtype": "torch.bfloat16",
+            "eos": 65505,
+            "gpu": "NVIDIA GeForce RTX 4090 D",
+            "name": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+            "pad": 65509,
+            "seed": 261125137,
+            "torch": "2.7.1+cu128",
+            "width": 5280
+          },
+          "sidecar_path": "results/huginn-0125/winogrande__native.json",
+          "sidecar_sha256": "0f223be8dd19ab8843346b60bc345de0a98a99669a79a4926aa63d892fab8b62",
+          "status": "verified",
+          "verified_raw_and_normalized_option_count": 2534
+        },
+        "t1": {
+          "archive_path": "results/huginn-0125/winogrande__t1.jsonl.gz",
+          "archive_sha256": "7f3c27c8fae89a7d566edfbccd47737fa28fc3f7abb179b8004426fa87c1e886",
+          "normalization_changes_winner_rows": 176,
+          "ordered_identity_sha256": "26d02e938506abedc02bb297411498a00a791324ef299a42f96b33aa605dd4e9",
+          "raw_and_normalized_option_sha256": "24581ccb6a8271a869a20e9f242d12722ce576907ca69ea8040fe66060016add",
+          "rows_sha256": "f4770230312d276ff9b148a4d29efffa1a1b7b00c3d87db966b1ac43cf7d4492",
+          "runtime": {
+            "bos": 65504,
+            "dtype": "torch.bfloat16",
+            "eos": 65505,
+            "gpu": "NVIDIA GeForce RTX 4090 D",
+            "name": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+            "pad": 65509,
+            "seed": 261125137,
+            "torch": "2.7.1+cu128",
+            "width": 5280
+          },
+          "sidecar_path": "results/huginn-0125/winogrande__t1.json",
+          "sidecar_sha256": "1724738540ab911bded6c008a3a0ed5dc832cc14fca741619a305cfadfcd0cb2",
+          "status": "verified",
+          "verified_raw_and_normalized_option_count": 2534
+        }
+      },
+      "candidate_requests": 2534,
+      "gaps": [
+        "no_per_token_or_full_vocab_values_for_reconstructing_stored_model_likelihoods",
+        "historical_loopcd_is_aggregate_only_for_this_task"
+      ],
+      "inputs": {
+        "input_sha256": "4e54c970c3a7045043d5c7a690af48b1342219906c4d7906fddd671f1fcea7c3",
+        "manifest_sha256": "1d4e847ac17b01c404d72e1223ca630c6e934ea586530d0feaa51602c40853fe",
+        "source_lock_sha256": "c3d9df930dd015236197cfc0348327f297b6bf9788b7a6d1641147344cf46f7f"
+      },
+      "packing": {
+        "config": {
+          "attention_cap": 8388608,
+          "head_rows": 128,
+          "max_batch": 32,
+          "max_length": 4096,
+          "shard_size": 256,
+          "token_cap": 1984
+        },
+        "dense_loop_token_calls": 1824896,
+        "forward_calls": 80,
+        "head_calls": 155,
+        "padded_input_tokens": 57028,
+        "predictor_positions": 14352,
+        "sha256": "007eba2d84112335cf773cb6280e3b210f81e154e7ead457bb726b6a59782db2",
+        "shards": 5
+      },
+      "paired": {
+        "acc": {
+          "damage": 33,
+          "delta": 0.007103393843725336,
+          "mcnemar": 0.3556992390814875,
+          "n": 1267,
+          "native": 0.5840568271507498,
+          "native_count": 740,
+          "paired_ci95": [
+            -0.006314127861089187,
+            0.020520915548539857
+          ],
+          "rescue": 42,
+          "t1": 0.5911602209944752,
+          "t1_count": 749
+        },
+        "acc_norm": {
+          "damage": 29,
+          "delta": 0.007892659826361484,
+          "mcnemar": 0.2749903961710005,
+          "n": 1267,
+          "native": 0.5737963693764798,
+          "native_count": 727,
+          "paired_ci95": [
+            -0.004735595895816891,
+            0.020520915548539857
+          ],
+          "rescue": 39,
+          "t1": 0.5816890292028414,
+          "t1_count": 737
+        }
+      },
+      "primary_metric": "acc",
+      "questions": 1267
+    }
+  },
+  "tokenizer_only_replay": true,
+  "tokenizer_sha256": "9cc201a5061b70aba0d227ef9766fcfe21e0989e0c0ba442b4d7732c4de12308",
+  "verifier_sha256": "135dbea05a06db01ef245a60b249cc85290ac8c9a774aeae3f1654dfae43143a"
+}

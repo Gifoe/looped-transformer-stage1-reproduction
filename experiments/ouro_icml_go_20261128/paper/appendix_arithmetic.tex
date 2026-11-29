@@ -1,0 +1,22 @@
+\section{Arithmetic envelope for the read radius}
+The capture stores the normalized uncapped scalar $\widehat t_i$ after promotion of the BF16 receiver to FP32. We bound the underlying real value $t_i=Uw^\top h_i/\norm{h_i}$, with $U=\norm{u}$ and $W=\norm{w}$. The archive includes the scalar and recipient norm. The following bound is conditional on ordinary FP32 accumulation and norm reductions, exact conversion of the BF16 receiver, and finite, normal-sized norm outputs.
+
+We allow relative perturbation $q=2^{-7}$ of a stored read operand before multiplication and maximum relative arithmetic error $e=2^{-23}$ for a normal FP32 operation. With $d=2048$, let
+\begin{equation*}
+ \gamma=\frac{(2d+4)e}{1-(2d+4)e},\qquad \eta=q+(1+q)\gamma.
+\end{equation*}
+Bounding the sum of absolute products by $W\norm{h_i}$ gives a dot-product error of at most $W\norm{h_i}\eta$. The norm envelope allows relative error $\rho=0.001$ for the nonnegative sums of squares and resulting square roots. With $B=UW$ and $R=(1+\rho)(1+e)^2/(1-\rho)$, the positive recorded values imply
+\begin{equation*}
+ t_i\ \ge\ \frac{\widehat t_i}{R}-B\eta-10^{-25}.
+\end{equation*}
+The additive allowance covers subnormal squared components at the observed receiver norms above 20. The lower bound over the 658 receivers is $0.65155680$. The corresponding ideal-controller radius is at least $(0.65155680-0.45)/U$. The fixed-norm angular radius uses the difference between the two arccosines in the text. These yield the reported conservative rounded-down radii.
+
+The numerical experiment reports the actual output discrepancy of the reconstruction path. The geometric calculation pertains to the mathematical capped scalar under the specified arithmetic envelope. A model operating at another site or with different upstream states requires a fresh receiver bound.
+
+\section{Historical source-choice headroom}
+Let $\widehat y_s$ denote source $s$'s observed two-seed macro accuracy and let $P_0(s,t)$ denote the preservation choice for the pair $\{s,t\}$. If a chooser can replace preservation on a set $E$ of pairs, its maximum gain averaged over all 55 historical pairs is
+\begin{equation*}
+ \frac{1}{55}\sum_{\{s,t\}\in E}
+ \bigl[\max\{\widehat y_s,\widehat y_t\}-\widehat y_{P_0(s,t)}\bigr].
+\end{equation*}
+This maximum is attained by choosing the source with higher observed utility on each permitted pair. Preservation already makes that choice on 39 pairs. The maximum gain is $0.562$ percentage points when all 55 choices may be replaced and $0.371$ points when replacements are limited to the 18 pairs where the archived policies disagree. The all-pair maximum ranges from $0.293$ to $0.651$ points when one family is removed at a time. A one-point gain is therefore unattainable on this fixed table of realized utilities.

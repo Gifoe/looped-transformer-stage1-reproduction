@@ -1,0 +1,58 @@
+\section{Archival cross-model transfer}
+\label{app:archival-transfer}
+
+The earlier study averaged eight task scores over 43,769 items per model. It transferred the same Rank-1 controller to three Ouro variants at K4 and fitted Huginn-0125 at K32 on 1,119 ARC-Challenge training examples. Table~\ref{tab:archival-transfer} reports these scores. The current Huginn comparison uses a 600-example ARC pool (Sec.~\ref{sec:huginn-protocol}).
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Earlier matched Native and Rank-1 evaluations. Scores are percentages and differences are percentage points.}
+\label{tab:archival-transfer}
+\begin{tabular}{lrrrr}
+\toprule
+Model & Loops & Native & Rank-1 & $\Delta$ \\
+\midrule
+Ouro-2.6B Base & 4 & 70.57 & 72.75 & +2.19 \\
+Ouro-1.4B Thinking & 4 & 68.64 & 72.76 & +4.12 \\
+Ouro-2.6B Thinking & 4 & 68.05 & 70.92 & +2.88 \\
+Huginn-0125 & 32 & 53.72 & 55.96 & +2.24 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On Huginn MMLU (14,042 items), the earlier controller reduced accuracy from 30.36\% to 27.17\%. The paired difference was $-3.19$ pp (95\% interval $[-4.12,-2.25]$). On Huginn MMLU-Pro (12,032 items), accuracy rose from 6.07\% to 9.62\%, and parser acceptance rose from 48.77\% to 85.37\%. Responses that became parseable accounted for 484 additional correct items. Responses that became unparsable accounted for 49 losses. Among the 5,519 items for which both responses were parseable, the correct count fell from 681 to 674. These counts describe joint transitions in parseability and correctness.
+
+The archive contains four aligned prediction arms for 23 model--task cells and 140,501 model--question observations. Table~\ref{tab:archival-loopcd} compares T1 to each LoopCD variant \citep{liu2026loopcd}. It covers 40,931 questions for Ouro-2.6B Base, 43,769 for each Thinking model, and 12,032 for Huginn. Ouro-2.6B Base has paper aggregates for SciQ and PIQA. Huginn's seven candidate tasks likewise have aggregate LoopCD records. Its paired comparison covers MMLU-Pro and the original 1,119-example controller. Both 2.6B models scored lower with T1 than either LoopCD variant on HellaSwag.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Historical paired T1 gains over LoopCD Fixed and Adaptive in percentage points. Task scores receive equal weight. Pointwise 95\% intervals use 20,000 paired bootstrap draws within each fixed task.}
+\label{tab:archival-loopcd}
+\begin{tabular}{lrrr}
+\toprule
+Model & Tasks & Fixed & Adaptive \\
+\midrule
+2.6B Base & 6 & $+1.75$ [1.28, 2.21] & $+2.23$ [1.71, 2.75] \\
+1.4B Thinking & 8 & $+3.45$ [2.92, 3.98] & $+3.63$ [3.09, 4.18] \\
+2.6B Thinking & 8 & $+2.13$ [1.72, 2.55] & $+2.74$ [2.28, 3.19] \\
+Huginn-0125 & 1 & $+4.87$ [4.26, 5.46] & $+4.85$ [4.25, 5.45] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Answer-slot score shifts on Huginn MMLU}
+\label{app:huginn-slot-shift}
+
+We used the 14,042 full-panel scores from Section~\ref{sec:huginn-protocol} to measure how much of the score change persisted across subjects. The four candidate responses are A through D. For each question we subtracted the mean across its four controller-minus-Native score differences. For each held-out subject we estimated an offset for each letter by averaging these centred differences over the other 56 subjects. We then applied the offsets to the held-out scores. The gold labels enter only in calculating accuracy.
+
+Subtracting the offsets removed $41.15\%$ and $45.97\%$ of the held-out squared centred score differences for the human-label and pseudo-label checkpoints, respectively. Adding the pseudo-label offsets to Native gave 3,788 correct answers, within two of the pseudo-label checkpoint's 3,786. The two score vectors selected different letters on 4,754 questions. Subtracting those offsets from the pseudo-label scores yielded 3,987 correct answers, compared with 4,242 for Native. This exploratory analysis uses the original option order, so the offsets describe the net change for a displayed answer letter.
+
+\section{Historical Ouro-1.4B checkpoint}
+\label{app:archival-ouro}
+
+The K4 controller fitted with ARC hard pseudo-labels was selected by agreement on a held-out teacher bank. It scored 73.138\% versus 66.962\% Native (+6.176 pp, eight-task mean, 43,769 questions). MMLU fell by 0.73 pp (archived question-bootstrap 95\% interval $[-1.18,-0.27]$). All eight exact McNemar tests reproduce from the archived discordant counts.
+
+On 12,032 MMLU-Pro items, correctness rose by 1,211. Newly parseable outputs added 1,289 correct answers, and newly unparsable outputs cost one. Among the 7,121 items whose outputs were both parseable, correctness fell by 77.
