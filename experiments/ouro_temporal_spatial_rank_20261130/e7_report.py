@@ -8,6 +8,7 @@ from scipy.stats import binomtest
 
 from e1_atlas import atomic, json_read
 from e7_eval import CORE_NAMES, NATIVE, OFFICIAL, TEMPORAL
+from e7_spatial import NAMES as SPATIAL_NAMES
 
 
 def predictions(root,arm,task):
@@ -52,13 +53,14 @@ def historical(root):
 def build(args):
     rng=np.random.default_rng(42)
     filename="OFFICIAL7_SUMMARY.json" if args.official_only else "PRIMARY_ARM_SUMMARY.json"
-    locked={name:json_read(args.output/name/filename) for name in CORE_NAMES}
+    order=(*CORE_NAMES,*SPATIAL_NAMES) if args.control_fits is not None else CORE_NAMES
+    locked={name:json_read(args.output/name/filename) for name in order}
     v6,wave3=historical(args.v6root)
     official=[r[0] for r in OFFICIAL]
     if len({a["controller_sha256"] for a in locked.values()})!=1:
         raise ValueError("E7 paired arms used different evaluation freezes")
     comparisons={}
-    for ref,treatment in [(NATIVE,x) for x in CORE_NAMES[1:]]+[(x,TEMPORAL) for x in CORE_NAMES[2:]]:
+    for ref,treatment in [(NATIVE,x) for x in order[1:]]+[(x,TEMPORAL) for x in order[2:]]:
         group={}
         sub=[]
         tasks=locked[treatment]["tasks"]
@@ -88,11 +90,17 @@ def build(args):
         b=locked["Pareto_ZeroNLL_4096"]["tasks"]
         checks.update({"wiki_delta_nll_at_most_replayed_pareto":a["wiki_v6_first64"]["delta_nll"]<=b["wiki_v6_first64"]["delta_nll"],
                        **{f"{t}_at_least_replayed_pareto":a[t]["accuracy"]>=b[t]["accuracy"] for t in ("gsm8k","math500")}})
-    packet={"scope":"core_replay_only","formal_E7_complete":False,"arms":locked,"paired":comparisons,
+    scope="core_plus_matched_single_site_spatial" if args.control_fits is not None else "core_replay_only"
+    outstanding=["ReFT-r1","Loop Dropout"]
+    if args.control_fits is None:
+        outstanding.extend(SPATIAL_NAMES)
+    packet={"scope":scope,"formal_E7_complete":False,"arms":locked,"paired":comparisons,
             "archived_official7":v6,"archived_matched_subset_generation_and_fidelity":wave3,
             "checkpoint_performance_checks":checks,
             "historical_aggregate_only_here":["IA3","VeRA","RMSNorm"],
-            "additional_replay_required":["single_site_r2","single_site_r4","single_site_r8","ReFT-r1","Loop Dropout"]}
+            "additional_replay_required":outstanding}
+    if args.control_fits is not None:
+        packet["spatial_control_training_cost"]=json_read(args.control_fits/"E7_SPATIAL_TRAINING_COST.json")
     atomic(args.output/("OFFICIAL7_CORE_REPORT.json" if args.official_only else "E7_CORE_REPORT.json"),packet)
 
 
@@ -101,4 +109,5 @@ if __name__=="__main__":
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--v6root",type=Path,required=True)
     parser.add_argument("--official-only",action="store_true")
+    parser.add_argument("--control-fits",type=Path)
     build(parser.parse_args())

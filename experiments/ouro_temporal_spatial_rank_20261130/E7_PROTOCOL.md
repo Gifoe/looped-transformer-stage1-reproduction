@@ -21,7 +21,7 @@ Official7 keeps the V6 batches of 48, or 96 for MMLU. The three math tasks and S
 
 ## Controls and accounting
 
-The core replay includes Native, the frozen temporal Rank-1, historical T1, Best ZeroLabel, Pareto, FixW, and two published LoRA variants. The official V6 IA3, VeRA and RMSNorm aggregates are retained with provenance. Historical per-item traces or matching weights for these three controls have not been recovered. The single-site r2/4/8, ReFT-r1 and Loop Dropout replays are separate remaining E7 work. `E7_CORE_REPLAY_COMPLETE` covers only the core roster.
+The core replay includes Native, the frozen temporal Rank-1, historical T1, Best ZeroLabel, Pareto, FixW, and two published LoRA variants. The official V6 IA3, VeRA and RMSNorm aggregates are retained with provenance. Historical per-item traces or matching weights for these three controls have not been recovered. Three same-work spatial controls use rank 2, 4, or 8 with a fixed pulse before the last native cycle. They share the E4 training cohort and token mask, batch four, 840 updates and seed 42. ReFT-r1 and Loop Dropout remain separate E7 work. `E7_CORE_REPLAY_COMPLETE` covers core and matched spatial replays.
 
 The scorer archives the actual BF16 write after casting, averaged over tokens entered into the measurement. The temporal controller writes only at V6 candidate predictors for scoring, next-token predictors for WikiText, and attended current positions for cached generation. Replay arms retain the archived hooks. Timing includes tokenization, synchronized model execution and score extraction, with dose-audit CUDA time also recorded. Peak bytes refer to CUDA allocator peaks under that instrumentation. Adapter methods without a comparable residual dose use a null value.
 

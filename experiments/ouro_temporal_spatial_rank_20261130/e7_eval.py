@@ -14,6 +14,7 @@ import v6_wave3_generation_and_12bench as wave3
 from e1_atlas import atomic, json_read
 from e5_protocol import load_frozen
 from e7_backend import OfficialBackend, TimedWrite, collapse_dose
+from e7_spatial import SITE, load_controls
 from temporal import Write
 
 
@@ -62,6 +63,10 @@ def roster(args,backend,checkpoint,plan):
     if source.is_file():
         by["T1_LoopCDT"]=Arm("T1_LoopCDT",v6.load_sealed_rank1(source,device=backend.device),parameters=4096,
                             provenance="unchanged_functional_transferability_archive")
+    if args.control_fits is not None:
+        for name,op,parameters in load_controls(args.control_fits,backend.device):
+            by[name]=Arm(name,TimedWrite({SITE:1.},op),parameters=parameters,
+                         provenance="seed42_same_work_K4_single_site_refit")
     return by
 
 
@@ -328,5 +333,6 @@ if __name__=="__main__":
     for name in ("v6root","model","freeze","inputs","output"):
         p.add_argument(f"--{name}",type=Path,required=True)
     p.add_argument("--arm",action="append")
+    p.add_argument("--control-fits",type=Path)
     p.add_argument("--official-only",action="store_true")
     run(p.parse_args())
