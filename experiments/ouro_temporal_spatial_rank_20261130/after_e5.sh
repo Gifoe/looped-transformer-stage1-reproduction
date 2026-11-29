@@ -18,7 +18,7 @@ while [ -n "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | tr -d 
     sleep 20
 done
 eval_args=(--v6root "$v6" --model "$snapshot" --freeze results/final_freeze --inputs data/e7 --output results/e7)
-report_args=(--v6root "$v6" --output results/e7)
+report_args=(--v6root "$v6" --output results/e7 --freeze results/final_freeze --e4 results/e4 --b0 data/e7/B0.json)
 "$python" -u code/e7_eval.py "${eval_args[@]}" --official-only
 "$python" -u code/e7_report.py "${report_args[@]}" --official-only
 control_fits=results/e7/spatial_control_fits
@@ -32,9 +32,15 @@ peft_fits=results/e7/peft_control_fits
     --encoder code/run_arc_archived.py --output "$peft_fits"
 peft_args=(--peft-fits "$peft_fits" --arm LoReFT_Rank1 --arm LoRA_AllQV_EqualWork --arm Loop_Dropout_AllQV)
 "$python" -u code/e7_eval.py "${eval_args[@]}" "${peft_args[@]}" --official-only
-"$python" -u code/e7_report.py "${report_args[@]}" --control-fits "$control_fits" --peft-fits "$peft_fits" --official-only
+v6_refits=results/e7/v6_refits
+"$python" -u code/e7_v6_refit.py --model "$snapshot" --v6root "$v6" --output "$v6_refits"
+v6_args=(--v6-refits "$v6_refits" --arm IA3_All_NLLReg_147K_Seed42Refit --arm RMSNorm_PreLoop_2048_Seed42Refit
+         --arm RMSNorm_Final_2048_Seed42Refit --arm VeRA_AllQV_2432_Seed42Refit)
+"$python" -u code/e7_eval.py "${eval_args[@]}" "${v6_args[@]}" --official-only
+"$python" -u code/e7_report.py "${report_args[@]}" --control-fits "$control_fits" --peft-fits "$peft_fits" --v6-refits "$v6_refits" --official-only
 "$python" -u code/e7_eval.py "${eval_args[@]}"
 "$python" -u code/e7_eval.py "${eval_args[@]}" "${spatial_args[@]}"
 "$python" -u code/e7_eval.py "${eval_args[@]}" "${peft_args[@]}"
-"$python" -u code/e7_report.py "${report_args[@]}" --control-fits "$control_fits" --peft-fits "$peft_fits"
+"$python" -u code/e7_eval.py "${eval_args[@]}" "${v6_args[@]}"
+"$python" -u code/e7_report.py "${report_args[@]}" --control-fits "$control_fits" --peft-fits "$peft_fits" --v6-refits "$v6_refits"
 echo E7_CORE_REPLAY_COMPLETE

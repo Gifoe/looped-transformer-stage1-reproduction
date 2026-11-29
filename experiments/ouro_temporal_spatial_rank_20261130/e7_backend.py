@@ -54,9 +54,11 @@ class OfficialBackend(OuroBackend):
         if depth!=4:
             raise ValueError("E7 is locked to four native Ouro loops")
         old=core.total_ut_steps
-        core.total_ut_steps=depth
         handles=[]
         state={"site":0,"attention":None,"frame":None}
+        schedule,op=({},None) if net is None else ((net.schedule,net.operator) if isinstance(net,TimedWrite) else ({depth-1:1.},net))
+        if not set(schedule)<=set(range(1,depth)) or sum(abs(v) for v in schedule.values())>1+1e-8:
+            raise ValueError("Illegal frozen E7 schedule")
 
         def reset(_,a,kw):
             state["site"]=0
@@ -65,10 +67,17 @@ class OfficialBackend(OuroBackend):
                 self.audit["core_calls"]+=1
                 state["frame"]={}
                 self.audit["events"].append(state["frame"])
+
+        def verify(_,a,result):
+            if state["site"]!=depth:
+                raise ValueError("E7 executed a different number of native loops than its K4 lock")
+
+        def boundary(_,a):
+            state["site"]+=1
+            site=state["site"]
+            return (edit(a[0],schedule[site],site),*a[1:]) if site in schedule and hook_site!="post_norm" else None
+
         if net is not None:
-            schedule,op=(net.schedule,net.operator) if isinstance(net,TimedWrite) else ({depth-1:1.},net)
-            if not set(schedule)<=set(range(1,depth)) or sum(abs(v) for v in schedule.values())>1+1e-8:
-                raise ValueError("Illegal frozen E7 schedule")
 
             def edit(hidden,alpha,site):
                 mask=token_mask if token_mask is not None and token_mask.shape[:2]==hidden.shape[:2] else None
@@ -120,13 +129,10 @@ class OfficialBackend(OuroBackend):
                 def edit_lm(_,a):
                     return (edit(a[0],1.,depth),*a[1:])
                 handles.append(self.model.lm_head.register_forward_pre_hook(edit_lm))
-            else:
-                def boundary(_,a):
-                    state["site"]+=1
-                    site=state["site"]
-                    return (edit(a[0],schedule[site],site),*a[1:]) if site in schedule else None
-                handles.append(core.norm.register_forward_pre_hook(boundary))
+        core.total_ut_steps=depth
+        handles.append(core.norm.register_forward_pre_hook(boundary))
         handles.append(core.register_forward_pre_hook(reset,with_kwargs=True))
+        handles.append(core.register_forward_hook(verify))
         ctx=adapter.attach(self.model) if adapter is not None else nullcontext()
         try:
             with ctx:

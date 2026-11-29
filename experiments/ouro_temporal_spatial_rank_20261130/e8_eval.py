@@ -9,7 +9,7 @@ import torch
 from e1_atlas import atomic, json_read
 from e5_protocol import load_frozen
 from e7_backend import TimedWrite
-from e7_eval import Arm, NATIVE, OFFICIAL, batches, reduce_task, score_choice, score_generation, wiki_scores
+from e7_eval import Arm, NATIVE, OFFICIAL, batches, reduce_task, reuse_prefix, score_choice, score_generation, wiki_scores
 from e7_report import pairing, predictions, wiki_pair
 from e8_archive import BACKBONES, BASE, LEGACY_COMMIT
 from e8_backend import CrossBackend
@@ -93,6 +93,10 @@ def eval_one(args,backend,config,arm,weight):
                 prior=json_read(path)
                 if any(prior.get(k)!=v for k,v in keys.items()) or [r["id"] for r in prior["rows"]]!=[str(r["id"]) for r in sub]:
                     raise ValueError(f"E8 resume differs from the original request: {path}")
+                continue
+            reused=reuse_prefix(args.output/arm.name,task,start,sub,keys)
+            if reused is not None:
+                atomic(path,reused)
                 continue
             if kind=="generate":
                 rows,cost=score_generation(backend,arm,sub,mode)

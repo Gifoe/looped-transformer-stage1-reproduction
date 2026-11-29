@@ -1,6 +1,8 @@
 """Run and preserve the matched, fixed-checkpoint E7 primary evaluation."""
 import argparse
 from dataclasses import dataclass
+from hashlib import file_digest, sha256
+import json
 from pathlib import Path
 import re
 from statistics import mean
@@ -16,6 +18,7 @@ from e5_protocol import load_frozen
 from e7_backend import OfficialBackend, TimedWrite, collapse_dose
 from e7_peft import REFT, load_controls as load_peft
 from e7_spatial import SITE, load_controls
+from e7_v6_refit import load_controls as load_v6_refits
 from temporal import Write
 
 
@@ -35,6 +38,8 @@ CORE_NAMES=(NATIVE,TEMPORAL,"Best_ZeroLabel_4096","Pareto_ZeroNLL_4096","FixW_Me
 MEASURED=("seconds","peak_device_bytes","core_calls","dose_audit_device_seconds")
 FIRST_LETTER=re.compile(r"^\s*(?:\(\s*)?([A-J])(?=\W|$)")
 FIRST_BOOL=re.compile(r"^\s*(true|false)\b",re.I)
+PREFIX_PANELS={"squad_full":("squad_v6_first1000",),"wiki_full_audit_cache":("wiki_v6_first64",),
+               "wiki_full_validation":("wiki_full_audit_cache","wiki_v6_first64")}
 
 
 @dataclass
@@ -44,6 +49,12 @@ class Arm:
     adapter:object=None
     parameters:int=0
     provenance:str=""
+    weight_sha256:str|None=None
+
+
+def file_hash(path):
+    with path.open("rb") as f:
+        return file_digest(f,"sha256").hexdigest()
 
 
 def roster(args,backend,checkpoint,plan):
@@ -51,30 +62,38 @@ def roster(args,backend,checkpoint,plan):
     rank=Write(TEMPORAL,checkpoint["w"].float().to(backend.device),checkpoint["u"].float().to(backend.device))
     schedule=plan[4]["temporal"]
     by[TEMPORAL]=Arm(TEMPORAL,TimedWrite(schedule,rank),parameters=4096+len(schedule),
-                     provenance="single_frozen_K4_checkpoint")
+                     provenance="single_frozen_K4_checkpoint",weight_sha256=file_hash(args.freeze/"FROZEN_CONTROLLER.pt"))
     for name,parameters in (("Best_ZeroLabel_4096",4096),("Pareto_ZeroNLL_4096",4096),("FixW_MeanMu_2048",2048)):
-        op=v6.load_sealed_rank1(args.v6root/"weights"/f"{name}.pt",device=backend.device)
-        by[name]=Arm(name,op,parameters=parameters,provenance="unchanged_archived_controller")
+        path=args.v6root/"weights"/f"{name}.pt"
+        op=v6.load_sealed_rank1(path,device=backend.device)
+        by[name]=Arm(name,op,parameters=parameters,provenance="unchanged_archived_controller",weight_sha256=file_hash(path))
     for name in ("LoRA_AllQV_BestDev_197K","LoRA_AllQV_NLLReg_197K"):
         ad=wave3.load_lora_if_exists(backend,f"{name}.pt")
         if ad is None:
             raise ValueError(f"Missing archived V6 baseline weight {name}")
-        by[name]=Arm(name,adapter=ad,parameters=sum(p.numel() for p in ad.parameters()),provenance="unchanged_v6_wave2")
+        by[name]=Arm(name,adapter=ad,parameters=sum(p.numel() for p in ad.parameters()),provenance="unchanged_v6_wave2",
+                     weight_sha256=file_hash(args.v6root/"weights"/f"{name}.pt"))
     source=args.inputs/"T1.pt"
     if source.is_file():
         by["T1_LoopCDT"]=Arm("T1_LoopCDT",v6.load_sealed_rank1(source,device=backend.device),parameters=4096,
-                            provenance="unchanged_functional_transferability_archive")
+                            provenance="unchanged_functional_transferability_archive",weight_sha256=file_hash(source))
     if args.control_fits is not None:
         for name,op,parameters in load_controls(args.control_fits,backend.device):
             by[name]=Arm(name,TimedWrite({SITE:1.},op),parameters=parameters,
-                         provenance="seed42_same_work_K4_single_site_refit")
+                         provenance="seed42_same_work_K4_single_site_refit",
+                         weight_sha256=file_hash(args.control_fits/f"k4_r{name[-1]}_q1"/"COMPLETED.pt"))
     if args.peft_fits is not None:
         for name,op,parameters in load_peft(args.peft_fits,backend.model,backend.device):
+            identity=file_hash(args.peft_fits/name/"COMPLETED.pt")
             if name==REFT:
                 by[name]=Arm(name,TimedWrite({SITE:1.},op),parameters=parameters,
-                             provenance="seed42_same_work_LoReFT")
+                             provenance="seed42_same_work_LoReFT",weight_sha256=identity)
             else:
-                by[name]=Arm(name,adapter=op,parameters=parameters,provenance="seed42_same_work_shared_LoRA")
+                by[name]=Arm(name,adapter=op,parameters=parameters,provenance="seed42_same_work_shared_LoRA",weight_sha256=identity)
+    if args.v6_refits is not None:
+        for name,op,parameters in load_v6_refits(args.v6_refits,backend.model,backend.device):
+            by[name]=Arm(name,adapter=op,parameters=parameters,provenance="seed42_refit_of_archived_v6_training_settings",
+                         weight_sha256=file_hash(args.v6_refits/name/"COMPLETED.pt"))
     return by
 
 
@@ -115,6 +134,11 @@ def batches(args):
     wiki=[{"id":f"v6_wiki/audit/{i}","text":t} for i,t in enumerate(docs)]
     panels.extend((("wiki_v6_first64",wiki[:64],"wiki","wiki",16),
                    ("wiki_full_audit_cache",wiki,"wiki","wiki",16)))
+    full=json_read(args.inputs/"wiki_full_validation.json")
+    rows=full["rows"]
+    if len(rows)!=full["n_eligible"] or len({r["id"] for r in rows})!=len(rows) or [r["text"] for r in rows[:1024]]!=docs:
+        raise ValueError("Full WikiText validation no longer contains the original 1,024-record V6 prefix")
+    panels.append(("wiki_full_validation",rows,"wiki","wiki",16))
     return panels
 
 
@@ -210,8 +234,14 @@ def score_generation(backend,arm,items,task):
     output=[]
     for orig,row,d in zip(items,pred,dose,strict=True):
         p,g,y,f1=score_text(orig,row["text"],task)
+        if task=="mmlu_pro":
+            strict=bool(re.fullmatch(r"[A-J]",row["text"].strip()) and p is not None)
+        elif task=="prontoqa":
+            strict=bool(re.fullmatch(r"true|false",row["text"].strip(),re.I))
+        else:
+            strict=None
         output.append({"id":str(orig["id"]),"prediction":p,"gold":g,"correct":y,"f1":f1,
-                       "decode":row,"dose":d if arm.adapter is None else None})
+                       "strict_format":strict,"decode":row,"dose":d if arm.adapter is None else None})
     return output,{k:stats[k] for k in MEASURED}
 
 
@@ -250,18 +280,21 @@ def wiki_scores(backend,arm,items):
 def reduce_task(output,data,kind,mode,arm,lock):
     rows=[]
     costs=[]
+    reused=0
     for file in sorted(output.glob("batch_*.json")):
         payload=json_read(file)
         if (payload["arm"],payload["kind"],payload["mode"],payload["controller_sha256"])!=(arm,kind,mode,lock):
             raise ValueError("E7 archived predictions do not match the reproducible evaluation")
         rows.extend(payload["rows"])
         costs.append(payload["cost"])
+        reused+=int("reused_from" in payload)
     if [r["id"] for r in rows]!=[str(r["id"]) for r in data]:
         raise ValueError("E7 task does not contain the complete ordered split")
     out={"n":len(rows),"device_seconds":sum(v["seconds"] for v in costs),
          "peak_device_bytes":max(v["peak_device_bytes"] for v in costs),
          "core_calls":sum(v["core_calls"] for v in costs),
-         "dose_audit_device_seconds":sum(v["dose_audit_device_seconds"] for v in costs)}
+         "dose_audit_device_seconds":sum(v["dose_audit_device_seconds"] for v in costs),
+         "reused_identical_prefix_batches":reused}
     physical=[r["dose"] for r in rows if r["dose"] is not None]
     if physical:
         input_mean=[r["normalized_dose_mean"] for r in physical]
@@ -290,8 +323,22 @@ def reduce_task(output,data,kind,mode,arm,lock):
             out.update({"parseable":sum(r["prediction"] is not None and r["prediction"]!="" for r in rows),
                         "hit_eos":sum(r["decode"]["hit_eos"] for r in rows),
                         "mean_generated_tokens":mean(r["decode"]["n_tokens"] for r in rows)})
+            if mode in ("mmlu_pro","prontoqa"):
+                out["strict_format"]=sum(r["strict_format"] for r in rows)
     out["latency_seconds_per_input"]=out["device_seconds"]/out["n"]
     return out
+
+
+def reuse_prefix(directory,task,start,batch,identity):
+    for prior_task in PREFIX_PANELS.get(task,()):
+        old=directory/prior_task/f"batch_{start:06d}.json"
+        if not old.exists():
+            continue
+        record=json_read(old)
+        if all(record.get(k)==v for k,v in identity.items()) and [r["id"] for r in record["rows"]]==[
+                str(r["id"]) for r in batch]:
+            return {**record,"reused_from":record.get("reused_from",prior_task)}
+    return None
 
 
 @torch.inference_mode()
@@ -300,6 +347,9 @@ def run(args):
     wave3.WEIGHTS_DIR=args.v6root/"weights"
     lock,st,plan=load_frozen(args.freeze)
     configurations=batches(args)
+    config_hash=file_hash(args.model/"config.json")
+    contract={name:{"ordered_input_sha256":sha256(json.dumps(rows,ensure_ascii=False,sort_keys=True).encode()).hexdigest(),
+                    "n":len(rows),"kind":kind,"mode":mode,"batch":size} for name,rows,kind,mode,size in configurations}
     backend=OfficialBackend(args.model)
     wave3.patch_ouro_kv_cache(backend)
     arms=roster(args,backend,st,plan)
@@ -309,20 +359,35 @@ def run(args):
     for k in order:
         arm=arms[k]
         summaries={}
+        scope={"arm":k,"K":4,"base_revision":lock["base_revision"],"candidate_sha256":lock["controller_sha256"],
+               "base_config_sha256":config_hash,"arm_weight_sha256":arm.weight_sha256,"panels":contract}
+        arm_path=args.output/k
+        arm_path.mkdir(parents=True,exist_ok=True)
+        resume=arm_path/"E7_ARM_LOCK.json"
+        if resume.exists() and json_read(resume)!=scope:
+            raise ValueError(f"E7 dataset, reference weight or scoring mode changed for {k}")
+        if not resume.exists():
+            atomic(resume,scope)
         for name,population,kind,mode,size in configurations:
             if args.official_only and name not in {r[0] for r in OFFICIAL}:
                 continue
             stage=args.output/k/name
             stage.mkdir(parents=True,exist_ok=True)
+            identity={"arm":k,"kind":kind,"mode":mode,"controller_sha256":lock["controller_sha256"],
+                      "arm_weight_sha256":arm.weight_sha256,"depth":4}
             for start in range(0,len(population),size):
                 batch=population[start:start+size]
                 slot=stage/f"batch_{start:06d}.json"
                 if slot.exists():
                     old=json_read(slot)
-                    if old["controller_sha256"]!=lock["controller_sha256"] or old["arm"]!=k or [
+                    if any(old.get(key)!=value for key,value in identity.items()) or [
                         r["id"] for r in old["rows"]
                     ]!=[str(r["id"]) for r in batch]:
                         raise ValueError(f"Cannot resume mismatched E7 predictions: {slot}")
+                    continue
+                reused=reuse_prefix(arm_path,name,start,batch,identity)
+                if reused is not None:
+                    atomic(slot,reused)
                     continue
                 if kind=="generate":
                     rows,cost=score_generation(backend,arm,batch,mode)
@@ -330,8 +395,7 @@ def run(args):
                     rows,cost=wiki_scores(backend,arm,batch)
                 else:
                     rows,cost=score_choice(backend,arm,batch,kind,mode)
-                atomic(slot,{"arm":k,"rows":rows,"cost":cost,"kind":kind,"mode":mode,
-                             "controller_sha256":lock["controller_sha256"],"depth":4})
+                atomic(slot,{**identity,"rows":rows,"cost":cost})
             summaries[name]=reduce_task(stage,population,kind,mode,k,lock["controller_sha256"])
             atomic(stage/"TASK_SUMMARY.json",summaries[name])
             print("E7_TASK",k,name,summaries[name]["n"],flush=True)
@@ -339,10 +403,12 @@ def run(args):
         macro=mean(summaries[name]["accuracy"] for name in official)
         packet={"arm":k,"scope":"E7_primary_only" if args.official_only else "E7_core_roster_full_task_panel",
                 "controller_sha256":lock["controller_sha256"],"K":4,"deployed_parameters":arm.parameters,
-                "weight_provenance":arm.provenance,"official7_macro":macro,"tasks":summaries}
+                "weight_provenance":arm.provenance,"arm_weight_sha256":arm.weight_sha256,
+                "official7_macro":macro,"tasks":summaries}
         if k==TEMPORAL:
             packet["scheduled_l1_mass"]=sum(abs(v) for v in arm.net.schedule.values())
             packet["nominal_per_token_bound"]=.45*packet["scheduled_l1_mass"]
+            packet["schedule"]=arm.net.schedule
         atomic(args.output/k/("OFFICIAL7_SUMMARY.json" if args.official_only else "PRIMARY_ARM_SUMMARY.json"),packet)
         print("E7_PRIMARY_ARM",k,macro,flush=True)
 
@@ -354,5 +420,6 @@ if __name__=="__main__":
     p.add_argument("--arm",action="append")
     p.add_argument("--control-fits",type=Path)
     p.add_argument("--peft-fits",type=Path)
+    p.add_argument("--v6-refits",type=Path)
     p.add_argument("--official-only",action="store_true")
     run(p.parse_args())
