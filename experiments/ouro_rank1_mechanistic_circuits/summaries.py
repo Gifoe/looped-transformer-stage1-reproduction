@@ -606,6 +606,11 @@ def direction_report(args):
     if not milestone and not arc_grid:
         forecasts=read(root/"DIRECTION_PREDICTION_RESULTS.json")
         csvfile(args.dest/"PREDICTION_RESULTS.csv",forecasts)
+        prior=args.results/"selectivity_discovery"/"SPECTRAL_PRIOR_LOCK.json"
+        if prior.exists():
+            from rank_baselines import report
+            emit(args.dest/prior.name,read(prior))
+            report(args.results,args.dest/"HELD_DEPTH_DIRECTION_BASELINES.csv")
     else:
         csvfile(args.dest/"PREDICTION_RESULTS.csv",local_forecasts)
     emit(args.dest/"DIRECTION_PREDICTION_LOCK.json",forecast_lock)
