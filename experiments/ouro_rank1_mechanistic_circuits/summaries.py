@@ -107,6 +107,9 @@ def m1(args):
     full=args.phase in ("m1_full_core","m1_full_all")
     confirmation="full_confirmation" if full else "confirmation"
     cohorts=read(args.results/("FULL_COHORTS.json" if full else "COHORTS.json"))
+    if args.phase=="m1_full_all":
+        from circuits import M1_FULL_EXCLUDED
+        cohorts={task:cohort for task,cohort in cohorts.items() if task not in M1_FULL_EXCLUDED}
     panels=[(subset,task,4,scope) for subset in ("discovery",confirmation)
             for task in ("arc_c","wiki103") for scope in ("full","first_predictor")]
     if args.phase=="m1_geometry":
@@ -177,6 +180,8 @@ def m1(args):
            "ARC-C 是历史基准复验。自由生成与后续组件替换另行报告。", "",
            "| 处理 | ARC-C Δmargin [95% CI] | 救回 / 损伤 | Wiki ΔNLL [95% CI] | ARC 平均角度 |",
            "|---|---:|---:|---:|---:|"]
+    if args.phase=="m1_full_all":
+        lines[4:4]=["当前全量汇总排除 MMLU 的完整候选与字母视图。MMLU-Pro 自由生成单独登记。", ""]
     for a in arms+("radial_same_dose","random_tangent_equal_dose","native_future"):
         x,y=table["arc_c"][a],table["wiki103"][a]
         lines.append(f"| {a} | {x['delta']:+.5f} [{x['lo']:+.5f}, {x['hi']:+.5f}] | "

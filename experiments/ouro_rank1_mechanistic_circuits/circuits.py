@@ -21,6 +21,7 @@ DEPTHS = (2, 4, 6, 8)
 WIKI_REV = "b08601e04326c79dfdd32d625aee71d232d685c3"
 CHOICES = ("arc_c", "arc_e", "csqa", "qasc", "mmlu_content", "mmlu_letter",
            "prontoqa_6", "prontoqa_8", "prontoqa_12")
+M1_FULL_EXCLUDED = ("mmlu_content", "mmlu_letter")
 SOURCES = {"arc_c": ("v6", "arc_challenge_test"), "arc_e": ("v6", "arc_easy_test"),
            "csqa": ("v6", "csqa_validation"), "qasc": ("e7", "qasc_validation"),
            "mmlu_content": ("v6", "mmlu_test"), "mmlu_letter": ("v6", "mmlu_test"),
@@ -421,8 +422,13 @@ def parser():
     p.add_argument("--wiki-parquet", type=Path)
     p.add_argument("--raw", action="store_true")
     args = p.parse_args()
-    args.task = args.task or list(CHOICES)+["wiki103"]
     args.subset = args.subset or ["discovery", "confirmation"]
+    if args.phase == "geometry" and "full_confirmation" in args.subset:
+        if args.task and set(args.task).intersection(M1_FULL_EXCLUDED):
+            p.error("The active full-confirmation scope excludes both MMLU views")
+        args.task = args.task or [t for t in (*CHOICES, "wiki103") if t not in M1_FULL_EXCLUDED]
+    else:
+        args.task = args.task or list(CHOICES)+["wiki103"]
     args.depth = args.depth or list(DEPTHS)
     return args
 
