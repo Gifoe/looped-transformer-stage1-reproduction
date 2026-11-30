@@ -762,6 +762,7 @@ def ica_causal_report(args):
     root=args.results/"ica_causal"
     cohort=read(args.results/"FULL_COHORTS.json")
     out=[]
+    transfer=[]
     mapping={}
     for task in ("arc_c","wiki103"):
         data=[read(x) for x in sorted((root/"confirm"/task).glob("batch_*.json"))]
@@ -781,15 +782,40 @@ def ica_causal_report(args):
                              if arm in data[0]["actual_dose"] else None})
         mapping[task]=[{"ids":b["ids"],"intervention":b["ica_neuron_mapping"]} for b in data
                        if "ica_neuron_mapping" in b]
+        for arm in data[0]["direction_transfer"]:
+            observations=[b["direction_transfer"][arm] for b in data]
+            active=[r for b in observations for r in b["output"]]
+            effect,_=compare(native,active,task)
+            dose_angle=np.asarray([v for b in observations for v in b["realized"]]).mean(0)
+            for key in observations[0]["coefficients"]:
+                values=[v["coefficients"][key] for v in observations]
+                def rms(field):
+                    positions=np.asarray([p for v in values for p in v[field]])
+                    return float(np.sqrt(np.mean(positions**2)))
+                adjustment={}
+                if key in observations[0]["restored"]:
+                    restored=[r for b in observations for r in b["restored"][key]]
+                    changed,_=compare(restored,active,task)
+                    adjustment={f"restore_removed_{k}":v for k,v in changed.items()}
+                transfer.append({"task":task,"arm":arm,"basis_and_class":key,
+                                 "component_count":len(values[0]["component_ids"]),
+                                 "input_projection_rms":rms("pre_norm_input"),
+                                 "output_projection_rms":rms("pre_norm_output"),
+                                 "realized_dose":float(dose_angle[0]),"realized_angle_deg":float(dose_angle[1]),
+                                 **effect,**adjustment})
     csvfile(args.dest/"FUNCTIONAL_COMPONENT_CAUSAL_RESULTS.csv",out)
+    csvfile(args.dest/"ICA_DIRECTION_TRANSFER.csv",transfer)
     emit(args.dest/"ICA_NEURON_CIRCUIT_MAPPING.json",mapping)
     emit(args.dest/"ICA_COMPONENT_LOCK.json",read(root/"ICA_COMPONENT_LOCK.json"))
+    emit(args.dest/"ICA_DIRECTION_TRANSFER_LOCK.json",read(root/"ICA_DIRECTION_TRANSFER_LOCK.json"))
     make_bundle(args.dest,root,[lambda p:p.name.startswith("batch_")])
     (args.dest/"ICA_CAUSAL_REPORT_ZH.md").write_text(
         "# 共享坐标的因果替换\n\n原 Best 在同一数据和真实模型上提供占位对照。"
         "成分筛选只看发现集上的真实干预响应，使用每个基底内的多重比较校正。"
         "等幅、等角和原幅组各自保存。坐标替换保留未选择的活动和实状态残差。"
-        "组件连接报告覆盖确认集，使用去掉 ICA 坐标和恢复原生组件两种干预。\n",
+        "组件连接报告覆盖确认集，使用去掉 ICA 坐标和恢复原生组件两种干预。"
+        "统一写轴对照在相同 128 维白化子空间内记录入、出边界原始坐标，并在第 12 层"
+        "恢复同一输入的 Native 有益与耦合坐标。在方向转移表内配对估计所移除的效应。\n",
         encoding="utf-8")
 
 

@@ -7,9 +7,9 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from circuits import BEST, SEED, describe, packed, read, save
+from circuits import BEST, SEED, cos, describe, packed, read, save
 from components import LateSuffix, chosen_arms, donor_capture, replace_visitor
-from selectivity import rematch
+from selectivity import axes, make_writes, pool, rematch
 from ica import repair_full
 from summaries import interval
 from temporal import Ouro, controls
@@ -145,6 +145,60 @@ def mapping(suffix,states,coords,model,selection,m,groups,layer):
     return out
 
 
+def observe_tail(suffix, state, layer, editor=None):
+    coords=suffix.basis.write_index
+    middle={layer:None}
+    final=[]
+    hook=suffix.core.norm.register_forward_pre_hook(lambda _, args:final.append(args[0][coords]))
+    try:
+        logits=suffix.forward(state,snapshot_layer=middle,
+                              layer_edits={layer:editor} if editor is not None else None)
+    finally:
+        hook.remove()
+    if len(final)!=1:
+        raise ValueError("ICA directional transfer must measure one final pre-normalization state")
+    return logits,middle[layer][coords].float(),final[0].float()
+
+
+def direction_transfer(suffix,raw,native,refs,all_axes,bases,selection,pack,data,task,layer,logp):
+    # An upstream projection and a downstream projection use the same raw-space
+    # basis. The midpoint separates propagation from a posterior output bias.
+    _,base_mid,base_final=observe_tail(suffix,native,layer)
+    coords=suffix.basis.write_index
+    receiver=raw[coords].float()
+    writes,_,_=make_writes(receiver,refs[BEST],coords,base_final,all_axes,refs,raw.dtype)
+    groups={}
+    for name in ("ica_128","pca_128","random_128"):
+        grouped={}
+        for index, entry in selection[name].items():
+            grouped.setdefault(entry["category"],[]).append(int(index))
+        groups[name]=grouped
+    out={}
+    for arm,update in writes.items():
+        actual=(receiver+update).to(raw.dtype).float()-receiver
+        state=exact_incoming(suffix,raw,update)
+        logits,mid,final=observe_tail(suffix,state,layer)
+        record={"output":describe(logits,pack,data,task,logp),"coefficients":{},"restored":{}}
+        ratio=actual.norm(dim=-1)/receiver.norm(dim=-1).clamp_min(1e-12)
+        angle=torch.rad2deg(torch.acos(cos(receiver,receiver+actual)))
+        record["realized"]=pool(torch.stack((ratio,angle),dim=-1),pack,coords).tolist()
+        for name,grouped in groups.items():
+            basis=bases[name]
+            for category,indices in grouped.items():
+                key=f"{name}/{category}"
+                w=basis["w"][:,indices]
+                receive=pool(actual@w,pack,coords)
+                finish=pool((final-base_final)@w,pack,coords)
+                record["coefficients"][key]={"component_ids":indices,"pre_norm_input":receive.tolist(),
+                                               "pre_norm_output":finish.tolist()}
+                if category in ("beneficial","coupled"):
+                    revert=lambda h:patch_vector(h,base_mid-mid,basis,indices,suffix)
+                    restored=suffix.forward(state,layer_edits={layer:revert})
+                    record["restored"][key]=describe(restored,pack,data,task,logp)
+        out[arm]=record
+    return out
+
+
 @torch.inference_mode()
 def run(args):
     if args.phase=="discover":
@@ -160,7 +214,8 @@ def run(args):
         ica_basis(spec)
         ready(spec)
     model=Ouro(args.model)
-    op=controls(args.v6/"weights",model.device)[BEST]
+    refs=controls(args.v6/"weights",model.device)
+    op=refs[BEST]
     u=F.normalize(op.output,dim=0)
     root=args.output/"ica_causal"
     datasets=load(args,model.device,u)
@@ -169,8 +224,18 @@ def run(args):
         raise ValueError("ICA component effects must be frozen before confirmation")
     selection=read(freeze) if freeze.exists() else None
     original_selection=read(args.output/"m2/COMPONENT_SELECTION_LOCK.json")
+    all_axes=axes(args,model,refs) if args.phase=="confirm" else None
     # A fixed layer inside the studied loop, registered before component scoring.
     locus=12
+    if args.phase=="confirm":
+        transfer_lock=root/"ICA_DIRECTION_TRANSFER_LOCK.json"
+        definition={"basis_types":["ica_128","pca_128","random_128"],"locus":locus,"depth":4,
+                    "fixed_axes":list(all_axes),"seed":SEED,"tasks":list(TASKS),
+                    "coordinates":"raw before outer RMSNorm at input and final output",
+                    "restore_classes":["beneficial","coupled"],"receiver_and_donor":"same-input Native"}
+        if transfer_lock.exists() and read(transfer_lock)!=definition:
+            raise ValueError("Frozen direction transfer definition changed")
+        save(transfer_lock,definition)
     rng=torch.Generator(device=model.device).manual_seed(SEED)
     random=F.normalize(torch.randn(len(u),device=model.device,generator=rng),dim=0)
     subset="discovery" if args.phase=="discover" else "full_confirmation"
@@ -248,6 +313,9 @@ def run(args):
                     if key=="ica_512":
                         out["ica_neuron_mapping"]=mapping(suffix,states,ix,model,original_selection,m,
                                  {"benefit":benefit,"coupled":coupled},locus)
+            if args.phase=="confirm":
+                out["direction_transfer"]=direction_transfer(suffix,raw,states["native"],refs,all_axes,
+                                                              datasets,selection,pack,data,task,locus,logp)
             save(path,out)
         print("ICA_CAUSAL_COMPLETE",args.phase,task,len(items),flush=True)
     if args.phase=="discover":
