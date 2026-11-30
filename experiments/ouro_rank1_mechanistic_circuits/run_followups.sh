@@ -12,16 +12,21 @@ until ! ps -p "$(cat full.pid)" -o stat= | grep -q '^[[:space:]]*[RSIDT]'; do sl
 grep -qx COMPLETE_FULL full.log
 test -z "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader)"
 common=(--model "$snapshot" --v6 "$v6" --previous "$previous" --output results)
-"$python" -u code/matched_response.py "${common[@]}"
-"$python" -u code/summaries.py matched_response --results results
-"$python" -u code/ica_recovery.py "${common[@]}"
-"$python" -u code/summaries.py ica_recovery --results results
-"$python" -u code/selectivity.py "${common[@]}" --axis-panel polarity --subset full_confirmation --depth 2 --depth 4 --depth 6 --depth 8
-"$python" -u code/summaries.py selectivity_polarity --results results
-"$python" -u code/semantic.py "${common[@]}"
-"$python" -u code/summaries.py m3_semantic --results results
-"$python" -u code/generation.py "${common[@]}" --task gsm8k --task math500 --task prontoqa_6 --task prontoqa_8 --task prontoqa_12 --task mmlu_pro
-"$python" -u code/summaries.py m1_generation --results results
+if [ "${MULTIHOST_28358:-0}" = 1 ]; then
+    test -f multihost/OWNERSHIP.json
+    printf 'REMOTE_PHASES_ASSIGNED matched_response ica_recovery selectivity_polarity m3_semantic m1_generation\n'
+else
+    "$python" -u code/matched_response.py "${common[@]}"
+    "$python" -u code/summaries.py matched_response --results results
+    "$python" -u code/ica_recovery.py "${common[@]}"
+    "$python" -u code/summaries.py ica_recovery --results results
+    "$python" -u code/selectivity.py "${common[@]}" --axis-panel polarity --subset full_confirmation --depth 2 --depth 4 --depth 6 --depth 8
+    "$python" -u code/summaries.py selectivity_polarity --results results
+    "$python" -u code/semantic.py "${common[@]}"
+    "$python" -u code/summaries.py m3_semantic --results results
+    "$python" -u code/generation.py "${common[@]}" --task gsm8k --task math500 --task prontoqa_6 --task prontoqa_8 --task prontoqa_12 --task mmlu_pro
+    "$python" -u code/summaries.py m1_generation --results results
+fi
 "$python" -u code/cross_geometry.py --phase freeze --output results
 t1="$previous/data/e8/rank1_t1.pt"
 huginn="$previous/data/e8/rank1_huginn.pt"
