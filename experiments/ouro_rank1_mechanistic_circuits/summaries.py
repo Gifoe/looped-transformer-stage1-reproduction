@@ -903,6 +903,56 @@ def matched_response_report(args):
         "逐题记录 BF16 实际剂量、响应大小和输出。\n",encoding="utf-8")
 
 
+def ica_recovery_report(args):
+    root=args.results/"ica_recovery"
+    tasks=read(root/"GPU_RUN.json")["tasks"]
+    cohort=read(args.results/"FULL_COHORTS.json")
+    out=[]
+    for task in tasks:
+        batches=[read(p) for p in sorted((root/"full_confirmation"/task).glob("batch_*.json"))]
+        if [i for b in batches for i in b["ids"]]!=cohort[task]["confirmation"]:
+            raise ValueError("Incomplete causal recovery confirmation")
+        native=[r for b in batches for r in b["native"]]
+        best=[r for b in batches for r in b["best"]]
+        total,_=compare(native,best,task)
+        for arm in batches[0]["forward"]:
+            name,n=arm.split("/")
+            inserted=[r for b in batches for r in b["forward"][arm]]
+            reverted=[r for b in batches for r in b["reverse"][arm]]
+            for label,src,dst in (("insert",native,inserted),("revert",reverted,best)):
+                change,_=compare(src,dst,task)
+                out.append({"task":task,"basis":name,"components":int(n),"direction":label,
+                            "best_delta":total["delta"],**change})
+    csvfile(args.dest/"ICA_PCA_NEURON_CAUSAL_RECOVERY.csv",out)
+    for name in ("RECOVERY_LOCK.json","GPU_RUN.json"):
+        emit(args.dest/name,read(root/name))
+    make_bundle(args.dest,root,[lambda p:p.name.startswith("batch_")])
+    fig,axes=plt.subplots(2,len(tasks),figsize=(8.2,5.1),layout="constrained",squeeze=False)
+    for i,direction in enumerate(("insert","revert")):
+        for j,task in enumerate(tasks):
+            ax=axes[i,j]
+            rows=[r for r in out if r["task"]==task and r["direction"]==direction]
+            for index,basis in enumerate(dict.fromkeys(r["basis"] for r in rows)):
+                line=sorted((r for r in rows if r["basis"]==basis),key=lambda r:r["components"])
+                x=[r["components"] for r in line]
+                ax.plot(x,[r["delta"] for r in line],marker="o",label=basis,color=PALETTE[index])
+                ax.fill_between(x,[r["lo"] for r in line],[r["hi"] for r in line],color=PALETTE[index],alpha=.12)
+            ax.axhline(0,color="0.6",linewidth=.6)
+            ax.set_title(f"{task} · {direction}")
+            ax.set_xlabel("Patched coordinates")
+            ax.set_ylabel("NLL effect" if task=="wiki103" else "Margin effect")
+    axes[0,0].legend(frameon=False,fontsize=7)
+    for ext in ("pdf","png"):
+        fig.savefig(args.dest/f"ica_causal_recovery.{ext}",dpi=300)
+    plt.close(fig)
+    (args.dest/"ICA_RECOVERY_REPORT_ZH.md").write_text(
+        "# 等成分数因果恢复曲线\n\n第 12 层比较 ICA、PCA、随机白化旋转和同层原生 SwiGLU 神经元。"
+        "各方法在发现集筛八个候选，以实际 Native 接收移植的 ARC margin 排序。"
+        "全量确认使用相同 1、2、4、8 个坐标和预测位置，比较正向移植与反向移除。"
+        "坐标替换和神经元交换发生在同层的不同物理张量。方法各自的尺度与最终准确率逐题存档。\n",
+        encoding="utf-8")
+
+
 def polarity_report(args):
     root=args.results/"selectivity_polarity"
     original=args.results/"selectivity"
@@ -988,7 +1038,8 @@ if __name__=="__main__":
                                     "m3_components","m3_full_core","m3_full_all","m3_routing","m4_state",
                                     "m1_generation","m5_geometry","m3_semantic","selectivity","ica_basis","ica_causal",
                                     "ica_alignment","ica_basis_polar","selectivity_arc_c_k2","selectivity_arc_c_k4",
-                                    "selectivity_polarity","m5_protocol","selectivity_arc_full","matched_response"))
+                                    "selectivity_polarity","m5_protocol","selectivity_arc_full","matched_response",
+                                    "ica_recovery"))
     ap.add_argument("--results",type=Path,required=True)
     args=ap.parse_args()
     args.dest=args.results/"releases"/args.phase
@@ -1021,6 +1072,8 @@ if __name__=="__main__":
         polarity_report(args)
     elif args.phase=="matched_response":
         matched_response_report(args)
+    elif args.phase=="ica_recovery":
+        ica_recovery_report(args)
     else:
         cross_protocol_report(args)
     ready(args)

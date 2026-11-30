@@ -14,6 +14,8 @@ test -z "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader)"
 common=(--model "$snapshot" --v6 "$v6" --previous "$previous" --output results)
 "$python" -u code/matched_response.py "${common[@]}"
 "$python" -u code/summaries.py matched_response --results results
+"$python" -u code/ica_recovery.py "${common[@]}"
+"$python" -u code/summaries.py ica_recovery --results results
 "$python" -u code/selectivity.py "${common[@]}" --axis-panel polarity --subset full_confirmation --depth 2 --depth 4 --depth 6 --depth 8
 "$python" -u code/summaries.py selectivity_polarity --results results
 "$python" -u code/semantic.py "${common[@]}"
