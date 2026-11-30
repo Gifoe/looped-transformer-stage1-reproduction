@@ -195,12 +195,46 @@ def analyze(args):
     print("N4_FULL_COMPLETE", status, flush=True)
 
 
+def official_report(args):
+    formal = json_read(args.output / "N4_FORMAL_LOCK.json")
+    rows = {name: {t: predictions(args.output if name == NEW else args.archive, name, t)
+                   for t, _, _, _, _ in OFFICIAL}
+            for name in NAMES}
+    for name, arm in rows.items():
+        for task, _, _, _, n in OFFICIAL:
+            if len(arm[task]) != n or len({row["id"] for row in arm[task]}) != n:
+                raise ValueError(f"Incomplete Official7 population for {name}/{task}")
+    scores = {name: {t: mean(r["correct"] for r in out) for t, out in arm.items()}
+              for name, arm in rows.items()}
+    macro = {name: mean(values.values()) for name, values in scores.items()}
+    contrasts = {}
+    for name in CONTROLS:
+        rng = np.random.default_rng(42)
+        comparisons = {task: pairing(rows[name][task], rows[NEW][task], rng) for task in rows[NEW]}
+        simulations = np.asarray([x[1] for x in comparisons.values()]).mean(axis=0)
+        contrasts[name] = {"delta_pp": (macro[NEW] - macro[name]) * 100.,
+                           "ci95_pp": (100. * np.quantile(simulations, [.025, .975])).tolist(),
+                           "tasks": {t: v[0] for t, v in comparisons.items()}}
+    summaries = {t: json_read(args.output / NEW / t / "TASK_SUMMARY.json") for t in rows[NEW]}
+    data = {"scope": "complete_Official7_only", "candidate": formal["selected_arm"],
+            "official7_macro": macro, "task_accuracy": scores, "paired": contrasts,
+            "candidate_task_summaries": summaries}
+    atomic(args.output / "N4_OFFICIAL7.json", data)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("v6root", "model", "freeze", "inputs", "output", "n2", "archive"):
         p.add_argument(f"--{name}", type=Path, required=True)
     p.add_argument("--arm", action="append", choices=NAMES)
-    p.add_argument("--analyze", action="store_true")
+    action = p.add_mutually_exclusive_group()
+    action.add_argument("--analyze", action="store_true")
+    action.add_argument("--official-report", action="store_true")
     p.set_defaults(control_fits=None, peft_fits=None, v6_refits=None)
     cli = p.parse_args()
-    (analyze if cli.analyze else run)(cli)
+    if cli.analyze:
+        analyze(cli)
+    elif cli.official_report:
+        official_report(cli)
+    else:
+        run(cli)

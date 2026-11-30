@@ -60,7 +60,7 @@ def n2_report(root):
 def release(root, phase):
     dest = root / "releases" / phase
     dest.mkdir(parents=True, exist_ok=True)
-    result = root / "results" / ("n4" if phase == "n4" else "n2")
+    result = root / "results" / ("n4" if phase.startswith("n4") else "n2")
     if phase == "n2":
         names = ("Single", "LateOnlySchedule", "SharedEarly", "StopEarlyGradient")
         for name in names:
@@ -112,6 +112,28 @@ def release(root, phase):
         if event["paths"]["path1"] == "triggered":
             lines.extend(["", "已完成同骨干读写交换。跨骨干预注册与训练须等 N4 的可行性判定。"])
         (dest / "REPORT_ZH.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    elif phase == "n4_official7":
+        metrics = read(result / "N4_OFFICIAL7.json")
+        copy(result / "N4_OFFICIAL7.json", dest / "N4_OFFICIAL7.json")
+        copy(result / "N4_FORMAL_LOCK.json", dest / "N4_FORMAL_LOCK.json")
+        chosen = metrics["candidate"]
+        copy(root / "results" / "n2" / chosen / "controller.pt", dest / "controller.pt")
+        archive(dest / "candidate_predictions.tar.gz", (
+            p for task in metrics["candidate_task_summaries"]
+            for p in (result / "N2_SingleLate" / task).glob("batch_*.json")), result)
+        scores = metrics["official7_macro"]
+        lines = ["# N4 Official7 全量结果", "", f"冻结候选 **{chosen}** 已完成七项共 31,737 题。"
+                 "生成与 Wiki 全量任务继续运行。", "",
+                 "| 模型 | Official7 | 候选减该模型 pp | 配对 95% CI pp |",
+                 "|---|---:|---:|---:|"]
+        for arm, value in scores.items():
+            delta = metrics["paired"].get(arm)
+            if delta:
+                lo, hi = delta["ci95_pp"]
+                lines.append(f"| {arm} | {100.*value:.3f}% | {delta['delta_pp']:+.3f} | [{lo:+.3f}, {hi:+.3f}] |")
+            else:
+                lines.append(f"| {arm} | {100.*value:.3f}% | — | — |")
+        (dest / "REPORT_ZH.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     else:
         for file in ("N4_VERDICT.json", "N4_FORMAL_LOCK.json", "REPORT_ZH.md"):
             copy(result / file, dest / file)
@@ -136,6 +158,6 @@ def release(root, phase):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
-    parser.add_argument("--phase", choices=("n2", "n3", "n4"), required=True)
+    parser.add_argument("--phase", choices=("n2", "n3", "n4", "n4_official7"), required=True)
     args = parser.parse_args()
     release(args.root, args.phase)
