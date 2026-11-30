@@ -9,7 +9,7 @@ import torch.nn.functional as F
 
 from circuits import BEST, describe, packed, read, save
 from components import LateSuffix
-from ica_causal import TASKS, load, patch_vector
+from ica_causal import TASKS, exact_incoming, load, patch_vector
 from temporal import Ouro, controls
 
 
@@ -40,6 +40,24 @@ def causal_patch(suffix,state,basis,indices,source_mid,receiving_mid,source_neur
         if key==(LAYER,"neuron"):
             return value.index_put((seq[:,None],pos[:,None],cols[None,:]),replacement)
     return suffix.forward(state,visitor=visitor)
+
+
+def recomposition_audit(suffix,raw,baseline,op,bases):
+    h=raw[suffix.basis.write_index].float()
+    update=op.delta(h)
+    coefficient=(update@F.normalize(op.output,dim=0)).unsqueeze(-1).double()
+    out={}
+    for key,basis in bases.items():
+        projection=(basis["b"]@basis["c"]).double()
+        explained=coefficient*projection
+        residual=update.double()-explained
+        recomposed=(explained+residual).to(update.dtype)
+        exact_state=exact_incoming(suffix,raw,recomposed)
+        if not torch.equal(exact_state,baseline):
+            raise ValueError(f"The physical residual did not close the original BF16 state: {key}")
+        out[key]={"exact_bf16_receiving_state":True,
+                  "operator_roundtrip_max_abs":float((recomposed-update).abs().max())}
+    return out
 
 
 def discovery_ranking(root,candidates):
@@ -96,7 +114,7 @@ def run(args):
                     continue
                 pack=packed(model,batch,task,"full")
                 suffix=LateSuffix(model,pack)
-                archived,states,_=suffix.receiving_states({"best":op})
+                archived,states,raw=suffix.receiving_states({"best":op})
                 native_logits,native_mid,native_neurons=donor(suffix,states["native"])
                 best_logits,best_mid,best_neurons=donor(suffix,states["best"])
                 if not torch.equal(archived,native_logits):
@@ -104,6 +122,8 @@ def run(args):
                 logp=native_logits.log_softmax(-1) if task=="wiki103" else None
                 record={"ids":ids,"native":describe(native_logits,pack,batch,task,logp),
                         "best":describe(best_logits,pack,batch,task,logp),"forward":{},"reverse":{}}
+                if phase=="full_confirmation":
+                    record["recomposition_audit"]=recomposition_audit(suffix,raw,states["best"],op,bases)
                 for kind in BASES:
                     arms={i:[i] for i in candidates[kind]} if phase=="discovery" else {
                         n:spec["rankings"][kind][:n] for n in SIZES}

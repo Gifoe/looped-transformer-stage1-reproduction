@@ -763,6 +763,7 @@ def ica_causal_report(args):
     cohort=read(args.results/"FULL_COHORTS.json")
     out=[]
     transfer=[]
+    roundtrip=[]
     mapping={}
     for task in ("arc_c","wiki103"):
         data=[read(x) for x in sorted((root/"confirm"/task).glob("batch_*.json"))]
@@ -780,6 +781,13 @@ def ica_causal_report(args):
             out.append({"task":task,"arm":arm,"full_best_delta":best_eff["delta"],**perf,
                         "actual_dose_mean":float(np.mean([b["actual_dose"][arm] for b in data]))
                              if arm in data[0]["actual_dose"] else None})
+            if arm.endswith("/full_recomposition"):
+                metric="nll" if task=="wiki103" else "margin"
+                exact,_=compare(best,records,task)
+                roundtrip.append({"task":task,"arm":arm,"n":len(best),
+                                  "max_abs_change":max(abs(a[metric]-b[metric]) for a,b in zip(best,records,strict=True)),
+                                  "changed_predictions":sum(a["pred"]!=b["pred"] for a,b in zip(best,records,strict=True))
+                                      if task!="wiki103" else None,**exact})
         mapping[task]=[{"ids":b["ids"],"intervention":b["ica_neuron_mapping"]} for b in data
                        if "ica_neuron_mapping" in b]
         for arm in data[0]["direction_transfer"]:
@@ -805,6 +813,7 @@ def ica_causal_report(args):
                                  **effect,**adjustment})
     csvfile(args.dest/"FUNCTIONAL_COMPONENT_CAUSAL_RESULTS.csv",out)
     csvfile(args.dest/"ICA_DIRECTION_TRANSFER.csv",transfer)
+    csvfile(args.dest/"NORMALIZED_AXIS_RECOMPOSITION_ERROR.csv",roundtrip)
     emit(args.dest/"ICA_NEURON_CIRCUIT_MAPPING.json",mapping)
     emit(args.dest/"ICA_COMPONENT_LOCK.json",read(root/"ICA_COMPONENT_LOCK.json"))
     emit(args.dest/"ICA_DIRECTION_TRANSFER_LOCK.json",read(root/"ICA_DIRECTION_TRANSFER_LOCK.json"))
@@ -908,6 +917,7 @@ def ica_recovery_report(args):
     tasks=read(root/"GPU_RUN.json")["tasks"]
     cohort=read(args.results/"FULL_COHORTS.json")
     out=[]
+    recomposition=[]
     for task in tasks:
         batches=[read(p) for p in sorted((root/"full_confirmation"/task).glob("batch_*.json"))]
         if [i for b in batches for i in b["ids"]]!=cohort[task]["confirmation"]:
@@ -915,6 +925,11 @@ def ica_recovery_report(args):
         native=[r for b in batches for r in b["native"]]
         best=[r for b in batches for r in b["best"]]
         total,_=compare(native,best,task)
+        for key in batches[0]["recomposition_audit"]:
+            audits=[b["recomposition_audit"][key] for b in batches]
+            recomposition.append({"task":task,"basis":key,"n":len(best),
+                                  "all_exact_bf16_receiving_states":all(r["exact_bf16_receiving_state"] for r in audits),
+                                  "operator_roundtrip_max_abs":max(r["operator_roundtrip_max_abs"] for r in audits)})
         for arm in batches[0]["forward"]:
             name,n=arm.split("/")
             inserted=[r for b in batches for r in b["forward"][arm]]
@@ -924,6 +939,7 @@ def ica_recovery_report(args):
                 out.append({"task":task,"basis":name,"components":int(n),"direction":label,
                             "best_delta":total["delta"],**change})
     csvfile(args.dest/"ICA_PCA_NEURON_CAUSAL_RECOVERY.csv",out)
+    csvfile(args.dest/"EXACT_OPERATOR_RECOMPOSITION.csv",recomposition)
     for name in ("RECOVERY_LOCK.json","GPU_RUN.json"):
         emit(args.dest/name,read(root/name))
     make_bundle(args.dest,root,[lambda p:p.name.startswith("batch_")])
@@ -949,7 +965,8 @@ def ica_recovery_report(args):
         "# 等成分数因果恢复曲线\n\n第 12 层比较 ICA、PCA、随机白化旋转和同层原生 SwiGLU 神经元。"
         "各方法在发现集筛八个候选，以实际 Native 接收移植的 ARC margin 排序。"
         "全量确认使用相同 1、2、4、8 个坐标和预测位置，比较正向移植与反向移除。"
-        "坐标替换和神经元交换发生在同层的不同物理张量。方法各自的尺度与最终准确率逐题存档。\n",
+        "坐标替换和神经元交换发生在同层的不同物理张量。方法各自的尺度与最终准确率逐题存档。"
+        "完全重组审计单独保留原算子每个 token 的物理残差，并检查最终 BF16 接收张量的逐值恒等。\n",
         encoding="utf-8")
 
 
