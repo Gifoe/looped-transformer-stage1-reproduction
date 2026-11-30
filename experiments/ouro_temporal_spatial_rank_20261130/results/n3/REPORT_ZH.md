@@ -1,5 +1,14 @@
 # N3 因果分支
 
-- path1 — closed: preselected multi-site-trained single write did not establish feasible benefit
-- path2 — closed: N1 was skipped by instruction and there is no matched single-site envelope finding
-- path3 — closed: N1 was skipped by instruction and there is no established allocation benefit
+N4 候选 **LateOnlySchedule** 已在打开确认结果之前从开发集选定。机制判断采用 E5 预留的 11 道 ARC、96 道 CommonsenseQA、96 道 MMLU 和 72 篇 Wiki 文档。三项候选准确率等权，报告条件于一次 seed 42 训练的逐题配对区间。
+
+- 早写引起的训练状态变化的直接准确率差为 -3.03 个百分点，95% 配对区间 [-9.44, +1.04]。
+- 早站参数梯度的直接准确率差为 +0.69 个百分点，95% 配对区间 [-0.69, +2.08]。
+- 共享早晚写完整配方的直接准确率差为 -3.72 个百分点，95% 配对区间 [-10.48, +0.35]。
+
+## 分支判定
+
+- 路径 1 关闭。没有通过独立准确率和保真门槛的多站训练单写候选。
+- 路径 2 关闭。本轮跳过 N1，未建立同剂量、同保真下双写超过合法单站包络的证据。
+- 路径 3 关闭。本轮跳过 N1，未建立读取分配收益，不启动固定写方向的读向量拟合。
+- FixedEarly 关闭。停止早站梯度臂相对仅晚写课程臂没有达到预定净正确收益。
