@@ -1,5 +1,6 @@
 """Pair full content, first-token answer behavior, and free generation on MMLU-Pro."""
 import argparse
+import hashlib
 from pathlib import Path
 import time
 
@@ -42,24 +43,60 @@ def letter_forward(model,rows,operator,depth,seed):
     return raw
 
 
+def verify_completed(root,data,binding):
+    receipt=read(root/"GPU_RUN.json")
+    if read(root/"LOCK.json")!=binding or (receipt["n"],receipt["K"])!=(len(data),binding["K"]):
+        raise ValueError("The completed cross-model protocol has a different identity")
+    rows=[]
+    for path in sorted(root.glob("batch_*.json")):
+        batch=read(path)
+        if set(batch["arms"])!={"native","controlled"}:
+            raise ValueError("A completed batch is missing a matched method")
+        for arms in batch["arms"].values():
+            for mode in ("full_candidate","letter","generation"):
+                if [r["id"] for r in arms[mode]]!=batch["ids"]:
+                    raise ValueError("A completed batch is missing matched outcomes")
+        rows.extend(batch["ids"])
+    if rows!=[v["id"] for v in data]:
+        raise ValueError("The completed protocol is missing official questions")
+
+
 @torch.inference_mode()
 def execute(args):
     v6.V6_ROOT=args.v6
     wave3.WEIGHTS_DIR=args.v6/"weights"
-    data=read(args.previous/"data/e7/mmlu_pro.json")
+    protocol_path=args.previous/"data/e7/mmlu_pro.json"
+    data=read(protocol_path)
     if len(data)!=12032 or len({v["id"] for v in data})!=12032:
         raise ValueError("A full official MMLU-Pro population is required")
     depth=32 if args.key=="huginn-0125" else 4
-    model=RecurrentGeometryBackend(args.key,args.model,args.revision,depth)
-    op=frozen_weight(args.controller,model.device,model.d)
-    arm={"native":Arm(NATIVE),"controlled":Arm(args.controller.stem,TimedWrite({depth-1:1.},op),parameters=2*model.d)}
     root=args.output/"m5_protocol"/args.key
     binding={"model":args.key,"revision":args.revision,"rank1":args.controller.name,"K":depth,
              "counts":len(data),"seed_rule":"same input group, fixed seed for candidate comparisons",
-             "generation_policy":"archived protocol on native decoder, no gold input"}
+             "generation_policy":"archived protocol on native decoder, no gold input",
+             "controller_sha256":hashlib.sha256(args.controller.read_bytes()).hexdigest(),
+             "inputs_sha256":hashlib.sha256(protocol_path.read_bytes()).hexdigest()}
+    owner=args.output.parent/"multihost"/"m5_protocol_offloaded"/args.key
+    done=root/"GPU_RUN.json"
+    if owner.is_file() and not done.is_file():
+        print("M5_PROTOCOL_WAIT_REMOTE",args.key,flush=True)
+        while owner.is_file() and not done.is_file():
+            time.sleep(60)
+    if done.is_file():
+        verify_completed(root,data,binding)
+        print("M5_PROTOCOL_REUSED_COMPLETE",args.key,len(data),flush=True)
+        return
     if (root/"LOCK.json").exists() and read(root/"LOCK.json")!=binding:
         raise ValueError("Cross-model generation protocol already froze")
     save(root/"LOCK.json",binding)
+    packing=root/"PACKING.json"
+    batch_binding={"request_batch_size":args.batch}
+    if packing.is_file() and read(packing)!=batch_binding:
+        raise ValueError("Cross-model protocol resume requires the same batch size")
+    save(packing,batch_binding)
+    model=RecurrentGeometryBackend(args.key,args.model,args.revision,depth)
+    op=frozen_weight(args.controller,model.device,model.d)
+    arm={"native":Arm(NATIVE),"controlled":Arm(args.controller.stem,TimedWrite({depth-1:1.},op),parameters=2*model.d)}
     started=time.perf_counter()
     for begin in range(0,len(data),args.batch):
         rows=data[begin:begin+args.batch]
@@ -81,7 +118,8 @@ def execute(args):
         save(path,{"ids":[r["id"] for r in rows],"arms":moves})
         if begin%512==0:
             print("M5_PROTOCOL_PROGRESS",args.key,begin+len(rows),flush=True)
-    save(root/"GPU_RUN.json",{"seconds":time.perf_counter()-started,"n":len(data),"K":depth})
+    save(done,{"seconds":time.perf_counter()-started,"n":len(data),"K":depth,
+              "gpu":torch.cuda.get_device_name(model.device),"batch_size":args.batch})
     print("M5_PROTOCOL_COMPLETE",args.key,len(data),flush=True)
 
 
