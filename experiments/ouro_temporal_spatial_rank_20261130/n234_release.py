@@ -81,10 +81,28 @@ def release(root, phase):
         (dest / "REPORT_ZH.md").write_text(n2_report(result), encoding="utf-8")
     elif phase == "n3":
         event = read(result / "N3_MECHANISM.json")
+        gate = read(result / "EVIDENCE_GATE.json")
         copy(result / "N3_MECHANISM.json", dest / "N3_MECHANISM.json")
-        lines = ["# N3 因果分支", ""]
-        for key, reason in event["paths"].items():
-            lines.append(f"- {key} — {reason}")
+        copy(result / "EVIDENCE_GATE.json", dest / "EVIDENCE_GATE.json")
+        direct = gate["independent_comparison"]
+        lines = ["# N3 因果分支", "",
+                 f"N4 候选 **{event['candidate']}** 已在打开确认结果之前从开发集选定。"
+                 "机制判断采用 E5 预留的 11 道 ARC、96 道 CommonsenseQA、96 道 MMLU 和 72 篇 Wiki 文档。"
+                 "三项候选准确率等权，报告条件于一次 seed 42 训练的逐题配对区间。", ""]
+        for key, title in (("early_state", "早写引起的训练状态变化"),
+                           ("early_parameter_gradient", "早站参数梯度"),
+                           ("shared_minus_single", "共享早晚写完整配方")):
+            d = direct[key]
+            lo, hi = d["ci95_pp"]
+            lines.append(f"- {title}的直接准确率差为 {d['delta_pp']:+.2f} 个百分点，"
+                         f"95% 配对区间 [{lo:+.2f}, {hi:+.2f}]。")
+        lines += ["", "## 分支判定", ""]
+        lines.append("- 路径 1 已触发同骨干读写交换。" if gate["path1_triggered"] else
+                     "- 路径 1 关闭。没有通过独立准确率和保真门槛的多站训练单写候选。")
+        lines += ["- 路径 2 关闭。本轮跳过 N1，未建立同剂量、同保真下双写超过合法单站包络的证据。",
+                  "- 路径 3 关闭。本轮跳过 N1，未建立读取分配收益，不启动固定写方向的读向量拟合。"]
+        if not gate["fixed_early_triggered"]:
+            lines.append("- FixedEarly 关闭。停止早站梯度臂相对仅晚写课程臂没有达到预定净正确收益。")
         if event.get("dynamic_minus_fixed") or event.get("normalized_swap_pairs"):
             archive(dest / "mechanism_predictions.tar.gz", (
                 p for folder in ("normalized_swaps", "fixed_early") for p in (result / folder).rglob("*.json")), result)
