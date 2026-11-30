@@ -74,7 +74,7 @@ def release(root, phase):
             for p in (result / panel).rglob("*.json")), result)
         archive(dest / "gradient_probes.tar.gz", (
             p for folder in (result / "SharedEarly" / "probes", result / "diagnostic_recovery")
-            for p in folder.iterdir() if p.is_file()), result)
+            for p in folder.glob("*") if p.is_file()), result)
         teacher = read(root / "data" / "e4_original_arc" / "V4_TEACHER_REPLAY.json")
         teacher["ordered_rows"] = teacher["ordered_rows"][:teacher["train_prefix_size"]]
         (dest / "TRAINING_TEACHER.json").write_text(json.dumps(teacher, ensure_ascii=False), encoding="utf-8")
