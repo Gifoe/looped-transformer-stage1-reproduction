@@ -10,7 +10,7 @@ import time
 BRANCH="research/rank1-mechanistic-circuits"
 EXPERIMENT=Path(__file__).resolve().parent
 PHASES=("m1_core","m2","m3_components","m1_full_core","m3_full_core","m3_routing","m4_state",
-        "m3_full_all","m1_full_all","m1_generation","m5_geometry")
+        "m3_full_all","m1_full_all","m3_semantic","m1_generation","m5_geometry")
 
 
 def git(*args):

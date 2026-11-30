@@ -103,7 +103,7 @@ def m1(args):
     if args.phase=="m1_full_all":
         panels+=[(confirmation,t,4,m) for t in cohorts if t not in ("arc_c","wiki103")
                  for m in ("full","first_predictor")]
-    observed, trajectories, split_rows = [], {}, {}
+    observed, trajectories, split_rows, arc_replay = [], {}, {}, {}
     for subset,task,depth,scope in panels:
         base=root/subset/task/f"k{depth}"/scope
         records=[read(f) for f in sorted(base.glob("batch_*.json"))]
@@ -112,6 +112,8 @@ def m1(args):
         if ids!=cohorts[task][key]:
             raise ValueError(f"M1 scope is incomplete at {base.relative_to(root)}")
         variants={k:[r for batch in records for r in batch["outputs"][k]] for k in records[0]["outputs"]}
+        if full and task=="arc_c" and depth==4 and scope=="full":
+            arc_replay[subset]=variants
         for name,arm in variants.items():
             outcome,_=compare(variants["native"],arm,task)
             dose={k:float(np.mean([row[k] for row in arm])) for k in arm[0] if k.startswith("mean_") or k.endswith("_cosine")}
@@ -179,6 +181,25 @@ def m1(args):
               "`G/r · (I − hhᵀ/(d r²))`。平行 h 的分量在乘 G 前得到 ε/r³ 的尺度，"
               "正交分量得到 1/r。G、非零 ε 与 BF16 舍入会影响实际输出，"
               "有限扰动的径向零效应可以直接用本档成对结果检验。", ""]
+    if full:
+        reference=arc_replay[confirmation]
+        data={}
+        for name,values in reference.items():
+            joint=arc_replay["discovery"][name]+values
+            if len(joint)!=cohorts["arc_c"]["raw_candidates"] or len({r["id"] for r in joint})!=len(joint):
+                raise ValueError("The ARC-C replay does not cover the complete registered official split")
+            data[name]={"n":len(joint),"correct":sum(r["pred"]==r["gold"] for r in joint)}
+        direct={}
+        for a,b in ((BEST,"tangential"),("random_equal_angle",BEST),("radial",BEST),(BEST,PARETO)):
+            direct[f"{b}_minus_{a}"],_=compare(reference[a],reference[b],"arc_c")
+        emit(args.dest/"FULL_ARC_REPLAY.json",{"official_replay":data,
+             "holdout_direct_comparisons":direct,"holdout_excludes_discovery":True})
+        emit(args.dest/"FULL_COHORTS.json",cohorts)
+        lines += ["## ARC-C 完整 1,172 题复验", "",
+                  "复验含发现题，独立干预推断使用上面的确认集。", "",
+                  "| 处理 | 正确数 | 全部样本 |", "|---|---:|---:|"]
+        for arm in ("native",BEST,PARETO,"tangential","radial","random_equal_angle"):
+            lines.append(f"| {arm} | {data[arm]['correct']} | {data[arm]['n']} |")
     (args.dest/"M1_REPORT_ZH.md").write_text("\n".join(lines),encoding="utf-8")
     # Per-item artifacts are grouped by task and kept separate from bulky raw
     # activations, which are retained at the run location.
@@ -244,6 +265,13 @@ def m3(args):
                                 else compare(base,intervention,task))
                 clean={"task":task,"arm":arm,"direction":direction,"full_best_delta":gain["delta"],
                        "recovery_fraction":outcome["delta"]/gain["delta"] if gain["lo"]*gain["hi"]>0 else None}
+                if arm.startswith("benefit_n") and "_h" in arm and arm.replace("benefit_","matched_",1) in loaded[0]["arms"]:
+                    rnd=arm.replace("benefit_","matched_",1)
+                    control=[r for v in loaded for r in v["arms"][rnd][direction]]
+                    paired,_=(compare(intervention,control,task) if direction=="necessity" else
+                              compare(control,intervention,task))
+                    clean.update(benefit_minus_random=paired["delta"],benefit_minus_random_lo=paired["lo"],
+                                 benefit_minus_random_hi=paired["hi"])
                 all_rows.append({**clean,**outcome})
     csvfile(args.dest/"CAUSAL_COMPONENT_RESULTS.csv",all_rows)
     figure,axs=plt.subplots(1,2,figsize=(7.8,2.95),layout="constrained")
@@ -469,11 +497,50 @@ def cross_geometry(args):
     (args.dest/"M5_REPORT_ZH.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
 
 
+def m3_semantic(args):
+    root=args.results/"m3_semantic"
+    outcomes=[]
+    for depth in (6,8,12):
+        folder=root/f"prontoqa_{depth}"
+        proof=read(folder/"PROOF_VALIDATION.json")
+        inputs=[read(p) for p in sorted(folder.glob("batch_*.json"))]
+        if [v for batch in inputs for v in batch["ids"]]!=proof["id_order"]:
+            raise ValueError("Semantic result coverage differs from its verified proof set")
+        scenarios=inputs[0]["scenarios"]
+        for arm in scenarios["original"]:
+            values={k:[r for b in inputs for r in b["scenarios"][k][arm]] for k in scenarios}
+            canonical=values["original"]
+            for condition in ("fact_flip","paraphrase","option_order"):
+                other=values[condition]
+                x=np.asarray([r["pred"]==r["gold"] for r in canonical])
+                y=np.asarray([r["pred"]==r["gold"] for r in other])
+                content_flip=np.asarray([a["pred"]!=(1-b["pred"] if condition=="option_order" else b["pred"])
+                                         for a,b in zip(canonical,other,strict=True)])
+                correct,l,h=interval(x&y)
+                outcomes.append({"depth":depth,"arm":arm,"condition":condition,"n":len(x),
+                                 "correct_on_both":correct,"lo":l,"hi":h,
+                                 "prediction_content_flip":float(content_flip.mean())})
+        emit(args.dest/f"prontoqa_{depth}_PROOF_VALIDATION.json",proof)
+    csvfile(args.dest/"SEMANTIC_COUNTERFACTUALS.csv",outcomes)
+    make_bundle(args.dest,root,[lambda p:p.name.startswith("batch_")])
+    lines=["# M3.4 语义反事实","",
+           "用可达类与给定极性验证 PrOntoQA 原题，再翻转唯一可达的目标属性事实。"
+           "事实不变组重排规则并替换同义量词。排列组调换 True/False 顺序并按答案内容对齐。"
+           "采用原先冻结的任务收益组、Wiki 损伤组和同层匹配随机组做双向替换。","",
+           "| 深度 | 处理 | 反事实 | 题数 | 两式均答对比例 | 预测内容翻转率 |",
+           "|---:|---|---|---:|---:|---:|"]
+    for v in outcomes:
+        if v["arm"] in ("native","best","insert_benefit_n64_h16","restore_benefit_n64_h16"):
+            lines.append(f"| {v['depth']} | {v['arm']} | {v['condition']} | {v['n']} | "
+                         f"{v['correct_on_both']:.4f} | {v['prediction_content_flip']:.4f} |")
+    (args.dest/"M3_SEMANTIC_REPORT_ZH.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+
+
 if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("phase",choices=("m1_core","m1_geometry","m1_full_core","m1_full_all","m2",
                                     "m3_components","m3_full_core","m3_full_all","m3_routing","m4_state",
-                                    "m1_generation","m5_geometry"))
+                                    "m1_generation","m5_geometry","m3_semantic"))
     ap.add_argument("--results",type=Path,required=True)
     args=ap.parse_args()
     args.dest=args.results/"releases"/args.phase
@@ -490,6 +557,8 @@ if __name__=="__main__":
         m3_routing(args)
     elif args.phase=="m4_state":
         m4_state(args)
-    else:
+    elif args.phase=="m5_geometry":
         cross_geometry(args)
+    else:
+        m3_semantic(args)
     ready(args)

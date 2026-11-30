@@ -12,6 +12,8 @@ until ! ps -p "$(cat full.pid)" -o stat= | grep -q '^[[:space:]]*[RSIDT]'; do sl
 grep -qx COMPLETE_FULL full.log
 test -z "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader)"
 common=(--model "$snapshot" --v6 "$v6" --previous "$previous" --output results)
+"$python" -u code/semantic.py "${common[@]}"
+"$python" -u code/summaries.py m3_semantic --results results
 "$python" -u code/generation.py "${common[@]}" --task gsm8k --task math500 --task prontoqa_6 --task prontoqa_8 --task prontoqa_12
 "$python" -u code/summaries.py m1_generation --results results
 "$python" -u code/cross_geometry.py --phase freeze --output results
