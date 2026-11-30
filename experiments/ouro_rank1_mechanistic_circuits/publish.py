@@ -31,7 +31,7 @@ def publish(remote, root, phase):
     paths=[]
     for name in record["artifacts"]:
         rel=PurePosixPath(name)
-        if rel.name!=name or not name or "\" in name:
+        if rel.name!=name or not name or chr(92) in name:
             raise ValueError("Invalid published artifact filename")
         source=str(directory/name)
         target=local/name
