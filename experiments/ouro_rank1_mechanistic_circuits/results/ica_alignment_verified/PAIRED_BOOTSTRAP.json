@@ -1,0 +1,118 @@
+{
+  "kind": "post-release descriptive conditional bootstrap; frozen discovery scales/mapping/axes; no refit",
+  "discovery_lock_sha256": "0d308b481f710713e75a81dfaac2031041caa9f95c2c74cd99eec4a8ec575b08",
+  "confirmation_report_sha256": "aeeeb2c45112409c07c65e950f1e13db0c23d14135ae56a75acfa7364e4a0493",
+  "resamples": 5000,
+  "seed": 42,
+  "sampling_units": {
+    "arc_c": {
+      "official_rows": 1044,
+      "nominal_sampling_units": 1042
+    },
+    "wiki103": {
+      "official_rows": 326,
+      "nominal_sampling_units": 326,
+      "article_sensitivity_units": 17
+    },
+    "prontoqa_6": {
+      "official_rows": 372,
+      "nominal_sampling_units": 372
+    }
+  },
+  "shared_within_draw": "same resampled parent/cluster indices across every model and component; three PrOntoQA views share parent indexes",
+  "shared_within_sensitivity": "ARC-C and PrOntoQA exact same draws; only Wiki clustering differs",
+  "contrast": "average of seven nonzero component-index cycle misassignments, minus frozen pairing, in normalized L1",
+  "multiplicity": "pointwise 95% plus optional percentile sensitivity with Bonferroni alpha=.05/4; neither is a prespecified test",
+  "parent_nominal": {
+    "ouro-2.6b": {
+      "baseline_minus_match": 0.5606457087334902,
+      "pointwise_95_percent_interval": [
+        0.4801296258981396,
+        0.6204684129229517
+      ],
+      "bonferroni_four_target_sensitivity_interval": [
+        0.45819261323281263,
+        0.6412081763354273
+      ]
+    },
+    "ouro-1.4b-thinking": {
+      "baseline_minus_match": 0.7361730607288657,
+      "pointwise_95_percent_interval": [
+        0.6480698320528878,
+        0.8068172874173078
+      ],
+      "bonferroni_four_target_sensitivity_interval": [
+        0.6310011756305695,
+        0.8300565164513001
+      ]
+    },
+    "ouro-2.6b-thinking": {
+      "baseline_minus_match": 0.4406872117546443,
+      "pointwise_95_percent_interval": [
+        0.3719006936917431,
+        0.49697356311378854
+      ],
+      "bonferroni_four_target_sensitivity_interval": [
+        0.3556706173831494,
+        0.5155719959194991
+      ]
+    },
+    "huginn-0125": {
+      "baseline_minus_match": -0.004221225546432006,
+      "pointwise_95_percent_interval": [
+        -0.04120395241752339,
+        0.025009900337978754
+      ],
+      "bonferroni_four_target_sensitivity_interval": [
+        -0.051922343722114066,
+        0.033848588437809295
+      ]
+    }
+  },
+  "wiki_article_sensitivity": {
+    "ouro-2.6b": {
+      "baseline_minus_match": 0.5606457087334902,
+      "pointwise_95_percent_interval": [
+        0.480916888716436,
+        0.6203209064513565
+      ],
+      "bonferroni_four_target_sensitivity_interval": [
+        0.4555572530164221,
+        0.6428843015590963
+      ]
+    },
+    "ouro-1.4b-thinking": {
+      "baseline_minus_match": 0.7361730607288657,
+      "pointwise_95_percent_interval": [
+        0.6475721274882156,
+        0.8091146878471001
+      ],
+      "bonferroni_four_target_sensitivity_interval": [
+        0.6261948725973019,
+        0.8286196736924891
+      ]
+    },
+    "ouro-2.6b-thinking": {
+      "baseline_minus_match": 0.4406872117546443,
+      "pointwise_95_percent_interval": [
+        0.37191965138986677,
+        0.49690757708434974
+      ],
+      "bonferroni_four_target_sensitivity_interval": [
+        0.35413224199511745,
+        0.5121695589711457
+      ]
+    },
+    "huginn-0125": {
+      "baseline_minus_match": -0.004221225546432006,
+      "pointwise_95_percent_interval": [
+        -0.04142627254783438,
+        0.0259792146175416
+      ],
+      "bonferroni_four_target_sensitivity_interval": [
+        -0.05128518830711527,
+        0.03287595339106707
+      ]
+    }
+  }
+}
