@@ -12,7 +12,7 @@ EXPERIMENT=Path(__file__).resolve().parent
 PHASES=("m1_core","m2","m3_components","m1_full_core","m3_full_core","m3_routing","m4_state",
         "selectivity","ica_basis","ica_basis_polar","ica_causal","m3_full_all","m1_full_all","m3_semantic",
         "m1_generation","m5_geometry","ica_alignment","selectivity_arc_c_k2","selectivity_arc_c_k4",
-        "selectivity_polarity","m5_protocol","selectivity_arc_full")
+        "selectivity_polarity","m5_protocol","selectivity_arc_full","matched_response")
 
 
 def git(*args):

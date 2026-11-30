@@ -847,6 +847,62 @@ def ica_alignment(args):
     (args.dest/"CROSS_MODEL_FUNCTIONAL_ALIGNMENT.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
 
 
+def matched_response_report(args):
+    root=args.results/"matched_response"
+    lock=read(root/"LOCK.json")
+    cohort=read(args.results/"FULL_COHORTS.json")
+    pairs,reads=[],[]
+    for task in lock["tasks"]:
+        batches=[read(path) for path in sorted((root/task).glob("batch_*.json"))]
+        if [i for b in batches for i in b["ids"]]!=cohort[task]["confirmation"]:
+            raise ValueError("Incomplete matched-response confirmation")
+        for arm in lock["arms"]:
+            records=[b["response_pairs"][arm] for b in batches]
+            target=np.asarray([x for b in records for x in b["target"]])
+            def flat(key,field):
+                return [x for b in records for x in b[key][field]]
+            best=np.asarray(flat("best","realized_response"))
+            control=np.asarray(flat(arm,"realized_response"))
+            error=np.maximum(np.abs(best-target),np.abs(control-target))/np.maximum(target,1e-12)
+            matched=(target>1e-6)&(error<=lock["matched_rel_error"])
+            rows0,rows1=flat(arm,"rows"),flat("best","rows")
+            effect,_=compare(rows0,rows1,task)
+            row={"task":task,"axis":arm,"n_matched":int(matched.sum()),
+                 "target_mean":float(target.mean()),"best_response_mean":float(best.mean()),
+                 "control_response_mean":float(control.mean()),
+                 "best_realized_dose":float(np.mean(flat("best","realized_dose"))),
+                 "control_realized_dose":float(np.mean(flat(arm,"realized_dose"))),**effect}
+            indices=np.flatnonzero(matched)
+            if len(indices):
+                paired,_=compare([rows0[i] for i in indices],[rows1[i] for i in indices],task)
+                row.update({f"matched_{k}":v for k,v in paired.items()})
+            pairs.append(row)
+        native=[r for b in batches for r in b["native"]]
+        best=[r for b in batches for r in b["readout"]["best"]["rows"]]
+        for arm in batches[0]["readout"]:
+            observations=[b["readout"][arm] for b in batches]
+            tested=[r for b in observations for r in b["rows"]]
+            effect,_=compare(native,tested,task)
+            versus_best,_=compare(best,tested,task)
+            reads.append({"task":task,"readout":arm,
+                          "actual_mean_dose":float(np.mean([v for b in observations for v in b["realized_dose"]])),
+                          "response_mean":float(np.mean([v for b in observations for v in b["realized_response"]])),
+                          "mean_batch_shuffle_cross_item_fraction":float(np.mean(
+                              [b["shuffle_cross_item_fraction"] for b in batches])) if arm=="shuffled_signed_dose" else None,
+                          **effect,**{f"versus_natural_{k}":v for k,v in versus_best.items()}})
+    csvfile(args.dest/"MATCHED_FINAL_RESPONSE.csv",pairs)
+    csvfile(args.dest/"READ_SCALAR_COUNTERFACTUAL.csv",reads)
+    emit(args.dest/"LOCK.json",lock)
+    emit(args.dest/"GPU_RUN.json",read(root/"GPU_RUN.json"))
+    make_bundle(args.dest,root,[lambda p:p.name.startswith("batch_")])
+    (args.dest/"MATCHED_RESPONSE_REPORT_ZH.md").write_text(
+        "# 等末端响应与原生读数\n\n幅度只按实际状态响应选取。比较以全量独立确认题为主，"
+        "同时给出两臂均命中同一目标 5% 误差带的题数和配对结果。"
+        "等末端响应可使用不同写入剂量。匹配使用末端状态，仅用于机制诊断。"
+        "打乱读数保留同一批真实带符号相对剂量的边际分布，固定幅度组保留原符号。"
+        "逐题记录 BF16 实际剂量、响应大小和输出。\n",encoding="utf-8")
+
+
 def polarity_report(args):
     root=args.results/"selectivity_polarity"
     original=args.results/"selectivity"
@@ -932,7 +988,7 @@ if __name__=="__main__":
                                     "m3_components","m3_full_core","m3_full_all","m3_routing","m4_state",
                                     "m1_generation","m5_geometry","m3_semantic","selectivity","ica_basis","ica_causal",
                                     "ica_alignment","ica_basis_polar","selectivity_arc_c_k2","selectivity_arc_c_k4",
-                                    "selectivity_polarity","m5_protocol","selectivity_arc_full"))
+                                    "selectivity_polarity","m5_protocol","selectivity_arc_full","matched_response"))
     ap.add_argument("--results",type=Path,required=True)
     args=ap.parse_args()
     args.dest=args.results/"releases"/args.phase
@@ -963,6 +1019,8 @@ if __name__=="__main__":
         ica_alignment(args)
     elif args.phase=="selectivity_polarity":
         polarity_report(args)
+    elif args.phase=="matched_response":
+        matched_response_report(args)
     else:
         cross_protocol_report(args)
     ready(args)
