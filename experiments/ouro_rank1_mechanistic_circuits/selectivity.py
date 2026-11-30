@@ -170,7 +170,7 @@ def restored_components(suffix,columns,native):
     return replace
 
 
-@torch.inference_mode()
+@torch.no_grad()
 def execute(args):
     model=Ouro(args.model)
     original=controls(args.v6/"weights",model.device)
