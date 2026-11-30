@@ -32,7 +32,9 @@ while IFS=$'\t' read -r key model revision runtime; do
             fi
             ;;
         huginn-0125)
-            PYTHONPATH="${runtime:+$runtime:}$previous/code:$v6" +              "$python" -u code/cross_geometry.py --phase confirm --output results --key "$key" --model "$model" +                         --revision "$revision" --controller "$huginn" --batch 4
+            PYTHONPATH="${runtime:+$runtime:}$previous/code:$v6" \
+                "$python" -u code/cross_geometry.py --phase confirm --output results --key "$key" --model "$model" \
+                --revision "$revision" --controller "$huginn" --batch 4
             ;;
     esac
 done < "$previous/data/e8/STARTABLE_SNAPSHOTS.tsv"
@@ -44,7 +46,8 @@ for phase in discover confirm; do
     if [ "$phase" = confirm ]; then
         "$python" -u code/cross_ica.py --phase freeze --output results
     fi
-    "$python" -u code/cross_ica.py --phase "$phase" "${cfg[@]}" --key ouro-1.4b-base +        --model "$snapshot" --controller "$v6/weights/Best_ZeroLabel_4096.pt"
+    "$python" -u code/cross_ica.py --phase "$phase" "${cfg[@]}" --key ouro-1.4b-base \
+        --model "$snapshot" --controller "$v6/weights/Best_ZeroLabel_4096.pt"
     while IFS=$'\t' read -r key model revision runtime; do
         weight=
         case "$key" in
@@ -53,7 +56,9 @@ for phase in discover confirm; do
             huginn-0125) weight="$huginn" ;;
         esac
         if [ -n "$weight" ]; then
-            PYTHONPATH="${runtime:+$runtime:}$previous/code:$v6" +                "$python" -u code/cross_ica.py --phase "$phase" "${cfg[@]}" --key "$key" +                  --model "$model" --revision "$revision" --controller "$weight"
+            PYTHONPATH="${runtime:+$runtime:}$previous/code:$v6" \
+                "$python" -u code/cross_ica.py --phase "$phase" "${cfg[@]}" --key "$key" \
+                --model "$model" --revision "$revision" --controller "$weight"
         fi
     done < "$previous/data/e8/STARTABLE_SNAPSHOTS.tsv"
 done
@@ -67,7 +72,9 @@ while IFS=$'\t' read -r key model revision runtime; do
         huginn-0125) weight="$huginn" ;;
     esac
     if [ -n "$weight" ]; then
-        PYTHONPATH="${runtime:+$runtime:}$previous/code:$v6" +          "$python" -u code/cross_protocol.py --key "$key" --model "$model" --revision "$revision" +            --v6 "$v6" --previous "$previous" --controller "$weight" --output results
+        PYTHONPATH="${runtime:+$runtime:}$previous/code:$v6" \
+            "$python" -u code/cross_protocol.py --key "$key" --model "$model" --revision "$revision" \
+            --v6 "$v6" --previous "$previous" --controller "$weight" --output results
     fi
 done < "$previous/data/e8/STARTABLE_SNAPSHOTS.tsv"
 "$python" -u code/summaries.py m5_protocol --results results

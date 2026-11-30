@@ -19,6 +19,19 @@ def git(*args):
     return subprocess.check_output(["git","-c","gc.auto=0",*args],cwd=EXPERIMENT,text=True).strip()
 
 
+def git_network(*args):
+    command=["git","-c","gc.auto=0",*args]
+    transient=("ssl/tls connection failed","failed to receive handshake","failed to connect",
+               "could not resolve host","connection reset","operation timed out","early eof")
+    for attempt in range(4):
+        result=subprocess.run(command,cwd=EXPERIMENT,text=True,capture_output=True,check=False)
+        if result.returncode==0:
+            return result.stdout.strip()
+        if attempt==3 or not any(marker in result.stderr.lower() for marker in transient):
+            raise RuntimeError(f"git {args[0]} failed: {result.stderr.strip()}")
+        time.sleep(2**attempt)
+
+
 def publish(remote, root, phase):
     directory=root/"results"/"releases"/phase
     try:
@@ -53,8 +66,9 @@ def publish(remote, root, phase):
         git("commit","--only","-m",f"Publish {phase} Rank-1 mechanism evidence","--",*names)
     revision=git("rev-parse","HEAD")
     ref="refs/heads/"+BRANCH
-    git("push","origin","HEAD:"+BRANCH)
-    if git("ls-remote","origin",ref).split()[0]!=revision:
+    git_network("push","origin","HEAD:"+BRANCH)
+    remote_ref=git_network("ls-remote","origin",ref).split()
+    if not remote_ref or remote_ref[0]!=revision:
         raise RuntimeError(f"Remote revision changed during publication of {phase}")
     print("PUBLISHED",phase,revision,len(paths),flush=True)
     return True

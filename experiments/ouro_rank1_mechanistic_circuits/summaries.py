@@ -74,17 +74,30 @@ def make_bundle(dest,root,predicates):
     for item in items:
         rel=item.relative_to(root)
         buckets[rel.parts[0] if len(rel.parts)>1 else "metadata"].append(item)
-    for key,files in buckets.items():
-        destfile=dest/f"raw_{key}.tar.gz"
-        temp=destfile.with_suffix(".partial")
+
+    def archive_files(stem, files):
+        destination=dest/f"{stem}.tar.gz"
+        temp=destination.with_suffix(".partial")
         with tarfile.open(temp,"w:gz",compresslevel=3) as archive:
             for item in files:
                 archive.add(item,arcname=item.relative_to(root).as_posix(),recursive=False)
-        temp.replace(destfile)
+        if temp.stat().st_size <= 95 * 1024**2:
+            temp.replace(destination)
+            return
+        temp.unlink()
+        if len(files)==1:
+            raise ValueError(f"Compressed result exceeds the per-file publication limit: {files[0]}")
+        midpoint=len(files)//2
+        archive_files(f"{stem}_a",files[:midpoint])
+        archive_files(f"{stem}_b",files[midpoint:])
+
+    for key,files in buckets.items():
+        archive_files(f"raw_{key}",files)
 
 
 def ready(args):
-    data={"artifacts":[p.name for p in sorted(args.dest.iterdir()) if p.is_file() and p.suffix!=".partial"],
+    data={"artifacts":[p.name for p in sorted(args.dest.iterdir())
+                       if p.is_file() and p.name!="RELEASE.json" and p.suffix!=".partial"],
           "phase":args.phase}
     emit(args.dest/"RELEASE.json",data)
 
