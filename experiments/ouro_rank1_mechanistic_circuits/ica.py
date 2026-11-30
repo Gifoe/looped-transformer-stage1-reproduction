@@ -130,9 +130,15 @@ def load_all(root,kind,device,unit):
 
 
 def symmetric(matrix):
-    gram=matrix@matrix.T
-    vals,vecs=torch.linalg.eigh(gram)
-    return (vecs*vals.clamp_min(1e-12).rsqrt())@(vecs.T@matrix)
+    # The polar factor avoids squaring the condition number through A A^T.
+    # It remains a valid orthogonal factor even for deficient update blocks.
+    u,_,vh=torch.linalg.svd(matrix,full_matrices=False)
+    previous=torch.get_float32_matmul_precision()
+    try:
+        torch.set_float32_matmul_precision("highest")
+        return u@vh
+    finally:
+        torch.set_float32_matmul_precision(previous)
 
 
 def fastica(x,rotation,iterations):
@@ -169,7 +175,7 @@ def basis(rotation,p,s):
     return (p*s.reciprocal()) @ rotation.T, (p*s) @ rotation.T
 
 
-def fit_one_dimension(args, dest, k, p, s, center, x, half, evaluation, directions):
+def fit_one_dimension(args, dest, k, p, s, center, x, half, evaluation, directions, sites=SITES):
     device=x.device
     gen=torch.Generator(device=device).manual_seed(SEED)
     q,_=torch.linalg.qr(torch.randn(k,k,generator=gen,device=device))
@@ -188,7 +194,7 @@ def fit_one_dimension(args, dest, k, p, s, center, x, half, evaluation, directio
     for name,rotation in (("ica",natural),("pca",torch.eye(k,device=device)),("random",q)):
         W,B=basis(rotation,p,s)
         reconstruction={}
-        for loop,raw in zip(SITES,evaluation,strict=True):
+        for loop,raw in zip(sites,evaluation,strict=True):
             state=raw-center
             observed=state@W
             reconstructed=observed@B.T
@@ -248,12 +254,45 @@ def fit(args):
     save(dest/"FIT_RECEIPT.json",{"seconds":time.perf_counter()-start,"coordinates":args.space,
         "dims":args.dim,"unique_input_positions":train_receipt["unique_input_positions"],
         "observations":len(x),"native_loop_sites":SITES,"iterations":args.max_iter,
-        "doc_fold_iterations":args.fold_iter,"float32_matmul_precision":"high","covariance_accumulation":"float64"})
+        "doc_fold_iterations":args.fold_iter,"float32_matmul_precision":"high","covariance_accumulation":"float64",
+        "symmetric_decorrelation":"SVD polar factor"})
+
+
+def repair_full(args):
+    from types import SimpleNamespace
+    original=args.output/"ica/bases/raw"
+    diagnostic="ICA_2048_DIAGNOSTICS.json"
+    residence="BASIS_2048.pt"
+    summary=original/"FULL_DIMENSION_NUMERICAL_RECOVERY.json"
+    if summary.exists():
+        if read(summary)["status"]!="valid_projection":
+            raise ValueError("The repaired basis does not satisfy the full-dimensional projection identity")
+        return False
+    archive=args.output/"ica/bases/invalid_full_dim_attempt"
+    def largest_error(path):
+        r=read(path)["basis_comparison"]["ica"]["reconstruction"]
+        return max(p["relative_mse"] for p in r.values())
+    if (original/diagnostic).exists() and largest_error(original/diagnostic)<=1e-3 and not archive.exists():
+        return False
+    archive.mkdir(parents=True,exist_ok=True)
+    for name in (diagnostic,residence,"FIT_RECEIPT.json"):
+        if not (archive/name).exists():
+            (original/name).rename(archive/name)
+    params={**vars(args),"space":"raw","dim":[2048],"max_iter":96,"fold_iter":48}
+    fit(SimpleNamespace(**params))
+    value=largest_error(original/diagnostic)
+    save(summary,{"status":"valid_projection" if value<=1e-3 else "projection_failed",
+                  "previous_max_relative_mse":largest_error(archive/diagnostic),
+                  "recovered_max_relative_mse":value,
+                  "iteration_budget":96,"changes":"only symmetric decorrelation numerical method"})
+    if value>1e-3:
+        raise ValueError("The full-dimensional ICA basis is still unfit for causal reconstruction")
+    return True
 
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--phase",choices=("collect","fit"),required=True)
+    p.add_argument("--phase",choices=("collect","fit","repair"),required=True)
     for name in ("model","v6","previous","output"):
         p.add_argument(f"--{name}",type=Path,required=True)
     p.add_argument("--tokens",type=int,default=TOKEN_BUDGET)
@@ -264,4 +303,4 @@ if __name__=="__main__":
     p.add_argument("--fold-iter",type=int,default=48)
     args=p.parse_args()
     args.dim=args.dim or list(DIMENSIONS)
-    (collect if args.phase=="collect" else fit)(args)
+    {"collect":collect,"fit":fit,"repair":repair_full}[args.phase](args)

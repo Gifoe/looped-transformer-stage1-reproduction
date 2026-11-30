@@ -12,9 +12,11 @@ until ! ps -p "$(cat full.pid)" -o stat= | grep -q '^[[:space:]]*[RSIDT]'; do sl
 grep -qx COMPLETE_FULL full.log
 test -z "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader)"
 common=(--model "$snapshot" --v6 "$v6" --previous "$previous" --output results)
+"$python" -u code/selectivity.py "${common[@]}" --axis-panel polarity --subset full_confirmation --depth 2 --depth 4 --depth 6 --depth 8
+"$python" -u code/summaries.py selectivity_polarity --results results
 "$python" -u code/semantic.py "${common[@]}"
 "$python" -u code/summaries.py m3_semantic --results results
-"$python" -u code/generation.py "${common[@]}" --task gsm8k --task math500 --task prontoqa_6 --task prontoqa_8 --task prontoqa_12
+"$python" -u code/generation.py "${common[@]}" --task gsm8k --task math500 --task prontoqa_6 --task prontoqa_8 --task prontoqa_12 --task mmlu_pro
 "$python" -u code/summaries.py m1_generation --results results
 "$python" -u code/cross_geometry.py --phase freeze --output results
 t1="$previous/data/e8/rank1_t1.pt"
@@ -36,3 +38,25 @@ while IFS=$'\t' read -r key model revision runtime; do
 done < "$previous/data/e8/STARTABLE_SNAPSHOTS.tsv"
 "$python" -u code/summaries.py m5_geometry --results results
 echo FOLLOWUP_GEOMETRY_COMPLETE
+capture_root=/dev/shm/ouro-rank1-circuits-ica
+cfg=(--output results --v6 "$v6" --previous "$previous" --capture-root "$capture_root")
+for phase in discover confirm; do
+    if [ "$phase" = confirm ]; then
+        "$python" -u code/cross_ica.py --phase freeze --output results
+    fi
+    "$python" -u code/cross_ica.py --phase "$phase" "${cfg[@]}" --key ouro-1.4b-base +        --model "$snapshot" --controller "$v6/weights/Best_ZeroLabel_4096.pt"
+    while IFS=$'\t' read -r key model revision runtime; do
+        weight=
+        case "$key" in
+            ouro-2.6b) weight="$independent" ;;
+            ouro-1.4b-thinking|ouro-2.6b-thinking) weight="$t1" ;;
+            huginn-0125) weight="$huginn" ;;
+        esac
+        if [ -n "$weight" ]; then
+            PYTHONPATH="${runtime:+$runtime:}$previous/code:$v6" +                "$python" -u code/cross_ica.py --phase "$phase" "${cfg[@]}" --key "$key" +                  --model "$model" --revision "$revision" --controller "$weight"
+        fi
+    done < "$previous/data/e8/STARTABLE_SNAPSHOTS.tsv"
+done
+"$python" -u code/cross_ica.py --phase report --output results
+"$python" -u code/summaries.py ica_alignment --results results
+echo FOLLOWUP_ICA_COMPLETE

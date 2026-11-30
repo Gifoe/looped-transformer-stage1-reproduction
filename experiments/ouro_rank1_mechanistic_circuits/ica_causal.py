@@ -10,6 +10,7 @@ import torch.nn.functional as F
 from circuits import BEST, SEED, describe, packed, read, save
 from components import LateSuffix, chosen_arms, donor_capture, replace_visitor
 from selectivity import rematch
+from ica import repair_full
 from summaries import interval
 from temporal import Ouro, controls
 
@@ -146,6 +147,14 @@ def mapping(suffix,states,coords,model,selection,m,groups,layer):
 
 @torch.inference_mode()
 def run(args):
+    if args.phase=="discover" and repair_full(args):
+        from summaries import ica_basis, ready
+        from types import SimpleNamespace
+        dest=args.output/"releases"/"ica_basis_polar"
+        dest.mkdir(parents=True,exist_ok=True)
+        spec=SimpleNamespace(results=args.output,dest=dest,phase="ica_basis_polar")
+        ica_basis(spec)
+        ready(spec)
     model=Ouro(args.model)
     op=controls(args.v6/"weights",model.device)[BEST]
     u=F.normalize(op.output,dim=0)

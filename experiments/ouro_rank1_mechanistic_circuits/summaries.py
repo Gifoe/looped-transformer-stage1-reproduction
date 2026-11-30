@@ -540,9 +540,12 @@ def direction_report(args):
     root=args.results/"selectivity"
     lock=read(root/"PROTOCOL_LOCK.json")
     cohort=read(args.results/"FULL_COHORTS.json")
+    milestone=args.phase=="selectivity_arc_c_k2"
+    tasks=["arc_c"] if milestone else lock["tasks"]
+    depths=[2] if milestone else lock["depth"]
     rows, contrasts=[], []
-    for task in lock["tasks"]:
-        for depth in lock["depth"]:
+    for task in tasks:
+        for depth in depths:
             directory=root/task/f"k{depth}"
             data=[read(x) for x in sorted(directory.glob("batch_*.json"))]
             if [r for b in data for r in b["ids"]]!=cohort[task]["confirmation"]:
@@ -572,12 +575,14 @@ def direction_report(args):
                               "n":len(timed),"delta":d,"lo":lo,"hi":hi})
     csvfile(args.dest/"DIRECTION_EFFECTS.csv",rows)
     csvfile(args.dest/"BEST_VS_RANDOM_FAMILIES.csv",contrasts)
-    forecasts=read(root/"DIRECTION_PREDICTION_RESULTS.json")
-    csvfile(args.dest/"PREDICTION_RESULTS.csv",forecasts)
+    if not milestone:
+        forecasts=read(root/"DIRECTION_PREDICTION_RESULTS.json")
+        csvfile(args.dest/"PREDICTION_RESULTS.csv",forecasts)
     emit(args.dest/"DIRECTION_PREDICTION_LOCK.json",read(
         args.results/"selectivity_discovery"/"DIRECTION_PREDICTION_LOCK.json"))
     emit(args.dest/"PROTOCOL_LOCK.json",lock)
-    make_bundle(args.dest,root,[lambda p:p.name.startswith("batch_") or p.name=="RANK_COMPARISON.json"])
+    make_bundle(args.dest,root,[lambda p:(p.name.startswith("batch_") or p.name=="RANK_COMPARISON.json")
+        and p.relative_to(root).parts[:2] in {(t,f"k{k}") for t in tasks for k in depths}])
     lines=["# 学得方向与随机方向","",
            "所有方向共享原 Best 的逐 token 有符号读取。等实际剂量组在 BF16 写入后记录误差。"
            "等角组采用另一条件并保持原接收范数。随机对照固定四个写轴。"
@@ -591,6 +596,19 @@ def direction_report(args):
             "它与同一批的响应范数和功能效果一起保存，原来不同协议的 86.81 作为历史另列。",
             "独立预测只使用 Native 置信度、剂量、角度和局部梯度。组件梯度是近似代理。"
             "响应范数与秩只作干预后的解释性比较。"]
+    if milestone:
+        lines+=["","这是 K2 的完整独立确认题面，覆盖全部 1,044 道未用于发现的 ARC-C 题。"
+                "其他深度和任务仍在各自评测。","","| 方向 | Δmargin | Δ正确分数 | Δ干扰项 logsumexp | 末端响应有效秩 | 平均末端响应范数 |",
+                "|---|---:|---:|---:|---:|---:|"]
+        by_name={r["arm"]:r for r in rows}
+        for name in ("best","pareto_axis","late_curriculum","fisher_positive","fisher_negative","best_opposite"):
+            r=by_name[name]
+            lines.append(f"| {name} | {r['delta']:+.5f} | {r['gold_delta']:+.5f} | "
+                         f"{r['distractor_logsumexp_delta']:+.5f} | {r['output_effective_rank']:.3f} | {r['response_norm']:.4f} |")
+        lines+=["","共享读标量下，Pareto 的正效应与 Best 接近，主要来自较大的干扰项抑制。"
+                "Fisher 反方向产生的平均末端响应范数更大，正确答案 margin 下降。"
+                "历史 Rank-1 的读写可同时翻号而保持原算子，独立换写后符号会影响结果。"
+                "后续分别复核所有训练轴的原符号与反号。"]
     (args.dest/"LEARNED_VS_RANDOM_DIRECTION.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
 
 
@@ -603,6 +621,8 @@ def ica_basis(args):
         for path in files:
             d=read(path)
             k=int(path.name.split("_")[1])
+            if args.phase=="ica_basis_polar" and (space,k)!=("raw",2048):
+                continue
             record=torch.load(path.parent/f"BASIS_{k}.pt",map_location="cpu",weights_only=True)
             for name,method in d["basis_comparison"].items():
                 torch.save({"mean":record["mean"],**record["bases"][name]},args.dest/f"{space}_{name}_{k}.pt")
@@ -614,6 +634,11 @@ def ica_basis(args):
             emit(args.dest/f"{space}_{path.name}",d)
     for item in ("TRAIN_ACTIVATIONS.json","EVAL_ACTIVATIONS.json","COLLECT_TIME.json"):
         emit(args.dest/item,read(root/item))
+    fix=root/"bases/raw"/"FULL_DIMENSION_NUMERICAL_RECOVERY.json"
+    if fix.exists():
+        emit(args.dest/fix.name,read(fix))
+        invalid=root/"bases/invalid_full_dim_attempt"/"ICA_2048_DIAGNOSTICS.json"
+        emit(args.dest/"FAILED_ICA_2048_DIAGNOSTICS.json",read(invalid))
     csvfile(args.dest/"BASIS_DIAGNOSTICS.csv",rows)
     training=read(root/"TRAIN_ACTIVATIONS.json")
     lines=["# 跨循环共享 ICA","",
@@ -668,11 +693,71 @@ def ica_causal_report(args):
         encoding="utf-8")
 
 
+def ica_alignment(args):
+    import torch
+    root=args.results/"cross_ica"
+    matched=read(root/"CROSS_MODEL_FUNCTIONAL_ALIGNMENT.json")
+    lock=read(root/"FUNCTIONAL_ALIGNMENT_LOCK.json")
+    emit(args.dest/"CROSS_MODEL_FUNCTIONAL_ALIGNMENT.json",matched)
+    emit(args.dest/"FUNCTIONAL_ALIGNMENT_LOCK.json",lock)
+    for model in matched:
+        node=root/model
+        emit(args.dest/f"{model}_TRAIN_NATIVE_ICA.json",read(node/"TRAIN_NATIVE_ICA.json"))
+        d=torch.load(node/"basis/BASIS_512.pt",map_location="cpu",weights_only=True)
+        for name,files in d["bases"].items():
+            torch.save({"mean":d["mean"],**files},args.dest/f"{model}_{name}_512.pt")
+    make_bundle(args.dest,root,[lambda f:f.name.startswith("batch_")])
+    lines=["# 跨模型功能匹配","",
+           "每个骨干使用本机 Native 读写空间独立拟合 ICA。"
+           "只使用发现集的真实成分干预效应冻结匹配。"
+           "描述子包含 ARC-C 有符号 margin、Wiki NLL 以及 PrOntoQA 原题、事实翻转和释义的反应。"
+           "确认阶段保留同一映射，和循环错配对照比较。","",
+           "| 模型 | 实际匹配误差 | 错配平均误差 | 匹配符号一致率 |",
+           "|---|---:|---:|---:|"]
+    for model,d in matched.items():
+        lines.append(f"| {model} | {d['mean_abs_distance_matched']:.5f} | "
+                     f"{d['mean_abs_distance_rotated']:.5f} | {d['sign_agreement_matched']:.4f} |")
+    lines.append("这些效应比较涵盖独立基底中的功能响应，组件身份需要各模型内原生路径替换确认。")
+    (args.dest/"CROSS_MODEL_FUNCTIONAL_ALIGNMENT.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+
+
+def polarity_report(args):
+    root=args.results/"selectivity_polarity"
+    original=args.results/"selectivity"
+    binding=read(root/"PROTOCOL_LOCK.json")
+    reports=[]
+    for task in binding["tasks"]:
+        for depth in binding["depth"]:
+            base=original/task/f"k{depth}"
+            alt=root/task/f"k{depth}"
+            a=[read(p) for p in sorted(base.glob("batch_*.json"))]
+            b=[read(p) for p in sorted(alt.glob("batch_*.json"))]
+            cohorts=read(args.results/"FULL_COHORTS.json")
+            for batch in (a,b):
+                if [r for m in batch for r in m["ids"]]!=cohorts[task]["confirmation"]:
+                    raise ValueError("Incomplete polarity comparison")
+            for label in b[0]["arms"]:
+                if not label.endswith("_opposite"):
+                    continue
+                aa=[r for m in a for r in m["arms"][label.removesuffix("_opposite")]]
+                bb=[r for m in b for r in m["arms"][label]]
+                delta,_=compare(aa,bb,task)
+                reports.append({"task":task,"K":depth,"axis":label.removesuffix("_opposite"),**delta})
+    csvfile(args.dest/"TRAINED_AXIS_POLARITY_RESULTS.csv",reports)
+    make_bundle(args.dest,root,[lambda f:f.name.startswith("batch_") or f.name=="RANK_COMPARISON.json"])
+    (args.dest/"POLARITY_REPORT_ZH.md").write_text(
+        "# 历史写轴的符号对照\n\n对已归档的训练写轴分别保留原符号和反号，"
+        "控制器自己的读方向若同步翻转则完整 Rank-1 算子相同。"
+        "这里锁定 Best 的读数，所以必须单列不同符号的实际效果。"
+        "确认集没有用于挑选胜出的符号。\n",encoding="utf-8")
+
+
 if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("phase",choices=("m1_core","m1_geometry","m1_full_core","m1_full_all","m2",
                                     "m3_components","m3_full_core","m3_full_all","m3_routing","m4_state",
-                                    "m1_generation","m5_geometry","m3_semantic","selectivity","ica_basis","ica_causal"))
+                                    "m1_generation","m5_geometry","m3_semantic","selectivity","ica_basis","ica_causal",
+                                    "ica_alignment","ica_basis_polar","selectivity_arc_c_k2","selectivity_polarity"))
     ap.add_argument("--results",type=Path,required=True)
     args=ap.parse_args()
     args.dest=args.results/"releases"/args.phase
@@ -693,10 +778,14 @@ if __name__=="__main__":
         cross_geometry(args)
     elif args.phase=="m3_semantic":
         m3_semantic(args)
-    elif args.phase=="selectivity":
+    elif args.phase in ("selectivity","selectivity_arc_c_k2"):
         direction_report(args)
-    elif args.phase=="ica_basis":
+    elif args.phase in ("ica_basis","ica_basis_polar"):
         ica_basis(args)
-    else:
+    elif args.phase=="ica_causal":
         ica_causal_report(args)
+    elif args.phase=="ica_alignment":
+        ica_alignment(args)
+    else:
+        polarity_report(args)
     ready(args)

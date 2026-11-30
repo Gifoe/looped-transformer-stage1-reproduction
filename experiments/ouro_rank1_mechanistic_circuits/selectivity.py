@@ -177,17 +177,25 @@ def execute(args):
     best=original[BEST]
     all_axes=axes(args,model,original)
     root=args.output/("selectivity_discovery" if args.subset=="discovery" else "selectivity")
+    polarity=args.axis_panel=="polarity"
+    if polarity:
+        if args.subset!="full_confirmation":
+            raise ValueError("The supplementary polarity panel reuses the frozen confirmation")
+        root=args.output/"selectivity_polarity"
+        all_axes={name+"_opposite":-all_axes[name]
+                  for name in ("pareto_axis","fixw_axis","historical_t1","late_curriculum")}
     patch_set=read(args.output/"m2/COMPONENT_SELECTION_LOCK.json")
     chosen=circuit_columns(patch_set,model)
     forecasting=args.output/"selectivity_discovery"/"DIRECTION_PREDICTION_LOCK.json"
-    if args.subset=="full_confirmation":
+    if not polarity and args.subset=="full_confirmation":
         frozen=read(forecasting)
         if frozen["features"]!=list(PREDICTORS) or frozen["tasks"]!=args.task:
             raise ValueError("Selective direction forecast differs from discovery lock")
     spec={"site":"before final native loop post-stack RMSNorm","seed":SEED,
-          "fixed_random_directions":RANDOM_COUNT,"axis_arms":list(all_axes),"gain_arms":"per-token signed Best projection",
+          "fixed_random_directions":0 if polarity else RANDOM_COUNT,
+          "axis_arms":list(all_axes),"gain_arms":"per-token signed Best projection",
           "magnitude_arm":"closest representable norm across four scaling steps",
-          "angle_arm":"match the measured Best angle while retaining native radius",
+          "angle_arm":None if polarity else "match the measured Best angle while retaining native radius",
           "causal_compare":"restore frozen top-64 neurons and 16 heads to same-input Native in each full-confirmation arm",
           "summary_spectrum":"uncentered response vectors averaged over all written positions of each item",
           "scope":args.subset,"tasks":args.task,"depth":args.depth}
@@ -216,7 +224,13 @@ def execute(args):
                 pre=states[depth-1]
                 h=pre[coords].float()
                 nxt=states[depth][coords].float()
-                writes,reference,signed=make_writes(h,best,coords,nxt,all_axes,original,pre.dtype)
+                if polarity:
+                    reference=(h+best.delta(h)).to(pre.dtype).float()-h
+                    signed=(reference@F.normalize(best.output,dim=0)).unsqueeze(-1)
+                    writes={k:rematch(h,signed*v,reference.norm(dim=-1,keepdim=True),pre.dtype)
+                            for k,v in all_axes.items()}
+                else:
+                    writes,reference,signed=make_writes(h,best,coords,nxt,all_axes,original,pre.dtype)
                 native_components={}
                 z0,y0=show_tail(suffix,pre,visitor=component_tap(suffix,chosen,native_components))
                 logp=z0.log_softmax(-1) if task=="wiki103" else None
@@ -280,6 +294,8 @@ def execute(args):
             save(base/"RANK_COMPARISON.json",output)
             print("SELECTIVITY_PANEL_COMPLETE",task,depth,len(rows),flush=True)
     save(root/"GPU_RUN.json",{"seconds":time.perf_counter()-began,"protocol":spec})
+    if polarity:
+        return
     if args.subset=="discovery":
         model_lock={}
         specs={"confidence":(0,),"dose":(1,),"angle":(2,),"gradient":(3,),
@@ -315,6 +331,7 @@ if __name__=="__main__":
     p.add_argument("--task",action="append",choices=TASKS)
     p.add_argument("--depth",action="append",type=int,choices=DEPTHS)
     p.add_argument("--subset",choices=("discovery","full_confirmation"),default="full_confirmation")
+    p.add_argument("--axis-panel",choices=("primary","polarity"),default="primary")
     p.add_argument("--batch",type=int,default=8)
     args=p.parse_args()
     args.task=args.task or list(TASKS)

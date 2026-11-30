@@ -12,6 +12,8 @@ Ouro‑1.4B 的 1,044 道 ARC-C 确认题中，Best 平均 margin 提高 0.1640�
 
 在 ARC-C 的四个冻结候选头中，以 Native 为接收背景，单换 pattern、单换 Value 与联合替换的 margin 增益分别为 0.0024、0.0128、0.0223。两者交互为 0.0070。对这些头，Value 与交互贡献都需要保留。选定 Head→MLP 边的恢复组还不能解释来源头的全部效应。 [四格干预与边级结果](results/m3_routing/M3_ROUTING_REPORT_ZH.md)
 
+K2 的 1,044 道确认题使用共享带符号读数和匹配 BF16 实际剂量。Best 和 Pareto 的写轴提高 margin 0.2064 与 0.1936。Best 提高正确选项得分 0.1010，降低干扰项 logsumexp 0.1055；Pareto 的相应值为 +0.0240 与 −0.1695。Fisher 的反方向平均末端响应范数为 34.96，高于 Best 的 27.93，并造成 −0.1338 margin。上述结果把功能选择性定位到答案与干扰项的相对响应。随机方向的同协议有效秩在 K2 没有高于 Best。其余深度仍需检验。 [同协议 K2 结果](results/selectivity_arc_c_k2/LEARNED_VS_RANDOM_DIRECTION.md)
+
 ## 前瞻检验
 
 1. 固定 Best 每个写入位置的有符号标量后，若 Pareto、FixW 与其他学得轴保留正向任务效应，而大响应 Fisher 或随机轴无法稳定保留，说明有效轴的共有性质与有符号功能读出相关。BF16 后每个条件的剂量误差另存。等角、等剂量各自控制。
