@@ -30,3 +30,7 @@ W4A–D 的对应原始源码位于 `experiments/ouro_icml_v6_antigravity_202611
 ## 恢复方式
 
 在 GPU 主机独立运行目录的 `code` 下放置本分支脚本。用 `python code/protocol.py --help` 查看 V6、temporal、模型资产和机制结果路径参数。只读清单保存为 `INPUT_INVENTORY.json`。调用 `python code/queue_primary.py --help` 获取主矩阵接力命令。每个任务的 `COMPLETE.json` 和分片携带模型、权重、输入、部署、评测代码身份。断点继续时核对绑定和有序 ID。
+
+## Ouro-1.4B Base 快照登记
+
+将原九件资产以符号链接映射到基准专用目录，放入 `MODEL_LOCK.json`，再用该目录作为 `protocol.py` 登记的 `--base`。主机上已按历史 Stage2 清单验证全部九件字节，并用评测实际的快照身份检查接受该目录。清单只改了本基准的 Base 快照路径。共享九件资产保留原目录和字节，当前登记验证只走 CPU。 [模型资产锁](assets/OURO_1_4B_BASE_MODEL_LOCK.json) · [主机登记回执](assets/OURO_BASE_SNAPSHOT_BINDING.json)
