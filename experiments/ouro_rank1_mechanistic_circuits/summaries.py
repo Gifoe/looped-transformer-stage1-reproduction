@@ -144,16 +144,16 @@ def m1(args):
         axs[0].plot(range(1,25),[p[0] for p in layers],color=color,label="Best" if model==BEST else "Pareto")
     axs[0].set(xlabel="Last-loop layer",ylabel="Native-to-edited angle (°)")
     axs[0].legend(frameon=False)
-    arms=(BEST,"radial","tangential","keep_radius","random_equal_dose","random_equal_angle","opposite")
+    arms=(BEST,PARETO,"radial","tangential","keep_radius","random_equal_dose","random_equal_angle","opposite")
     for ax,task,label in zip(axs[1:],("arc_c","wiki103"),("ARC-C margin change","WikiText-103 ΔNLL"),strict=True):
         rows=[table[task][arm] for arm in arms]
         for i,row in enumerate(rows):
-            c=PALETTE[0] if i==0 else PALETTE[4]
+            c={BEST:PALETTE[0],PARETO:PALETTE[2]}.get(row["arm"],PALETTE[4])
             ax.plot([row["lo"],row["hi"]],[i,i],color=c,lw=1)
             ax.plot(row["delta"],i,"o",ms=3,color=c)
         ax.axvline(0,color=".65",lw=.7)
         ax.set(xlabel=label,yticks=range(len(arms)),yticklabels=[
-            "Best","Radial","Tangential","Same radius","Matched norm","Matched angle","Opposite"])
+            "Best","Pareto","Radial","Tangential","Same radius","Matched norm","Matched angle","Opposite"])
         ax.invert_yaxis()
     figure.savefig(args.dest/"geometric_controls.pdf")
     figure.savefig(args.dest/"geometric_controls.png",dpi=210)
@@ -164,7 +164,7 @@ def m1(args):
            "ARC-C 是历史基准复验。自由生成与后续组件替换另行报告。", "",
            "| 处理 | ARC-C Δmargin [95% CI] | 救回 / 损伤 | Wiki ΔNLL [95% CI] | ARC 平均角度 |",
            "|---|---:|---:|---:|---:|"]
-    for a in arms+("radial_same_dose","random_tangent_equal_dose","native_future",PARETO):
+    for a in arms+("radial_same_dose","random_tangent_equal_dose","native_future"):
         x,y=table["arc_c"][a],table["wiki103"][a]
         lines.append(f"| {a} | {x['delta']:+.5f} [{x['lo']:+.5f}, {x['hi']:+.5f}] | "
                      f"{x['rescue']} / {x['damage']} | {y['delta']:+.5f} [{y['lo']:+.5f}, {y['hi']:+.5f}] | "
@@ -536,11 +536,143 @@ def m3_semantic(args):
     (args.dest/"M3_SEMANTIC_REPORT_ZH.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
 
 
+def direction_report(args):
+    root=args.results/"selectivity"
+    lock=read(root/"PROTOCOL_LOCK.json")
+    cohort=read(args.results/"FULL_COHORTS.json")
+    rows, contrasts=[], []
+    for task in lock["tasks"]:
+        for depth in lock["depth"]:
+            directory=root/task/f"k{depth}"
+            data=[read(x) for x in sorted(directory.glob("batch_*.json"))]
+            if [r for b in data for r in b["ids"]]!=cohort[task]["confirmation"]:
+                raise ValueError("Incomplete common-protocol direction comparison")
+            all_arms={name:[r for b in data for r in b["arms"][name]] for name in data[0]["arms"]}
+            spectra=read(directory/"RANK_COMPARISON.json")
+            for name,events in all_arms.items():
+                if name=="native":
+                    continue
+                effects,_=compare(all_arms["native"],events,task)
+                mean_fields={k:float(np.mean([r[k] for r in events])) for k in events[0] if k in (
+                    "actual_relative_dose","angle_deg","dose_abs_error","response_norm","gold_delta",
+                    "distractor_logsumexp_delta","neuron_selected_activation_rms","head_selected_activation_rms")}
+                causal=interval([r["causal_component_effect"] for r in events],
+                                [r["tokens"] for r in events] if task=="wiki103" else None)
+                rows.append({"task":task,"K":depth,"arm":name,**effects,**mean_fields,
+                         "native_restore_effect":causal[0],"native_restore_lo":causal[1],"native_restore_hi":causal[2],
+                         "receiver_effective_rank":spectra[name]["receive"]["effective_rank"],
+                         "output_effective_rank":spectra[name]["final"]["effective_rank"],
+                         "output_frobenius":spectra[name]["final"]["frobenius"]})
+            for comparator in ("random_fixed_","random_same_angle_"):
+                best, vals=all_arms["best"], [x for name,x in all_arms.items() if name.startswith(comparator)]
+                f="nll" if task=="wiki103" else "margin"
+                timed=np.asarray([r[f] for r in best])-np.asarray([[r[f] for r in v] for v in vals]).mean(0)
+                d,lo,hi=interval(timed,[r["tokens"] for r in best] if task=="wiki103" else None)
+                contrasts.append({"task":task,"K":depth,"control_family":comparator,"axes":len(vals),
+                              "n":len(timed),"delta":d,"lo":lo,"hi":hi})
+    csvfile(args.dest/"DIRECTION_EFFECTS.csv",rows)
+    csvfile(args.dest/"BEST_VS_RANDOM_FAMILIES.csv",contrasts)
+    forecasts=read(root/"DIRECTION_PREDICTION_RESULTS.json")
+    csvfile(args.dest/"PREDICTION_RESULTS.csv",forecasts)
+    emit(args.dest/"DIRECTION_PREDICTION_LOCK.json",read(
+        args.results/"selectivity_discovery"/"DIRECTION_PREDICTION_LOCK.json"))
+    emit(args.dest/"PROTOCOL_LOCK.json",lock)
+    make_bundle(args.dest,root,[lambda p:p.name.startswith("batch_") or p.name=="RANK_COMPARISON.json"])
+    lines=["# 学得方向与随机方向","",
+           "所有方向共享原 Best 的逐 token 有符号读取。等实际剂量组在 BF16 写入后记录误差。"
+           "等角组采用另一条件并保持原接收范数。随机对照固定四个写轴。"
+           "原始 Best、原始 Pareto 和原始 FixW 的自然读数单列。","",
+           "| 任务 | K | 对照 | Best 减对照的 Δmargin 或 ΔNLL | 95% CI |",
+           "|---|---:|---|---:|---:|"]
+    for r in contrasts:
+        lines.append(f"| {r['task']} | {r['K']} | {r['control_family']} | {r['delta']:+.5f} | "
+                     f"[{r['lo']:+.5f}, {r['hi']:+.5f}] |")
+    lines+=["","秩为同一批逐题平均状态差在接收处和末端的未中心化有效秩。"
+            "它与同一批的响应范数和功能效果一起保存，原来不同协议的 86.81 作为历史另列。",
+            "独立预测只使用 Native 置信度、剂量、角度和局部梯度。组件梯度是近似代理。"
+            "响应范数与秩只作干预后的解释性比较。"]
+    (args.dest/"LEARNED_VS_RANDOM_DIRECTION.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+
+
+def ica_basis(args):
+    import torch
+    root=args.results/"ica"
+    rows=[]
+    for space in ("raw","unit"):
+        files=sorted((root/"bases"/space).glob("ICA_*_DIAGNOSTICS.json"))
+        for path in files:
+            d=read(path)
+            k=int(path.name.split("_")[1])
+            record=torch.load(path.parent/f"BASIS_{k}.pt",map_location="cpu",weights_only=True)
+            for name,method in d["basis_comparison"].items():
+                torch.save({"mean":record["mean"],**record["bases"][name]},args.dest/f"{space}_{name}_{k}.pt")
+                for loop,stat in method["reconstruction"].items():
+                    rows.append({"coordinates":space,"basis":name,"dimension":k,"native_loop":int(loop),
+                         "ica_converged":d["converged"],"fold_abs_cos_median":
+                             float(np.median(d["doc_fold_direction_cosines"])) if d["doc_fold_direction_cosines"] else None,
+                         **stat})
+            emit(args.dest/f"{space}_{path.name}",d)
+    for item in ("TRAIN_ACTIVATIONS.json","EVAL_ACTIVATIONS.json","COLLECT_TIME.json"):
+        emit(args.dest/item,read(root/item))
+    csvfile(args.dest/"BASIS_DIAGNOSTICS.csv",rows)
+    training=read(root/"TRAIN_ACTIVATIONS.json")
+    lines=["# 跨循环共享 ICA","",
+           f"拟合使用 {training['unique_input_positions']:,} 个不同原文本 token 位置，"
+           f"在 4 个原生循环边界合并得到 {training['observations']:,} 行。"
+           "在同一物理边界复用同一个均值与基底。原始坐标与单位范数坐标独立拟合。"
+           "各基底对照共享相同的 PCA 白化空间。","",
+           "| 坐标 | 维数 | FastICA 数值收敛 | 文档折余弦中位数 |",
+           "|---|---:|---|---:|"]
+    for r in rows:
+        if r["basis"]=="ica" and r["native_loop"]==1:
+            lines.append(f"| {r['coordinates']} | {r['dimension']} | {r['ica_converged']} | "
+                         f"{r['fold_abs_cos_median']} |")
+    lines+=["","写方向分解保存投影与未解释残差。分解系数大小仅用来固定待检验候选。"
+            "后续因果归因使用真实任务和 Wiki 干预。",
+            "原生基底参考 ICA Lens 的白化与读写方向定义。[论文](https://arxiv.org/abs/2606.11722v3)"]
+    (args.dest/"RECURRENT_ICA_ANALYSIS.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+
+
+def ica_causal_report(args):
+    root=args.results/"ica_causal"
+    cohort=read(args.results/"FULL_COHORTS.json")
+    out=[]
+    mapping={}
+    for task in ("arc_c","wiki103"):
+        data=[read(x) for x in sorted((root/"confirm"/task).glob("batch_*.json"))]
+        if [i for b in data for i in b["ids"]]!=cohort[task]["confirmation"]:
+            raise ValueError("Incomplete ICA causal confirmation")
+        native=[r for b in data for r in b["native"]]
+        best=[r for b in data for r in b["best"]]
+        best_eff,_=compare(native,best,task)
+        for arm in data[0]["arms"]:
+            records=[r for b in data for r in b["arms"][arm]]
+            if "/activation_best_" in arm:
+                perf,_=compare(records,best,task)
+            else:
+                perf,_=compare(native,records,task)
+            out.append({"task":task,"arm":arm,"full_best_delta":best_eff["delta"],**perf,
+                        "actual_dose_mean":float(np.mean([b["actual_dose"][arm] for b in data]))
+                             if arm in data[0]["actual_dose"] else None})
+        mapping[task]=[{"ids":b["ids"],"intervention":b["ica_neuron_mapping"]} for b in data
+                       if "ica_neuron_mapping" in b]
+    csvfile(args.dest/"FUNCTIONAL_COMPONENT_CAUSAL_RESULTS.csv",out)
+    emit(args.dest/"ICA_NEURON_CIRCUIT_MAPPING.json",mapping)
+    emit(args.dest/"ICA_COMPONENT_LOCK.json",read(root/"ICA_COMPONENT_LOCK.json"))
+    make_bundle(args.dest,root,[lambda p:p.name.startswith("batch_")])
+    (args.dest/"ICA_CAUSAL_REPORT_ZH.md").write_text(
+        "# 共享坐标的因果替换\n\n原 Best 在同一数据和真实模型上提供占位对照。"
+        "成分筛选只看发现集上的真实干预响应，使用每个基底内的多重比较校正。"
+        "等幅、等角和原幅组各自保存。坐标替换保留未选择的活动和实状态残差。"
+        "组件连接报告覆盖确认集，使用去掉 ICA 坐标和恢复原生组件两种干预。\n",
+        encoding="utf-8")
+
+
 if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("phase",choices=("m1_core","m1_geometry","m1_full_core","m1_full_all","m2",
                                     "m3_components","m3_full_core","m3_full_all","m3_routing","m4_state",
-                                    "m1_generation","m5_geometry","m3_semantic"))
+                                    "m1_generation","m5_geometry","m3_semantic","selectivity","ica_basis","ica_causal"))
     ap.add_argument("--results",type=Path,required=True)
     args=ap.parse_args()
     args.dest=args.results/"releases"/args.phase
@@ -559,6 +691,12 @@ if __name__=="__main__":
         m4_state(args)
     elif args.phase=="m5_geometry":
         cross_geometry(args)
-    else:
+    elif args.phase=="m3_semantic":
         m3_semantic(args)
+    elif args.phase=="selectivity":
+        direction_report(args)
+    elif args.phase=="ica_basis":
+        ica_basis(args)
+    else:
+        ica_causal_report(args)
     ready(args)

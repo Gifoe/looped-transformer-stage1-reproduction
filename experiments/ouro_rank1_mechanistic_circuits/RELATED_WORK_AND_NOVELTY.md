@@ -16,6 +16,7 @@
 | Towards Best Practices of Activation Patching，ICLR 2024，方法实验 | 指标、corruption 和替换位置影响归因结论。 | 保留真实 margin、正确数和同层匹配随机，并分别测充分性和必要性。[论文](https://arxiv.org/abs/2309.16042) |
 | How to Use and Interpret Activation Patching，2024，方法指南 | 激活替换测得给定计算背景下的干预效应。 | 用真实联合替换估计电路作用。[论文](https://arxiv.org/abs/2404.15255) |
 | Attribution Patching 与 AtP*，2023–2024，定位方法 | 一阶归因缩小候选范围，非线性与取消效应会漏掉节点。 | 冻结归因排序，在另一拆分做双向替换。[归因比较](https://arxiv.org/abs/2310.10348) · [AtP*](https://arxiv.org/abs/2403.00745) |
+| ICA Lens，2026 年 11 月修订，方法与实测预印本 | 用白化后的非高斯方向分析原生激活，分别涉及重建、语义读出与真实输出干预。 | 在相同物理循环位置拟合一个共享基底，对已训练写方向进行含残差的重组和双向替换。用同一白化空间的 PCA 与随机旋转检验成分可用性。[论文](https://arxiv.org/abs/2606.11722v3) · [作者实现](https://github.com/liusida/ica-lens-paper) |
 
 ## 已核对的仓库证据
 

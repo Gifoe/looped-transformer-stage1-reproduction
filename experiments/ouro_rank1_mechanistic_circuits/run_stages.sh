@@ -45,10 +45,14 @@ case "$stage" in
         ;;
     full)
         test -f results/FULL_COHORTS.json
-        "$python" -u code/circuits.py geometry "${common[@]}" --subset full_confirmation --task arc_c --task wiki103 --depth 4 --raw
-        "$python" -u code/summaries.py m1_full_core --results results
-        "$python" -u code/components.py "${common[@]}" --phase patch --confirmation full_confirmation --task arc_c --task wiki103
-        "$python" -u code/summaries.py m3_full_core --results results
+        if [ ! -f results/releases/m1_full_core/RELEASE.json ]; then
+            "$python" -u code/circuits.py geometry "${common[@]}" --subset full_confirmation --task arc_c --task wiki103 --depth 4 --raw
+            "$python" -u code/summaries.py m1_full_core --results results
+        fi
+        if [ ! -f results/releases/m3_full_core/RELEASE.json ]; then
+            "$python" -u code/components.py "${common[@]}" --phase patch --confirmation full_confirmation --task arc_c --task wiki103
+            "$python" -u code/summaries.py m3_full_core --results results
+        fi
         "$python" -u code/routing.py "${common[@]}" --task arc_c --task wiki103 --task csqa
         "$python" -u code/summaries.py m3_routing --results results
         "$python" -u code/recurrent.py "${common[@]}" --phase fit

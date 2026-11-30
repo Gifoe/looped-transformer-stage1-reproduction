@@ -52,7 +52,7 @@ class LateSuffix:
                 states[name] = self.core.norm(h.index_put(mask, edited))
         return native, states, h
 
-    def forward(self, state, visitor=None, component_taps=None, snapshot_layer=None):
+    def forward(self, state, visitor=None, component_taps=None, snapshot_layer=None, layer_edits=None):
         old = self.core.total_ut_steps
         self.core.total_ut_steps = 1
         def pre(layer, kind):
@@ -79,6 +79,10 @@ class LateSuffix:
                         def collect(_, args, output, layer_id=lid):
                             snapshot_layer[layer_id] = output.detach()
                         install(layer.register_forward_hook(collect))
+                    if layer_edits is not None and lid in layer_edits:
+                        def change(_, args, output, layer_id=lid):
+                            return layer_edits[layer_id](output)
+                        install(layer.register_forward_hook(change))
                 final, states, _ = self.core(inputs_embeds=state, attention_mask=self.basis.attention, use_cache=False)
                 if len(states) != 1:
                     raise ValueError("Ouro late suffix did not run exactly one shared loop")
@@ -358,11 +362,11 @@ def patch(args,model):
         raise ValueError("Confirm frozen components at the registered depth")
     groups=chosen_arms(lock)
     op=controls(args.v6/"weights",model.device)[BEST]
-    name="m3_full" if args.confirmation=="full_confirmation" else "m3"
+    folder_name="m3_full" if args.confirmation=="full_confirmation" else "m3"
     for task in args.task:
         rows=read(args.output/"panels"/args.confirmation/f"{task}.json")
         for start in range(0,len(rows),args.batch):
-            out=args.output/name/task/f"batch_{start:06d}.json"
+            out=args.output/folder_name/task/f"batch_{start:06d}.json"
             batch=rows[start:start+args.batch]
             if out.exists():
                 if read(out)["ids"]!=[r["id"] for r in batch]:
