@@ -1,0 +1,79 @@
+{
+  "scope": "published Ouro Thinking, shared official MMLU-Pro population, historical T1. Supplement only.",
+  "official_input_sha256": "c82f9488f84e656c3f2d9ba4bccb0f37c1bdfa2d85fd444c39485ad16bdac468",
+  "ordered_id_sha256": "afdd69ce7498c6bf77f36d6c476f2bbb1ddcdc5e245785500dcafcc9bd6a1654",
+  "ordered_id_tab_gold_lf_sha256": "77e8a5d3732b50a4074732bd95f4eb4331b2bc5f6ef96f270bda962d9c7bc4ba",
+  "model_release_receipts": {
+    "1.4B": {
+      "revision": "b89c91f9b5f0768b34b80e708f3daff11aed0674",
+      "archive_sha256": "2f42a1cdcc300e1863d5863d658680b7babf694b991a8e9faf3e6d5ca8c79eb2",
+      "verification_receipt_sha256": "a49f3120f92330894870ff26fdd2d02670925073732a3e88e6a62896e3bfb05d",
+      "canonical_raw_member_manifest_digest": "81c4b8d60fc11a9898c5fea4881aaaec1fdf4d4897735041293d687f79a88a5e",
+      "member_count": 1507,
+      "batch_count": 1504,
+      "controller_sha256": "91d4919308bf9060ce0c44e4046e4851e7e59f65b9692c77045535f96534efd2"
+    },
+    "2.6B": {
+      "revision": "828bb3f60cc083dea183eb45d5b55506a784d606",
+      "archive_sha256": "c8ebe8d85f7f08ad1beb1791c7dbf7b5980e080bd5799849e78e93fd1891b6e7",
+      "verification_receipt_sha256": "0a155256c700f83ff3b1aae2cb06ebf5be40c8a6f934fd2880dde1326a2ce274",
+      "canonical_raw_member_manifest_digest": "db65a7590febdb636c6a68434694d43c5f0ec0eaa1fa262e42c7efe315e033c7",
+      "member_count": 3012,
+      "batch_count": 3008,
+      "controller_sha256": "91d4919308bf9060ce0c44e4046e4851e7e59f65b9692c77045535f96534efd2"
+    }
+  },
+  "2.6B_t1_only_generation_parse_valid_cross_tab": {
+    "t1_free_correct": {
+      "n": 2068,
+      "both_correct": 688,
+      "native_only_correct": 38,
+      "t1_only_correct": 103,
+      "neither_correct": 1239,
+      "native_full_correct": 726,
+      "t1_full_correct": 791
+    },
+    "t1_free_incorrect": {
+      "n": 2331,
+      "both_correct": 318,
+      "native_only_correct": 48,
+      "t1_only_correct": 65,
+      "neither_correct": 1900,
+      "native_full_correct": 366,
+      "t1_full_correct": 383
+    },
+    "total": {
+      "n": 4399,
+      "both_correct": 1006,
+      "native_only_correct": 86,
+      "t1_only_correct": 168,
+      "neither_correct": 3139,
+      "native_full_correct": 1092,
+      "t1_full_correct": 1174
+    }
+  },
+  "same_item_interaction": {
+    "n": 12032,
+    "definition": "[(2.6 generation T1−Native)−(2.6 full-candidate T1−Native)]−same contrast for 1.4",
+    "exact_sum_of_per_item_interactions": 2303,
+    "point_pp": 19.140625,
+    "paired_percentile_95_ci_pp": [
+      17.935505319148938,
+      20.378989361702125
+    ],
+    "resamples": 5000,
+    "seed": 42,
+    "counts_by_item_interaction": {
+      "-4": 0,
+      "-3": 4,
+      "-2": 69,
+      "-1": 1138,
+      "0": 7630,
+      "1": 2808,
+      "2": 367,
+      "3": 15,
+      "4": 1
+    }
+  },
+  "limits": "Generation parse validity and free correctness define post-output descriptive strata. The within-item protocol contrast does not identify mediation, model capacity effects, or generalization to other checkpoints."
+}
