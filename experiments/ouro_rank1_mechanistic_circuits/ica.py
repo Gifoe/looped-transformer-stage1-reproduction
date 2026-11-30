@@ -226,7 +226,7 @@ def fit(args):
     dest=args.output/"ica/bases"/args.space
     root=args.output/"ica"
     train_receipt=read(root/"TRAIN_ACTIVATIONS.json")
-    device=torch.device("cuda")
+    device=torch.device(getattr(args,"device","cuda"))
     start=time.perf_counter()
     torch.set_float32_matmul_precision("high")
     train,half=load_all(root,"train",device,args.space=="unit")
@@ -255,10 +255,19 @@ def fit(args):
         "dims":args.dim,"unique_input_positions":train_receipt["unique_input_positions"],
         "observations":len(x),"native_loop_sites":SITES,"iterations":args.max_iter,
         "doc_fold_iterations":args.fold_iter,"float32_matmul_precision":"high","covariance_accumulation":"float64",
-        "symmetric_decorrelation":"SVD polar factor"})
+        "symmetric_decorrelation":"SVD polar factor","device":device.type})
 
 
 def repair_full(args):
+    import fcntl
+    base=args.output/"ica/bases"
+    base.mkdir(parents=True,exist_ok=True)
+    with (base/"POLAR_RECOVERY.lock").open("w") as stream:
+        fcntl.flock(stream,fcntl.LOCK_EX)
+        return repair_locked(args)
+
+
+def repair_locked(args):
     from types import SimpleNamespace
     original=args.output/"ica/bases/raw"
     diagnostic="ICA_2048_DIAGNOSTICS.json"
@@ -284,7 +293,8 @@ def repair_full(args):
     save(summary,{"status":"valid_projection" if value<=1e-3 else "projection_failed",
                   "previous_max_relative_mse":largest_error(archive/diagnostic),
                   "recovered_max_relative_mse":value,
-                  "iteration_budget":96,"changes":"only symmetric decorrelation numerical method"})
+                  "iteration_budget":96,"device":getattr(args,"device","cuda"),
+                  "changes":"SVD symmetric decorrelation with the same input and objective"})
     if value>1e-3:
         raise ValueError("The full-dimensional ICA basis is still unfit for causal reconstruction")
     return True
@@ -299,6 +309,7 @@ if __name__=="__main__":
     p.add_argument("--batch",type=int,default=12)
     p.add_argument("--dim",type=int,action="append",choices=DIMENSIONS)
     p.add_argument("--space",choices=("raw","unit"),default="raw")
+    p.add_argument("--device",choices=("cuda","cpu"),default="cuda")
     p.add_argument("--max-iter",type=int,default=96)
     p.add_argument("--fold-iter",type=int,default=48)
     args=p.parse_args()

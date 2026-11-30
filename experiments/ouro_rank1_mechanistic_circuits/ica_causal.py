@@ -147,7 +147,11 @@ def mapping(suffix,states,coords,model,selection,m,groups,layer):
 
 @torch.inference_mode()
 def run(args):
-    if args.phase=="discover" and repair_full(args):
+    if args.phase=="discover":
+        repair_full(args)
+    fix=args.output/"ica/bases/raw/FULL_DIMENSION_NUMERICAL_RECOVERY.json"
+    release=args.output/"releases/ica_basis_polar/RELEASE.json"
+    if args.phase=="discover" and fix.exists() and not release.exists():
         from summaries import ica_basis, ready
         from types import SimpleNamespace
         dest=args.output/"releases"/"ica_basis_polar"

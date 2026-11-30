@@ -541,9 +541,11 @@ def direction_report(args):
     lock=read(root/"PROTOCOL_LOCK.json")
     cohort=read(args.results/"FULL_COHORTS.json")
     milestone=args.phase.startswith("selectivity_arc_c_k")
-    tasks=["arc_c"] if milestone else lock["tasks"]
+    arc_grid=args.phase=="selectivity_arc_full"
+    tasks=["arc_c"] if milestone or arc_grid else lock["tasks"]
     depths=[int(args.phase[-1])] if milestone else lock["depth"]
-    rows, contrasts=[], []
+    rows, contrasts, causal_gaps, local_forecasts = [], [], [], []
+    forecast_lock=read(args.results/"selectivity_discovery"/"DIRECTION_PREDICTION_LOCK.json")
     for task in tasks:
         for depth in depths:
             directory=root/task/f"k{depth}"
@@ -573,13 +575,40 @@ def direction_report(args):
                 d,lo,hi=interval(timed,[r["tokens"] for r in best] if task=="wiki103" else None)
                 contrasts.append({"task":task,"K":depth,"control_family":comparator,"axes":len(vals),
                               "n":len(timed),"delta":d,"lo":lo,"hi":hi})
+                best_effect=np.asarray([r["causal_component_effect"] for r in best])
+                control_effect=np.asarray([[r["causal_component_effect"] for r in v] for v in vals]).mean(0)
+                z,a,b=interval(best_effect-control_effect,[r["tokens"] for r in best] if task=="wiki103" else None)
+                causal_gaps.append({"task":task,"K":depth,"control_family":comparator,"axis_gap":d,
+                                    "restoration_differential":z,"lo":a,"hi":b,
+                                    "fraction_of_axis_gap":z/d if lo*hi>0. else None})
+            if milestone or arc_grid:
+                from scipy.stats import spearmanr
+                native=all_arms["native"]
+                x,y=[],[]
+                for name,events in all_arms.items():
+                    if name=="native":
+                        continue
+                    for ref,row in zip(native,events,strict=True):
+                        x.append([ref["margin"],row["actual_relative_dose"],row["angle_deg"],
+                                  row["native_gradient_dot"],row["circuit_gradient_dot"]])
+                        y.append(row["margin"]-ref["margin"])
+                x,y=np.asarray(x),np.asarray(y)
+                for name,predictor in forecast_lock["models"][task].items():
+                    fitting=x[:,predictor["columns"]]
+                    p=((fitting-predictor["center"])/predictor["scale"])@predictor["coef"]+predictor["bias"]
+                    local_forecasts.append({"scope":"holdout_items_in_discovery_depth" if depth in forecast_lock["depth"]
+                              else "holdout_items_and_depth", "task":task,"K":depth,
+                              "predictor":name,"spearman":float(spearmanr(p,y).statistic),
+                              "mae":float(np.abs(p-y).mean()),"sign_match":float((np.sign(y)==np.sign(p)).mean())})
     csvfile(args.dest/"DIRECTION_EFFECTS.csv",rows)
     csvfile(args.dest/"BEST_VS_RANDOM_FAMILIES.csv",contrasts)
-    if not milestone:
+    csvfile(args.dest/"CIRCUIT_RESTORATION_DIRECTION_GAP.csv",causal_gaps)
+    if not milestone and not arc_grid:
         forecasts=read(root/"DIRECTION_PREDICTION_RESULTS.json")
         csvfile(args.dest/"PREDICTION_RESULTS.csv",forecasts)
-    emit(args.dest/"DIRECTION_PREDICTION_LOCK.json",read(
-        args.results/"selectivity_discovery"/"DIRECTION_PREDICTION_LOCK.json"))
+    else:
+        csvfile(args.dest/"PREDICTION_RESULTS.csv",local_forecasts)
+    emit(args.dest/"DIRECTION_PREDICTION_LOCK.json",forecast_lock)
     emit(args.dest/"PROTOCOL_LOCK.json",lock)
     make_bundle(args.dest,root,[lambda p:(p.name.startswith("batch_") or p.name=="RANK_COMPARISON.json")
         and p.relative_to(root).parts[:2] in {(t,f"k{k}") for t in tasks for k in depths}])
@@ -606,7 +635,16 @@ def direction_report(args):
             lines.append(f"| {name} | {r['delta']:+.5f} | {r['gold_delta']:+.5f} | "
                          f"{r['distractor_logsumexp_delta']:+.5f} | {r['output_effective_rank']:.3f} | {r['response_norm']:.4f} |")
         lines+=["","历史 Rank-1 的读写可同时翻号而保持原算子，独立换写后符号会影响结果。"
-                "后续分别复核所有训练轴的原符号与反号。"]
+                "后续分别复核所有训练轴的原符号与反号。",""]
+        clearance=causal_gaps[0]
+        lines += [f"把同一组冻结原生组件恢复为 Native，Best 相对四个等剂量随机轴的额外 "
+                  f"margin 优势减少 {clearance['restoration_differential']:.5f}"
+                  f"（配对 95% CI {clearance['lo']:.5f} 至 {clearance['hi']:.5f}）。",
+                  "这是在各写轴上进行实际恢复得到的差中差。"]
+        ranks={p["predictor"]:p for p in local_forecasts}
+        lines += [f"同一深度的留出题上，全原生梯度的 Spearman 为 {ranks['gradient']['spearman']:.4f}，"
+                  f"加入组件代理的模型为 {ranks['component_augmented']['spearman']:.4f}。"
+                  "这两个深度用于发现阶段拟合，未知深度的结果单列。"]
         plot=plt.subplots(1,2,figsize=(7.8,2.85),layout="constrained")
         fig,axs=plot
         order=("best","pareto_axis","late_curriculum","fisher_positive","fisher_negative","best_opposite")
@@ -627,6 +665,32 @@ def direction_report(args):
         fig.savefig(args.dest/"functional_selectivity.pdf")
         fig.savefig(args.dest/"functional_selectivity.png",dpi=300)
         plt.close(fig)
+    if arc_grid:
+        lines+=["","ARC-C 的每个深度都含全部 1,044 道确认题。K6 和 K8 同时属于未拟合的深度。","",
+               "| K | Best | Pareto 写轴 | Fisher 反向 | 全原生梯度 Spearman | 组件代理 Spearman |",
+               "|---:|---:|---:|---:|---:|---:|"]
+        fig,axes=plt.subplots(1,2,figsize=(8,2.9),layout="constrained")
+        for i,(arm,label) in enumerate((("best","Best"),("pareto_axis","Pareto axis"),("fisher_negative","Fisher −"))):
+            use=[next(r for r in rows if r["K"]==k and r["arm"]==arm) for k in depths]
+            axes[0].plot(depths,[r["delta"] for r in use],marker="o",lw=1.5,label=label,color=PALETTE[i])
+            axes[0].fill_between(depths,[r["lo"] for r in use],[r["hi"] for r in use],alpha=.12,color=PALETTE[i])
+        for i,(name,label) in enumerate((("gradient","Native gradient"),("combined_baseline","Combined baseline"),
+                                         ("component_augmented","Component-augmented"))):
+            use=[next(r for r in local_forecasts if r["K"]==k and r["predictor"]==name) for k in depths]
+            axes[1].plot(depths,[r["spearman"] for r in use],marker="o",lw=1.4,label=label,color=PALETTE[i])
+        for ax,ylabel in zip(axes,("ARC-C mean margin change","Spearman on held-out items"),strict=True):
+            ax.axvline(5,color=".8",ls="--",lw=.8)
+            ax.set(xlabel="Native loop depth",ylabel=ylabel,xticks=depths)
+            ax.legend(frameon=False,fontsize=7)
+        axes[0].axhline(0,color=".65",lw=.7)
+        fig.savefig(args.dest/"selectivity_across_depths.pdf")
+        fig.savefig(args.dest/"selectivity_across_depths.png",dpi=300)
+        plt.close(fig)
+        for k in depths:
+            d={r["arm"]:r["delta"] for r in rows if r["K"]==k}
+            p={r["predictor"]:r["spearman"] for r in local_forecasts if r["K"]==k}
+            lines.append(f"| {k} | {d['best']:+.5f} | {d['pareto_axis']:+.5f} | "
+                         f"{d['fisher_negative']:+.5f} | {p['gradient']:.4f} | {p['component_augmented']:.4f} |")
     (args.dest/"LEARNED_VS_RANDOM_DIRECTION.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
 
 
@@ -770,13 +834,61 @@ def polarity_report(args):
         "确认集没有用于挑选胜出的符号。\n",encoding="utf-8")
 
 
+def cross_protocol_report(args):
+    root=args.results/"m5_protocol"
+    result=[]
+    for folder in sorted(root.iterdir()):
+        if not folder.is_dir():
+            continue
+        receipt=read(folder/"LOCK.json")
+        batches=[read(x) for x in sorted(folder.glob("batch_*.json"))]
+        row_ids=[i for x in batches for i in x["ids"]]
+        if len(row_ids)!=12032 or len(set(row_ids))!=12032:
+            raise ValueError("Reported MMLU-Pro coverage is not complete")
+        for protocol in ("full_candidate","letter","generation"):
+            panels={k:[row for b in batches for row in b["arms"][k][protocol]]
+                    for k in ("native","controlled")}
+            for items in panels.values():
+                if [r["id"] for r in items]!=row_ids:
+                    raise ValueError("Behavior protocols do not cover the same official IDs")
+            native,edited=panels["native"],panels["controlled"]
+            if protocol=="full_candidate":
+                a=np.asarray([r["pred"]==r["gold"] for r in native],dtype=float)
+                b=np.asarray([r["pred"]==r["gold"] for r in edited],dtype=float)
+                misc={}
+            else:
+                a=np.asarray([r["correct"] for r in native],dtype=float)
+                b=np.asarray([r["correct"] for r in edited],dtype=float)
+                fields=("valid_letter_mass","eos_mass","greedy_is_candidate_letter","greedy_is_eos")
+                misc={f"{key}_{f}":float(np.mean([x[f] for x in panel]))
+                      for key,panel in panels.items() for f in fields} if protocol=="letter" else {
+                          f"{key}_parseable":float(np.mean([r["prediction"] is not None for r in panel]))
+                          for key,panel in panels.items()}
+            d,l,u=interval(b-a)
+            result.append({"model":folder.name,"controller":receipt["rank1"],"K":receipt["K"],
+                       "protocol":protocol,"n":len(a),"native":float(a.mean()),"rank1":float(b.mean()),
+                       "delta_pp":100*d,"lo_pp":100*l,"hi_pp":100*u,
+                       "rescued":int((b>a).sum()),"damaged":int((b<a).sum()),**misc})
+    csvfile(args.dest/"MMLUPRO_SAME_ITEM_PROTOCOLS.csv",result)
+    make_bundle(args.dest,root,[lambda f:f.name.startswith("batch_") or f.name in ("LOCK.json","GPU_RUN.json")])
+    lines=["# 相同 MMLU-Pro 题的评分与真实生成","",
+           "完整候选文本、首 token 字母评分、自由生成在相同官方题号上比较。"
+           "首 token 保留合法字母总概率和 EOS 概率，生成报告解析率。"
+           "同一生成步数上限适用于所有方法。","",
+           "| 模型 | 协议 | Native | Rank‑1 | 配对差 pp |","|---|---|---:|---:|---:|"]
+    for r in result:
+        lines.append(f"| {r['model']} | {r['protocol']} | {100*r['native']:.2f}% | {100*r['rank1']:.2f}% | "
+                     f"{r['delta_pp']:+.2f} [{r['lo_pp']:+.2f}, {r['hi_pp']:+.2f}] |")
+    (args.dest/"HUGINN_FAILURE_MECHANISM.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+
+
 if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("phase",choices=("m1_core","m1_geometry","m1_full_core","m1_full_all","m2",
                                     "m3_components","m3_full_core","m3_full_all","m3_routing","m4_state",
                                     "m1_generation","m5_geometry","m3_semantic","selectivity","ica_basis","ica_causal",
                                     "ica_alignment","ica_basis_polar","selectivity_arc_c_k2","selectivity_arc_c_k4",
-                                    "selectivity_polarity"))
+                                    "selectivity_polarity","m5_protocol","selectivity_arc_full"))
     ap.add_argument("--results",type=Path,required=True)
     args=ap.parse_args()
     args.dest=args.results/"releases"/args.phase
@@ -797,7 +909,7 @@ if __name__=="__main__":
         cross_geometry(args)
     elif args.phase=="m3_semantic":
         m3_semantic(args)
-    elif args.phase in ("selectivity","selectivity_arc_c_k2","selectivity_arc_c_k4"):
+    elif args.phase in ("selectivity","selectivity_arc_c_k2","selectivity_arc_c_k4","selectivity_arc_full"):
         direction_report(args)
     elif args.phase in ("ica_basis","ica_basis_polar"):
         ica_basis(args)
@@ -805,6 +917,8 @@ if __name__=="__main__":
         ica_causal_report(args)
     elif args.phase=="ica_alignment":
         ica_alignment(args)
-    else:
+    elif args.phase=="selectivity_polarity":
         polarity_report(args)
+    else:
+        cross_protocol_report(args)
     ready(args)

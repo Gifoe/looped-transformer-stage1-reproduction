@@ -60,3 +60,15 @@ done
 "$python" -u code/cross_ica.py --phase report --output results
 "$python" -u code/summaries.py ica_alignment --results results
 echo FOLLOWUP_ICA_COMPLETE
+while IFS=$'\t' read -r key model revision runtime; do
+    weight=
+    case "$key" in
+        ouro-1.4b-thinking|ouro-2.6b-thinking) weight="$t1" ;;
+        huginn-0125) weight="$huginn" ;;
+    esac
+    if [ -n "$weight" ]; then
+        PYTHONPATH="${runtime:+$runtime:}$previous/code:$v6" +          "$python" -u code/cross_protocol.py --key "$key" --model "$model" --revision "$revision" +            --v6 "$v6" --previous "$previous" --controller "$weight" --output results
+    fi
+done < "$previous/data/e8/STARTABLE_SNAPSHOTS.tsv"
+"$python" -u code/summaries.py m5_protocol --results results
+echo FOLLOWUP_MMLUPRO_COMPLETE
