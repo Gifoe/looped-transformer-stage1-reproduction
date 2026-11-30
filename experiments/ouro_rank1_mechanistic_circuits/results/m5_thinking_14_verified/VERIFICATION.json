@@ -1,0 +1,250 @@
+{
+  "scope": {
+    "phase_status": "complete for this 1.4B Thinking MMLU-Pro assay only",
+    "model": "Ouro‑1.4B Thinking",
+    "control": "historical T1 Rank-1 transfer",
+    "native_loops": 4,
+    "request_batch": 8,
+    "contains_standard_mmlu": false,
+    "serves_as_final_m5_release": false,
+    "analysis": "fixed archived population, shared same-item 5,000-draw percentile bootstrap seed 42, two-sided exact McNemar on discordances; individual intervals and p-values are unadjusted",
+    "limits": "MMLU-Pro model/protocol-specific; protocol contrast compares complete scoring/decoding views; no causal generalization to other backbones."
+  },
+  "provenance": {
+    "input_sha256": "c82f9488f84e656c3f2d9ba4bccb0f37c1bdfa2d85fd444c39485ad16bdac468",
+    "controller_sha256": "91d4919308bf9060ce0c44e4046e4851e7e59f65b9692c77045535f96534efd2",
+    "ordered_ids_sha256": "afdd69ce7498c6bf77f36d6c476f2bbb1ddcdc5e245785500dcafcc9bd6a1654",
+    "snapshot_revision": "3aaa2224253a92ca45cf2e3d427c360e1ef9c93d",
+    "snapshot_asset_manifest_sha256": "7a5440b98ea22ae5574e447c66168434425b71229699e2870d8d8807ed0ffc1d",
+    "snapshot_assets": {
+      "config.json": "44e42ec2ed97f49f20f87985688b6e1be9dd61bbfe9f8a349daac192126e2c55",
+      "configuration_ouro.py": "950443e32929047aa08d02abad2e1888bc1914b3db988d3d675f70787f65dafb",
+      "merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+      "model.safetensors": "6730581fd366f6d1689728c61637520228385cdfc17c0b24f19aa840b00565fb",
+      "modeling_ouro.py": "cb8c980b016ae8ae35b6c1193633b9b4496e89993e3a0e8c7853324f01904b30",
+      "special_tokens_map.json": "688ac94df221b18a4d2d4579dfa3c4f0fd5ca3e394da46cd0a317fb5d57d4685",
+      "tokenizer.json": "fcb808fe5e7642f5299be28aea07fc7f6d4f4364c3ac5e408e15a772cbc8fa8d",
+      "tokenizer_config.json": "e41eafc6bf7269d6f90f2531124949073a57965f5f0765238a744c1c528e2448",
+      "vocab.json": "7b9de3f47796abf8d00ab96be299fea0dc9afdf1827f34e7e0b9fb44593efe5c"
+    },
+    "lock_sha256": "6c525a91f2a1d5b1f23c0e67c101ef6de81f082f8f138823107c2a26f560e4aa",
+    "packing_sha256": "4473dbbef816ddb3e897aa42b3c7f956d38298cbb50183141a7205921341389b",
+    "gpu_run_sha256": "0b6d2fad7dd05edfa05946986814f7c74a437c9ae6b87cd67222abe4588b177b",
+    "raw_file_sha256_manifest_digest": "81c4b8d60fc11a9898c5fea4881aaaec1fdf4d4897735041293d687f79a88a5e",
+    "raw_files": 1507,
+    "coverage": 12032,
+    "row_records_validated": 72192
+  },
+  "host_pair": {
+    "primary_audit_file_sha256": "e5de8fda35d6e9abaa75e82da3a186c6f5d3a1a52ac0958cda2edf30a5294528",
+    "secondary_audit_file_sha256": "d3fe4a25df2a752567811ffb30684e887c6bb64e9b52d014a01496e20e57213b",
+    "producer_secondary_modules_sha256": {
+      "cross_protocol.py": "97b5a11e573bc5267180aad49b487b2b47be076728ff5b09a1fbdaa62957ff11",
+      "circuits.py": "0457b68443ec2524cc646f756dd7c9491263f357261394c0f0022abca7b7ad88",
+      "cross_geometry.py": "c4bad1a9b34ed2d9377754fc8689887295c0faf6ace92f58f21032777b14b621",
+      "previous/e7_eval.py": "e58775f506d133a5fd27aedf7fcd13dd683280a59aca9ff436f36f10e258f9f3",
+      "previous/e7_backend.py": "b09e174c4af7a7b3ab807f2ed107dee256ccb77a81415262952aab0adfde9859",
+      "previous/e8_backend.py": "dcd4ed20395535bcf4d41e6e85952ab3b67a39ebf11e9fae8e9ea2dc0e875e49",
+      "previous/e1_atlas.py": "1cbe6d29b07fc607d0598cd93eeda22a2d5426e200a31712cc8f326bd51fab34",
+      "previous/temporal.py": "7d3f5a8d40d5453103ed82db3bbf7492bee967c75d9f37b16a4b605abbb983e0"
+    },
+    "mirror_primary_modules_sha256": {
+      "cross_protocol.py": "97b5a11e573bc5267180aad49b487b2b47be076728ff5b09a1fbdaa62957ff11",
+      "circuits.py": "83e22e24880d61fb01f691268e8edf3e6a7ee888ae450785a5553bc7ccc0395a",
+      "cross_geometry.py": "c4bad1a9b34ed2d9377754fc8689887295c0faf6ace92f58f21032777b14b621",
+      "previous/e7_eval.py": "e58775f506d133a5fd27aedf7fcd13dd683280a59aca9ff436f36f10e258f9f3",
+      "previous/e7_backend.py": "b09e174c4af7a7b3ab807f2ed107dee256ccb77a81415262952aab0adfde9859",
+      "previous/e8_backend.py": "dcd4ed20395535bcf4d41e6e85952ab3b67a39ebf11e9fae8e9ea2dc0e875e49",
+      "previous/e1_atlas.py": "1cbe6d29b07fc607d0598cd93eeda22a2d5426e200a31712cc8f326bd51fab34",
+      "previous/temporal.py": "7d3f5a8d40d5453103ed82db3bbf7492bee967c75d9f37b16a4b605abbb983e0"
+    },
+    "circuits.py_structural_differences": {
+      "changed": [
+        "parser"
+      ],
+      "primary_only": [
+        "M1_FULL_EXCLUDED"
+      ],
+      "secondary_only": [],
+      "seed_ast_equal": true
+    },
+    "circuits_scoring_functions_sha256": {
+      "read": "025f79755a7d8f50206a7b224c27d3573c5be4db032f3d2e3d90e8e98b4dd8fc",
+      "save": "6924a081a9cff72226b03ed1868fe68c01da93fc0f8c41f4b99600b43b139bc2",
+      "standard_task": "ca9e46d6ffd9a77ef3353ef5f5c3bb21c6840185fadfca42b1b830bb784e92f0",
+      "packed": "6c164a8d06d5578d5a3f82950f4239379eb633e1a8f5991b44dbee177b38f44d",
+      "by_item": "d05ae9e6597fb700d82828d848739113cc21f8e5874f862d3e55ed992c6fa140",
+      "objective": "dcbe70a18dadd5752ebdb4e796c0cb7f16b3195423fe0b712206885edf2c4594",
+      "margins": "9395fb88db463bf774f857c70b1221f3a3515d5773e42eb9f137274117109b76",
+      "describe": "ad3d17e10552c9fe6535c847aa14012431736bbf832b46572fd65e1d2315e452"
+    },
+    "primary_observed_utc": "2026-11-30T20:04:41.948819+00:00",
+    "secondary_observed_utc": "2026-11-30T20:04:41.108704+00:00",
+    "exact_output_bytes_equal_to_exported_manifest_on_both": true,
+    "transfer": {
+      "manifest_sha256": "bc20a27599115897007373757b47cdd69af00bda41f4ede56e0043dd95121d47",
+      "mirrored_at": "2026-12-01T03:57:51+08:00",
+      "verified_log_sha256": "21dbe18e9479b1e34538011c141232feb7237e3d21a38c9391a81a8bf543ddec",
+      "verified_count": 1507
+    }
+  },
+  "runtime": {
+    "producer_scoring_loop": {
+      "seconds": 7226.643088957295,
+      "n": 12032,
+      "K": 4,
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "batch_size": 8
+    },
+    "producer_launch_utc": "2026-11-30T17:56:16+00:00",
+    "raw_first_batch_mtime_utc": "2026-11-30T17:56:24.206631+00:00",
+    "raw_last_batch_mtime_utc": "2026-11-30T19:56:47.516867+00:00",
+    "generation_measurements": {
+      "native": {
+        "seconds": 1214.1134794913232,
+        "peak_device_bytes": 13638656000,
+        "core_calls": 12032,
+        "dose_audit_device_seconds": 0.0
+      },
+      "controlled": {
+        "seconds": 1221.8275665258989,
+        "peak_device_bytes": 13896759808,
+        "core_calls": 12032,
+        "dose_audit_device_seconds": 2.029151643738154
+      }
+    },
+    "producer_log_assay_segment_sha256": "5bf4f2377b67f255d3087e946f8b6a6cc1803c1eb5e8e55ed92ba6b9e90af72d",
+    "scoped_log_lines": 26,
+    "scoped_failures": [],
+    "older_unrelated_gpu1_log_traceback_and_oom_lines": [
+      13,
+      91
+    ]
+  },
+  "metrics": {
+    "full_candidate": {
+      "n": 12032,
+      "native_correct": 2413,
+      "t1_correct": 2976,
+      "native_accuracy": 0.20054853723404256,
+      "t1_accuracy": 0.2473404255319149,
+      "stable_correct": 1985,
+      "rescued": 991,
+      "damaged": 428,
+      "stable_wrong": 8628,
+      "mcnemar_exact_two_sided_p": 1.1041137854543273e-51,
+      "net_correct_equivalent": 563,
+      "delta_pp": 4.679188829787234,
+      "paired_percentile_95_ci_pp": [
+        4.064162234042553,
+        5.285904255319148
+      ]
+    },
+    "letter": {
+      "n": 12032,
+      "native_correct": 5051,
+      "t1_correct": 4936,
+      "native_accuracy": 0.4197972074468085,
+      "t1_accuracy": 0.41023936170212766,
+      "stable_correct": 4211,
+      "rescued": 725,
+      "damaged": 840,
+      "stable_wrong": 6256,
+      "mcnemar_exact_two_sided_p": 0.003941379973463429,
+      "behavior": {
+        "native": {
+          "valid_letter_mass": 0.8153242040586539,
+          "eos_mass": 0.0006863346076906118,
+          "greedy_is_candidate_letter": 0.9488031914893617,
+          "greedy_is_eos": 0.0,
+          "unrestricted_greedy_candidate_letter_count": 11416,
+          "unrestricted_greedy_eos_count": 0
+        },
+        "controlled": {
+          "valid_letter_mass": 0.90264771496778,
+          "eos_mass": 0.000253347215812012,
+          "greedy_is_candidate_letter": 0.9966755319148937,
+          "greedy_is_eos": 0.0,
+          "unrestricted_greedy_candidate_letter_count": 11992,
+          "unrestricted_greedy_eos_count": 0
+        }
+      },
+      "net_correct_equivalent": -115,
+      "delta_pp": -0.9557845744680851,
+      "paired_percentile_95_ci_pp": [
+        -1.5957446808510638,
+        -0.30751329787234044
+      ]
+    },
+    "generation": {
+      "n": 12032,
+      "native_correct": 4896,
+      "t1_correct": 4937,
+      "native_accuracy": 0.40691489361702127,
+      "t1_accuracy": 0.4103224734042553,
+      "stable_correct": 4167,
+      "rescued": 770,
+      "damaged": 729,
+      "stable_wrong": 6366,
+      "mcnemar_exact_two_sided_p": 0.30153660024138224,
+      "behavior": {
+        "native": {
+          "parser_valid": 11403,
+          "parser_valid_rate": 0.9477227393617021,
+          "strict_one_letter": 6,
+          "strict_one_letter_rate": 0.0004986702127659574,
+          "decode_hit_eos": 458,
+          "decode_hit_eos_rate": 0.038065159574468085,
+          "total_decode_tokens": 95181,
+          "mean_decode_tokens": 7.910654920212766,
+          "decode_at_eight_token_cap": 11574
+        },
+        "controlled": {
+          "parser_valid": 12024,
+          "parser_valid_rate": 0.9993351063829787,
+          "strict_one_letter": 4,
+          "strict_one_letter_rate": 0.0003324468085106383,
+          "decode_hit_eos": 72,
+          "decode_hit_eos_rate": 0.005984042553191489,
+          "total_decode_tokens": 96048,
+          "mean_decode_tokens": 7.982712765957447,
+          "decode_at_eight_token_cap": 11960
+        }
+      },
+      "net_correct_equivalent": 41,
+      "delta_pp": 0.3407579787234043,
+      "paired_percentile_95_ci_pp": [
+        -0.26595744680851063,
+        0.9807180851063829
+      ]
+    },
+    "generation_minus_full_candidate": {
+      "n": 12032,
+      "contrast": "(T1-Native) generation minus (T1-Native) full candidate, same question",
+      "net_correct_equivalent": -522,
+      "delta_pp": -4.33843085106383,
+      "paired_percentile_95_ci_pp": [
+        -5.194481382978723,
+        -3.448927859042557
+      ],
+      "counts_by_question_difference": {
+        "-2": 65,
+        "-1": 1500,
+        "0": 9393,
+        "1": 1040,
+        "2": 34
+      }
+    },
+    "full_candidate_minus_generation": {
+      "orientation": "(T1−Native) full candidate minus (T1−Native) generation on the identical question",
+      "n": 12032,
+      "net_correct_equivalent": 522,
+      "delta_pp": 4.33843085106383,
+      "paired_percentile_95_ci_pp": [
+        3.448927859042557,
+        5.194481382978723
+      ]
+    }
+  },
+  "auditor_sha256": "d50224e3f647fef42702718716f262d1b82304605aedb526084f62aed06b6044"
+}
