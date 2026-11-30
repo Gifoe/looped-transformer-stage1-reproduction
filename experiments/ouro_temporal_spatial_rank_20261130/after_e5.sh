@@ -38,6 +38,7 @@ v6_args=(--v6-refits "$v6_refits" --arm IA3_All_NLLReg_147K_Seed42Refit --arm RM
          --arm RMSNorm_Final_2048_Seed42Refit --arm VeRA_AllQV_2432_Seed42Refit)
 "$python" -u code/e7_eval.py "${eval_args[@]}" "${v6_args[@]}" --official-only
 "$python" -u code/e7_report.py "${report_args[@]}" --control-fits "$control_fits" --peft-fits "$peft_fits" --v6-refits "$v6_refits" --official-only
+export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
 "$python" -u code/e7_eval.py "${eval_args[@]}"
 "$python" -u code/e7_eval.py "${eval_args[@]}" "${spatial_args[@]}"
 "$python" -u code/e7_eval.py "${eval_args[@]}" "${peft_args[@]}"
