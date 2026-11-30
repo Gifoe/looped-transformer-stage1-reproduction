@@ -11,6 +11,8 @@ The first round follows E1 → E2 → E3 → E4 → E6 → candidate and predict
 - Dynamical Transport documented rotation and a retained task-useful orthogonal component for some single-pulse controls. Minimal Functional Feedback documented prediction-token masks and the last-loop injection benefit. Neither establishes same-input full-vocabulary temporal rank, task–Fisher complementarity under matched dose, or causal cancellation with an exact cached echo. Those are measured separately here.
 - Historical pseudo-label training selected the ARC `self_arc_hardpseudo.s26112681` checkpoint. The source recipe uses the first 860 accepted items of the frozen ARC teacher bank, 840 updates, a rotating MC teacher and confidence weights with floor 0.05. The V3 feature folds recover the 1,013 official-train IDs. Replaying the original formatter in upstream order produced byte-identical contents, documented in [HISTORICAL_ARC_POOL_RECOVERY.json](HISTORICAL_ARC_POOL_RECOVERY.json). Historical V4 rotates the ordered bank with mini-batches of eight, distinct from the V6 posterior cache for the first 860 unfiltered ARC rows. `prepare_teacher.py` uses the archived V4 scorer to reconstruct the exact recipe before any newly seeded training arm.
 
+Use the bundled `run_arc_archived.py` for the `--run-arc` and `--encoder` paths in the training commands. It contains the two source functions consumed by the fitters, `encode` and `pack`, from the historical runner used in this experiment. The complete source runner on the experiment host has SHA-256 `a88756386f7664baafe6b492b179f9d1f65dc21dde88a6ab5ae1c1816a2c54ac`.
+
 ## E1 execution
 
 ```bash
