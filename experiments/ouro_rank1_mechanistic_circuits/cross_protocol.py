@@ -1,5 +1,6 @@
 """Pair full content, first-token answer behavior, and free generation on MMLU-Pro."""
 import argparse
+import fcntl
 import hashlib
 from pathlib import Path
 import time
@@ -130,4 +131,9 @@ if __name__=="__main__":
     p.add_argument("--key",required=True,choices=BACKBONES)
     p.add_argument("--revision",required=True)
     p.add_argument("--batch",type=int,default=8)
-    execute(p.parse_args())
+    args=p.parse_args()
+    guard=args.output.parent/"multihost"/"m5_protocol_locks"/f"{args.key}.lock"
+    guard.parent.mkdir(parents=True,exist_ok=True)
+    with guard.open("w") as claim:
+        fcntl.flock(claim,fcntl.LOCK_EX)
+        execute(args)
