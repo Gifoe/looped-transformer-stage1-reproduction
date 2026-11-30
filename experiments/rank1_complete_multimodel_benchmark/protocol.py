@@ -31,7 +31,6 @@ BENCHMARKS={
     "piqa":("v6","piqa_validation",1838,"cloze","qa",0),
     "obqa":("v6","obqa_test",500,"cloze","qa",0),
     "csqa":("v6","csqa_validation",1221,"cloze","qa",0),
-    "mmlu":("v6","mmlu_test",14042,"mc","mc",0),
     "siqa":("v6","siqa_validation",1954,"cloze","qa",1),
     "boolq":("v6","boolq_validation",3270,"cloze","qa",1),
     "truthfulqa_mc1":("v6","truthfulqa_mc1_validation",816,"cloze","qa",1),

@@ -158,15 +158,6 @@
       "content_sha256": "14f42681798505a86ad583d56d8ff59204a5c10f562b7d4e6509c0b8e45d8aa9",
       "source_sha256": "5d39d737e79d3ac136c735ab3e183248febbfa4a49d0c8138ac8d9d5c9fd226a"
     },
-    "mmlu": {
-      "path": "mmlu_test.json",
-      "count": 14042,
-      "kind": "mc",
-      "mode": "mc",
-      "priority": 0,
-      "content_sha256": "2c1c14d73a181eaf18d991a143a148d11c2a67d321a1ce1f34dfecb999af35e7",
-      "source_sha256": "0cd8c0a961b6db4dcba62cc28479a1a3f71351e81024c6600a22c36b5dbd525f"
-    },
     "siqa": {
       "path": "siqa_validation.json",
       "count": 1954,
@@ -258,8 +249,8 @@
       "source_sha256": "f0b5d940c9f1121c4d3665d7e7357195a6f8ebb6e6c26518544e86da2a8a4554"
     }
   },
-  "model_task_cells": 152,
-  "questions_per_backbone": 65124,
+  "model_task_cells": 144,
+  "questions_per_backbone": 51082,
   "wiki": {
     "path": "wiki_full_validation.json",
     "sha256": "27f12690707e44ecd25dbab272f81020fc32939608ae746c227a49950eef5924",
@@ -270,15 +261,20 @@
   },
   "mechanistic_pending": [
     "m1_full_all",
-    "m3_full_all",
-    "m3_semantic",
-    "matched_response",
-    "ica_recovery",
     "m1_generation",
     "m5_geometry",
     "ica_alignment",
     "m5_protocol",
     "m6_verdict"
   ],
-  "stage_status": "queued_before_gpu_execution"
+  "stage_status": "queued_before_gpu_execution",
+  "scope_change": {
+    "excluded": [
+      "mmlu"
+    ],
+    "retained": [
+      "mmlu_pro"
+    ],
+    "date_beijing": "2026-12-01"
+  }
 }

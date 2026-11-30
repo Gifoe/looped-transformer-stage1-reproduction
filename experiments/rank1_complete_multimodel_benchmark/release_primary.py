@@ -21,7 +21,7 @@ def release_phase(output,model,priority,tasks):
         native=summary["Native"]
         label=MODELS[model][0]
         current=summary[label]
-        expected=BENCHMARKS["mmlu" if task=="mmlu_content" else task][2]
+        expected=BENCHMARKS[task][2]
         paired=report["paired"]
         if native["n"]!=expected or current["n"]!=expected or paired["n"]!=expected:
             raise ValueError(f"Incomplete official panel in the stage release: {task}")

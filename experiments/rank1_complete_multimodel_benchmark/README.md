@@ -1,14 +1,14 @@
 # 八骨干 Bounded Rank‑1 全量评测
 
-本分支登记 8 个骨干、19 个官方划分、每骨干 65,124 题的 Native 与 ZeroLabel 配对。MMLU 字母评分进入 Macro9，另存同样 14,042 题的完整候选文本评分。官方主指标沿用 V6，额外候选任务沿用 V6 Wave 3 的完整文本评分。生成沿用 E7 的同提示、同示例、同解码预算。SQuAD 单列 EM 与 F1，MMLU-Pro 单列准确率、严格正确率、输出可解析率、生成长度和 EOS 计数。
+本分支登记 8 个骨干、18 个官方划分、每骨干 51,082 题的 Native 与 ZeroLabel 配对。2026 年 12 月 1 日起，主表与深度曲线排除独立 MMLU 数据集。候选核心的 Macro8 使用保留的八项等权平均。额外候选任务沿用 V6 Wave 3 的完整文本评分。生成沿用 E7 的同提示、同示例、同解码预算。SQuAD 单列 EM 与 F1，保留的 MMLU-Pro 单列准确率、严格正确率、输出可解析率、生成长度和 EOS 计数。
 
 ## 按序接续
 
 `protocol.py` 只读审核官方题目、模型位置和原始权重。`queue_primary.py` 等候原 M1–M6 的阶段回执，包括 M6 的 `results/releases/m6/VERDICT.json`。其 `status` 为 `completed` 或 `closed_no_causal_support`，后者用于原机制方案已用确认数据结案且未触发优化的情形。当前队列只具备 P0–P2 主表评测，等待原实验闭合前不使用 GPU。P3 的三重复计时、深度曲线、保真以及 P4 的对照评测为后续独立工作。
 
-P0 先补两 Thinking 和 Huginn 的 Official9，再补其余骨干。P1 运行五项扩展候选任务。P2 运行五项全量真实生成。在同一模型上，全任务使用同一权重及干预站位。原始权重恢复后写入该模型独立的 `controllers/<model>/WEIGHT_LOCK.json`。原权重查无可恢复来源时，`refit.py` 读取正式恢复审计并遵循各自注册的配方，保存一份全新 checkpoint 供该行全部任务统一评测。两个新 Thinking 拟合使用 seed42 和原始 Best 的 860 个冻结训练 ID，输入结构中不保留人工答案。
+P0 先补两 Thinking 和 Huginn 的八项候选核心，再补其余骨干。P1 运行五项扩展候选任务。P2 运行五项全量真实生成。在同一模型上，全任务使用同一权重及干预站位。原始权重恢复后写入该模型独立的 `controllers/<model>/WEIGHT_LOCK.json`。原权重查无可恢复来源时，`refit.py` 读取正式恢复审计并遵循各自注册的配方，保存一份全新 checkpoint 供该行全部任务统一评测。两个新 Thinking 拟合使用 seed42 和原始 Best 的 860 个冻结训练 ID，输入结构中不保留人工答案。
 
-Ouro‑1.4B Base 的 E7 七项档案已通过逐题 ID、提示输入哈希、模型 revision、模型配置、评测类型、深度及权重摘要核对，合计 31,737 道配对题。MMLU 的内容评分为新增测量。Huginn 历史 MMLU/MMLU-Pro 原始确认使用独立的 Stage2 物理批次、Raven 解码及历史解析器，复用判定同时检查这些行为，覆盖和权重一致只满足部分条件。
+Ouro‑1.4B Base 的 E7 档案中，保留的六项共计 17,695 道配对题，已通过逐题 ID、提示输入哈希、模型 revision、模型配置、评测类型、深度及权重摘要核对。Huginn 历史 MMLU-Pro 确认使用 Raven 解码及历史解析器，复用判定同时检查这些行为。
 
 ## 固定任务与部署
 

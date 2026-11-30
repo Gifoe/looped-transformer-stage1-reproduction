@@ -21,17 +21,12 @@ class Backend(CrossBackend):
             raise ValueError(f"Unsupported native depth for {self.name}: {depth}")
 
 
-def rows_task(task):
-    return "mmlu" if task=="mmlu_content" else task
-
-
 def population(inp,task):
-    src=inp["benchmarks"][rows_task(task)]
+    src=inp["benchmarks"][task]
     rows=read(Path(src["path"]))
     if len(rows)!=src["count"] or rows_digest(rows)!=src["content_sha256"]:
         raise ValueError(f"Benchmark population changed: {task}")
-    kind,mode=("cloze","qa") if task=="mmlu_content" else (src["kind"],src["mode"])
-    return src,rows,kind,mode
+    return src,rows,src["kind"],src["mode"]
 
 
 def weight_for(args,entry):
@@ -141,6 +136,8 @@ def run(args):
     v6.V6_ROOT=args.v6
     wave3.WEIGHTS_DIR=args.v6/"weights"
     inp=read(args.inventory)
+    if set(inp["benchmarks"])!=set(BENCHMARKS):
+        raise ValueError("Regenerate the inventory for the active benchmark scope")
     entry=inp["models"][args.model]
     path,provenance=weight_for(args,entry)
     snapshot=Path(entry["snapshot"])
@@ -161,8 +158,6 @@ def run(args):
         backend=Backend(args.model,snapshot,entry["revision"],depth)
     roster=(Arm(NATIVE),controller(args,backend,path,entry,depth))
     tasks=args.task or [t for t,m in inp["benchmarks"].items() if m["priority"]==args.priority]
-    if "mmlu" in tasks and "mmlu_content" not in tasks:
-        tasks=tasks+["mmlu_content"]
     for task in tasks:
         src,pop,kind,mode=population(inp,task)
         out=args.output/"primary"/args.model/f"k{depth}"/task
@@ -171,7 +166,7 @@ def run(args):
                   "model":args.model,"checkpoint_source":provenance["source"],"deployment":entry["injection"],
                   "scorer_sha256":digest(args.temporal/"code/e7_eval.py"),"v6_sha256":digest(args.v6/"v6_core.py"),
                   "generation_sha256":digest(args.v6/"v6_wave3_generation_and_12bench.py")}
-        size=(16 if args.model==HUGINN else 48) if kind=="mc" else 16 if kind=="generate" or args.model!=BASE else 48
+        size=48 if args.model==BASE and kind!="generate" else 16
         lock=out/"LOCK.json"
         binding={**identity,"batch_size":size}
         if lock.is_file() and read(lock)!=binding:
@@ -220,6 +215,6 @@ if __name__=="__main__":
         parser.add_argument(f"--{name}",type=Path,required=True)
     parser.add_argument("--model",choices=MODELS,required=True)
     parser.add_argument("--priority",type=int,choices=(0,1,2),default=0)
-    parser.add_argument("--task",action="append",choices=(*BENCHMARKS,"mmlu_content"))
+    parser.add_argument("--task",action="append",choices=BENCHMARKS)
     parser.add_argument("--depth",type=int)
     run(parser.parse_args())

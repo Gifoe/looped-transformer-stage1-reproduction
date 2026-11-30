@@ -15,8 +15,7 @@ PRIORITY_MODELS=("ouro-1.4b-thinking","ouro-2.6b-thinking",HUGINN,BASE,"ouro-2.6
 
 
 def tasks_for(priority):
-    tasks=[name for name,t in BENCHMARKS.items() if t[-1]==priority]
-    return tasks+["mmlu_content"] if "mmlu" in tasks else tasks
+    return [name for name,t in BENCHMARKS.items() if t[-1]==priority]
 
 
 def gpu_available():
