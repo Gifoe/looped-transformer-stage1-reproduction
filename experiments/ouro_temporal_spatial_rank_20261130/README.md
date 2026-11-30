@@ -13,6 +13,25 @@ The first round follows E1 → E2 → E3 → E4 → E6 → candidate and predict
 
 Use the bundled `run_arc_archived.py` for the `--run-arc` and `--encoder` paths in the training commands. It contains the two source functions consumed by the fitters, `encode` and `pack`, from the historical runner used in this experiment. The complete source runner on the experiment host has SHA-256 `a88756386f7664baafe6b492b179f9d1f65dc21dde88a6ab5ae1c1816a2c54ac`.
 
+## Historical ARC training inputs
+
+From this directory in a full checkout, set `model` to the pinned Ouro-1.4B snapshot above. The recovery command uses the four published V3 ARC folds, the published source audit, and the archived official training Parquet. It runs on CPU and verifies the exact original row order and serialized file before writing. The second command replays the historical V4 rotating teacher on GPU.
+
+```bash
+model=/path/to/574fa66cb8bf5abdc979642d01cf2b79b16bfab1
+v3=../ouro_functional_controllability_v3_20261126
+suite=../looped_stage1_trajectory_audit_seed2021_v1/extensions/baseline_suite_20261025_seed2021
+pool=data/e4_original_arc/arc_challenge.jsonl
+python recover_training_bank.py \
+  --audit "$v3/stage4_d3/FOURTEEN_SOURCE_POOL_AUDIT.json" \
+  --features "$v3/artifacts/d3-feature-snapshot-01.tar.gz" \
+  --official "$suite/data/snapshots/allenai--ai2_arc/ARC-Challenge/train-00000-of-00001.parquet" \
+  --tokenizer "$model" --output "$pool"
+python prepare_teacher.py --pool "$pool" --model "$model" \
+  --v4-common ../ouro_relmt_cfit_v4_20261127/code/v4_common.py \
+  --output data/e4_original_arc/V4_TEACHER_REPLAY.json
+```
+
 ## E1 execution
 
 ```bash

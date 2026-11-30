@@ -13,7 +13,8 @@ GITHUB="https://github.com/Gifoe/looped-transformer-stage1-reproduction"
 TASKS=("arc","csqa","mmlu","wiki")
 OFFICIAL7=("arc_challenge","arc_easy","sciq","mmlu","hellaswag","winogrande","piqa")
 CODE={1:("e1_atlas.py","e1_summary.py","run_e1.sh"),2:("e2_geometry.py","e2_summary.py","e2_release.py"),
-      3:("e3_fit.py","e3_run.py","e3_release.py"),4:("e4_train.py","e4_transport.py","e4_release.py","run_arc_archived.py"),
+      3:("e3_fit.py","e3_run.py","e3_release.py"),4:("e4_train.py","e4_transport.py","e4_release.py","run_arc_archived.py",
+                                                     "recover_training_bank.py","prepare_teacher.py"),
       5:("e5_protocol.py","e5_deployment.py","e5_depth.py","e5_item_forecast.py","e5_release.py"),
       6:("e6_supervision.py","e6_mechanism.py","e6_release.py"),7:("e7_eval.py","e7_report.py","formal_release.py"),
       8:("e8_fit.py","e8_eval.py","e8_mechanism.py","e8_report.py","formal_release.py")}
