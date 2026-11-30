@@ -91,19 +91,25 @@ def ready(args):
 
 def m1(args):
     root=args.results/"m1"
-    cohorts=read(args.results/"COHORTS.json")
-    panels=[(subset,task,4,scope) for subset in ("discovery","confirmation")
+    full=args.phase in ("m1_full_core","m1_full_all")
+    confirmation="full_confirmation" if full else "confirmation"
+    cohorts=read(args.results/("FULL_COHORTS.json" if full else "COHORTS.json"))
+    panels=[(subset,task,4,scope) for subset in ("discovery",confirmation)
             for task in ("arc_c","wiki103") for scope in ("full","first_predictor")]
     if args.phase=="m1_geometry":
         panels+=[(s,t,k,m) for s in ("discovery","confirmation") for t in cohorts for k in (2,4,6,8)
                   for m in (("full","first_predictor") if k==4 else ("full",))
                   if (s,t,k,m) not in panels]
+    if args.phase=="m1_full_all":
+        panels+=[(confirmation,t,4,m) for t in cohorts if t not in ("arc_c","wiki103")
+                 for m in ("full","first_predictor")]
     observed, trajectories, split_rows = [], {}, {}
     for subset,task,depth,scope in panels:
         base=root/subset/task/f"k{depth}"/scope
         records=[read(f) for f in sorted(base.glob("batch_*.json"))]
         ids=[x for sample in records for x in sample["ids"]]
-        if ids!=cohorts[task][subset]:
+        key="confirmation" if subset=="full_confirmation" else subset
+        if ids!=cohorts[task][key]:
             raise ValueError(f"M1 scope is incomplete at {base.relative_to(root)}")
         variants={k:[r for batch in records for r in batch["outputs"][k]] for k in records[0]["outputs"]}
         for name,arm in variants.items():
@@ -127,11 +133,11 @@ def m1(args):
          "native_norm","controlled_norm","response_cosine_with_injected_delta"],"curves":trajectories,
          "paired_classes":split_rows})
     csvfile(args.dest/"ANGLE_NORM_CAUSAL_RESULTS.csv",observed)
-    confirm=[r for r in observed if r["subset"]=="confirmation" and r["K"]==4 and r["mask"]=="full"]
+    confirm=[r for r in observed if r["subset"]==confirmation and r["K"]==4 and r["mask"]=="full"]
     table={t:{r["arm"]:r for r in confirm if r["task"]==t} for t in ("arc_c","wiki103")}
     figure,axs=plt.subplots(1,3,figsize=(9.5,2.65),layout="constrained")
     for model,color in ((BEST,PALETTE[0]),(PARETO,PALETTE[2])):
-        row=trajectories["confirmation/arc_c/K4/full"][model]
+        row=trajectories[f"{confirmation}/arc_c/K4/full"][model]
         layers=[row[f"final_layer_{k:02d}"] for k in range(1,25)]
         axs[0].plot(range(1,25),[p[0] for p in layers],color=color,label="Best" if model==BEST else "Pareto")
     axs[0].set(xlabel="Last-loop layer",ylabel="Native-to-edited angle (°)")
@@ -151,7 +157,8 @@ def m1(args):
     figure.savefig(args.dest/"geometric_controls.png",dpi=210)
     plt.close(figure)
     lines=["# M1 几何干预", "",
-           f"本档完成 {len(panels)} 个候选评分或 Wiki 面板。ARC-C 和 Wiki 主结果来自各 256 条确认样本。"
+           f"本档完成 {len(panels)} 个候选评分或 Wiki 面板。ARC-C 和 Wiki 主结果分别来自 "
+           f"{table['arc_c'][BEST]['n']} 道题与 {table['wiki103'][BEST]['n']} 段确认文本。"
            "ARC-C 是历史基准复验。自由生成与后续组件替换另行报告。", "",
            "| 处理 | ARC-C Δmargin [95% CI] | 救回 / 损伤 | Wiki ΔNLL [95% CI] | ARC 平均角度 |",
            "|---|---:|---:|---:|---:|"]
@@ -160,7 +167,7 @@ def m1(args):
         lines.append(f"| {a} | {x['delta']:+.5f} [{x['lo']:+.5f}, {x['hi']:+.5f}] | "
                      f"{x['rescue']} / {x['damage']} | {y['delta']:+.5f} [{y['lo']:+.5f}, {y['hi']:+.5f}] | "
                      f"{x['mean_write_angle_deg']:.3f}° |")
-    x=trajectories["confirmation/arc_c/K4/full"][BEST]
+    x=trajectories[f"{confirmation}/arc_c/K4/full"][BEST]
     norm_before=x["injection_written"]
     final=x["boundary_04_after"]
     lines += ["", f"ARC-C 在写入处的平均状态转角为 {norm_before[0]:.3f}°。"
@@ -217,10 +224,11 @@ def m2(args):
 
 
 def m3(args):
-    root=args.results/"m3"
-    cohort=read(args.results/"COHORTS.json")
+    full=args.phase in ("m3_full_core","m3_full_all")
+    root=args.results/("m3_full" if full else "m3")
+    cohort=read(args.results/("FULL_COHORTS.json" if full else "COHORTS.json"))
     all_rows=[]
-    for task in CORE:
+    for task in (("arc_c","wiki103") if args.phase=="m3_full_core" else CORE):
         loaded=[read(p) for p in sorted((root/task).glob("batch_*.json"))]
         if [i for v in loaded for i in v["ids"]]!=cohort[task]["confirmation"]:
             raise ValueError(f"Incomplete causal confirmation for {task}")
@@ -269,17 +277,219 @@ def m3(args):
     make_bundle(args.dest,root,[lambda p:p.name.startswith("batch_") and p.suffix==".json"])
 
 
+def m3_routing(args):
+    root=args.results/"m3_routing"
+    lock=read(root/"ROUTING_LOCK.json")
+    cohort=read(args.results/("FULL_COHORTS.json" if lock["confirmation"]=="full_confirmation" else "COHORTS.json"))
+    rows,edges,parity=[],[],[]
+    for task in lock["tasks"]:
+        batches=[read(path) for path in sorted((root/task).glob("batch_*.json"))]
+        if [i for batch in batches for i in batch["ids"]]!=cohort[task]["confirmation"]:
+            raise ValueError(f"Incomplete routing confirmation for {task}")
+        f="nll" if task=="wiki103" else "margin"
+        for receiver in ("native",BEST):
+            cells=[]
+            for p,v in (("native","native"),("best","native"),("native","best"),("best","best")):
+                cells.append(np.asarray([item[f] for batch in batches
+                    for item in batch["routing"][f"{receiver}/P_{p}_V_{v}"]]))
+            a,b,c,d=cells
+            for label,value in (("pattern",b-a),("value",c-a),("interaction",d-b-c+a),("joint",d-a)):
+                med,lo,hi=interval(value)
+                rows.append({"task":task,"receiver":receiver,"contrast":label,"n":len(value),
+                             "mean":med,"lo":lo,"hi":hi})
+        for name in batches[0]["edges"]:
+            channel=[batch["edges"][name] for batch in batches]
+            receiver="best" if name.endswith("N_to_B") else "native"
+            original=np.asarray([r[f] for b in batches for r in b[receiver]])
+            values={family:np.asarray([r[f] for k in channel for r in k["rows"][family]])
+                    for family in ("source_only","target_restoration","target_only")}
+            contrasts={"source":values["source_only"]-original,
+                       "lost_by_restoring_target":values["source_only"]-values["target_restoration"],
+                       "isolated_induced_target":values["target_only"]-original}
+            for label,v in contrasts.items():
+                med,lo,hi=interval(v)
+                edges.append({"task":task,"edge":name,"contrast":label,"mean":med,"lo":lo,"hi":hi,
+                              "mean_induced_target_rms":float(np.mean([k["target_change_rms"] for k in channel]))})
+        for layer in lock["heads"]:
+            raw=[b["projection_reconstruction"][layer] for b in batches]
+            parity.append({"task":task,"layer":layer,**{field:float(np.mean([r[field] for r in raw]))
+                                                       for field in raw[0]}})
+    csvfile(args.dest/"ATTENTION_PATTERN_VALUE.csv",rows)
+    csvfile(args.dest/"PATH_PATCHING.csv",edges)
+    csvfile(args.dest/"HEAD_RECONSTRUCTION.csv",parity)
+    emit(args.dest/"CAUSAL_PATH_GRAPH.json",{"candidates":lock["edges"],"paired_path_effects":edges,
+         "edge_intervention":"source node donor, receiver target restoration, and induced target only"})
+    emit(args.dest/"ROUTING_LOCK.json",lock)
+    make_bundle(args.dest,root,[lambda p:p.name.startswith("batch_") or p.name=="ATTENTION_HEAD_ATLAS.pt"])
+    lines=["# M3.2–M3.3 路由、Value 与边级替换","",
+           "四格使用原模型的 RoPE、GQA、位置与合法掩码。Native 与 Best 组合端点直接使用真实头输出。"
+           "跨来源的两格采用重构差分，并相对真实 Native 头输出校正。"
+           "重构误差与真实供体变化幅度另表公开。","",
+           "| 任务 | 接收模型 | 对比 | Δmargin 或 ΔNLL | 95% CI |","|---|---|---|---:|---:|"]
+    for r in rows:
+        lines.append(f"| {r['task']} | {r['receiver']} | {r['contrast']} | {r['mean']:+.5f} | "
+                     f"[{r['lo']:+.5f}, {r['hi']:+.5f}] |")
+    lines+=["","每条候选边分别保存源节点替换、恢复目标神经元、单独移植源诱发的目标激活的结果。"
+            "这三组允许比较路径贡献与源效应。组件的语义归属在反事实证据齐全后判定。",""]
+    (args.dest/"M3_ROUTING_REPORT_ZH.md").write_text("\n".join(lines),encoding="utf-8")
+
+
+def m4_state(args):
+    root=args.results/"m4_state_suffix"
+    from statistics import mean
+    lock=read(root/"PREDICTION_LOCK.json")
+    cohort=read(args.results/"FULL_COHORTS.json")
+    factorial,altered=[],[]
+    for task in lock["tasks"]:
+        batches=[read(p) for p in sorted((root/"confirm"/task).glob("batch_*.json"))]
+        ids=[i for b in batches for i in b["ids"]]
+        if ids!=cohort[task]["confirmation"]:
+            raise ValueError("M4 held-out scope is incomplete")
+        all_rows=[r for b in batches for r in b["factorial"]]
+        for site in lock["held_states"]:
+            for suffix in lock["tails"]:
+                found=[r["functional_delta"] for r in all_rows if (r["site"],r["remaining"])==(site,suffix)]
+                result,lo,hi=interval(found)
+                factorial.append({"task":task,"site":site,"remaining":suffix,
+                                  "delta":result,"lo":lo,"hi":hi,"n":len(found)})
+        field="nll" if task=="wiki103" else "margin"
+        x={name:np.asarray([r[field] for b in batches for r in b["early_modification"][name]])
+           for name in batches[0]["early_modification"]}
+        native=x["native_natural"]-x["native_none"]
+        for label in ("alt_physical_replay","alt_normalized_replay","alt_natural"):
+            difference=(x[label]-x["alt_none"])-native
+            r,l,h=interval(difference if task!="wiki103" else -difference)
+            altered.append({"task":task,"intervention":label,"effect_diff":r,"lo":l,"hi":h,"n":len(ids)})
+    csvfile(args.dest/"STATE_VS_SUFFIX_CAUSAL_RESULTS.csv",factorial)
+    csvfile(args.dest/"EARLY_COMPONENT_MEDIATION.csv",altered)
+    emit(args.dest/"PREDICTION_LOCK.json",lock)
+    (args.dest/"THEORY_PREDICTION_RESULTS.csv").write_bytes((root/"THEORY_PREDICTION_RESULTS.csv").read_bytes())
+    make_bundle(args.dest,root,[lambda p:p.name.startswith("batch_")])
+    lines=["# M4 接收状态与剩余计算", "",
+           "拟合状态来自原生循环 1、3，确认状态来自 5、7。各状态与剩余 1 或 3 轮实际交叉。"
+           "固定写方向并按站点接收范数保持有符号相对剂量。完整遮盖候选位置。",
+           "在另一个配对因果实验，把第 1 轮同物理组件的值写回第 2 轮，"
+           "比较所得接收态上的实张量重放、相对剂量重放和原读数器。",
+           "状态依赖性的证据来自分别扣除每个接收态无写入的基线。", "",
+           "| 任务 | 补充电路活动后的 Spearman | 简单全特征 Spearman | 补充后 MAE | 简单 MAE |",
+           "|---|---:|---:|---:|---:|"]
+    scored=read(root/"PREDICTION_RESULTS.json")
+    for task in lock["tasks"]:
+        b,a=[next(r for r in scored if r["task"]==task and r["predictor"]==p)
+             for p in ("simple_all","circuit_augmented")]
+        lines.append(f"| {task} | {a['spearman']} | {b['spearman']} | {a['mae']:.5f} | {b['mae']:.5f} |")
+    lines+=["","预测使用机制观测量，包含标签定义的原生 margin 与未干预未来位移。部署版不会读取这些量。"
+            "本试验不把一阶公式当作预测验证，也没有以干预后分数作为输入。"]
+    (args.dest/"M4_REPORT_ZH.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+
+
+def free_generation(args):
+    root=args.results/"m1_generation"
+    data=read(root/"RESULTS.json")
+    csvfile(args.dest/"FREE_GENERATION_RESULTS.csv",data)
+    pairs=[]
+    for task in dict.fromkeys(r["task"] for r in data):
+        def load(arm):
+            return [r for f in sorted((root/task/arm).glob("batch_*.json")) for r in read(f)["rows"]]
+        baseline=load("native")
+        for row in data:
+            if row["task"]!=task:
+                continue
+            records=load(row["arm"])
+            if [(r["id"],r["gold"]) for r in baseline]!=[(r["id"],r["gold"]) for r in records]:
+                raise ValueError("Free generation populations differ")
+            change=[int(b["correct"])-int(a["correct"]) for a,b in zip(baseline,records,strict=True)]
+            m,l,h=interval(change)
+            pairs.append({"task":task,"arm":row["arm"],"n":len(change),"delta_pp":100*m,
+                          "low_pp":100*l,"high_pp":100*h,"rescue":change.count(1),"damage":change.count(-1)})
+    csvfile(args.dest/"PAIRED_RESULTS.csv",pairs)
+    make_bundle(args.dest,root,[lambda path:path.name.startswith("batch_")])
+    lines=["# 原生解码的完整生成评测","",
+           "各模型臂从各自的真实自回归前缀贪心解码。逐题同步用于答案和保真统计。"
+           "已分叉的生成轨迹没有按 token 序号比较隐状态。","",
+           "| 任务 | 处理 | 正确数 | 全部样本 | 救回 / 损伤 |","|---|---|---:|---:|---:|"]
+    for raw, paired in zip(data,pairs,strict=True):
+        lines.append(f"| {raw['task']} | {raw['arm']} | {raw['correct']} | {raw['n']} | "
+                     f"{paired['rescue']} / {paired['damage']} |")
+    (args.dest/"M1_GENERATION_REPORT_ZH.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+
+
+def cross_geometry(args):
+    from statistics import mean
+    root=args.results/"m5_geometry"
+    lock=read(root/"FORECAST_LOCK.json")
+    cohort=read(args.results/"FULL_COHORTS.json")
+    rows, predictions=[], []
+    for model,cases in lock["controllers"].items():
+        for case in cases:
+            ctrl=Path(case["filename"]).stem
+            for task in lock["conditions"]["tasks"]:
+                for depth in lock["conditions"]["depths"][model]:
+                    d=root/model/ctrl/task/f"k{depth}"
+                    batches=[read(f) for f in sorted(d.glob("batch_*.json"))]
+                    if [r for b in batches for r in b["ids"]]!=cohort[task]["confirmation"]:
+                        raise ValueError(f"Incomplete cross-backbone results for {model}/{ctrl}/{task}/{depth}")
+                    outputs={arm:[r for b in batches for r in b["outputs"][arm]]
+                             for arm in batches[0]["outputs"]}
+                    measured={}
+                    for arm,values in outputs.items():
+                        result,delta=compare(outputs["native"],values,task)
+                        written={} if arm=="native" else {
+                            name:mean(b["geometry"][arm][name] for b in batches) for name in ("dose","degrees")}
+                        rows.append({"model":model,"controller":ctrl,"weight_provenance":case["provenance"],
+                                     "task":task,"K":depth,"arm":arm,**result,**written})
+                        measured[arm]=(result,delta)
+                    if task=="arc_c":
+                        full=measured["full"][0]
+                        tangential=measured["tangential"][0]
+                        radial=measured["radial"][0]
+                        d=measured["full"][1]-measured["random_equal_angle"][1]
+                        gap,lo,hi=interval(d)
+                        predictions.append({"model":model,"controller":ctrl,"K":depth,
+                                            "radial_near_zero":abs(radial["delta"])<=.01,
+                                            "full_gain_positive":full["lo"]>0,
+                                            "tangent_sign_if_full_positive":
+                                                tangential["delta"]>0 if full["lo"]>0 else None,
+                                            "matched_angle_advantage":gap,"matched_angle_ci_low":lo,
+                                            "matched_angle_ci_high":hi})
+    csvfile(args.dest/"CROSS_MODEL_MECHANISM_TABLE.csv",rows)
+    csvfile(args.dest/"CROSS_MODEL_PREDICTION_RESULTS.csv",predictions)
+    emit(args.dest/"FORECAST_LOCK.json",lock)
+    make_bundle(args.dest,root,[lambda p:p.name.startswith("batch_") or p.name=="GPU_RUN.json"])
+    lines=["# M5 跨模型几何预测","",
+           "在打开目标模型的干预结果前冻结预测和历史控制器名单。Huginn 同批各臂使用相同随机初态。"
+           "Ouro 的直接 T1 迁移和 2.6B 独立训练控制器独立列出。"
+           "本报告检验轴向几何规律，物理电路同一性还需目标模型内的组件级因果证据。","",
+           "| 模型 | 权重 | K | 完整干预显著为正 | 径向绝对均值≤.01 | 同角度优势和 95% CI |",
+           "|---|---|---:|---|---|---:|"]
+    for r in predictions:
+        lines.append(f"| {r['model']} | {r['controller']} | {r['K']} | {r['full_gain_positive']} | "
+                     f"{r['radial_near_zero']} | {r['matched_angle_advantage']:+.4f} "
+                     f"[{r['matched_angle_ci_low']:+.4f}, {r['matched_angle_ci_high']:+.4f}] |")
+    (args.dest/"M5_REPORT_ZH.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+
+
 if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("phase",choices=("m1_core","m1_geometry","m2","m3_components"))
+    ap.add_argument("phase",choices=("m1_core","m1_geometry","m1_full_core","m1_full_all","m2",
+                                    "m3_components","m3_full_core","m3_full_all","m3_routing","m4_state",
+                                    "m1_generation","m5_geometry"))
     ap.add_argument("--results",type=Path,required=True)
     args=ap.parse_args()
     args.dest=args.results/"releases"/args.phase
     args.dest.mkdir(parents=True,exist_ok=True)
-    if args.phase.startswith("m1"):
+    if args.phase=="m1_generation":
+        free_generation(args)
+    elif args.phase.startswith("m1"):
         m1(args)
     elif args.phase=="m2":
         m2(args)
-    else:
+    elif args.phase in ("m3_components","m3_full_core","m3_full_all"):
         m3(args)
+    elif args.phase=="m3_routing":
+        m3_routing(args)
+    elif args.phase=="m4_state":
+        m4_state(args)
+    else:
+        cross_geometry(args)
     ready(args)

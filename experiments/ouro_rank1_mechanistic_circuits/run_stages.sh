@@ -43,6 +43,22 @@ case "$stage" in
         "$python" -u code/components.py "${common[@]}" --phase discover
         "$python" -u code/components.py "${common[@]}" --phase patch
         ;;
+    full)
+        test -f results/FULL_COHORTS.json
+        "$python" -u code/circuits.py geometry "${common[@]}" --subset full_confirmation --task arc_c --task wiki103 --depth 4 --raw
+        "$python" -u code/summaries.py m1_full_core --results results
+        "$python" -u code/components.py "${common[@]}" --phase patch --confirmation full_confirmation --task arc_c --task wiki103
+        "$python" -u code/summaries.py m3_full_core --results results
+        "$python" -u code/routing.py "${common[@]}" --task arc_c --task wiki103 --task csqa
+        "$python" -u code/summaries.py m3_routing --results results
+        "$python" -u code/recurrent.py "${common[@]}" --phase fit
+        "$python" -u code/recurrent.py "${common[@]}" --phase confirm
+        "$python" -u code/summaries.py m4_state --results results
+        "$python" -u code/components.py "${common[@]}" --phase patch --confirmation full_confirmation --task csqa --task qasc --task mmlu_content
+        "$python" -u code/summaries.py m3_full_all --results results
+        "$python" -u code/circuits.py geometry "${common[@]}" --subset full_confirmation --depth 4 --raw
+        "$python" -u code/summaries.py m1_full_all --results results
+        ;;
     *) exit 2 ;;
 esac
 echo "COMPLETE_${stage^^}"

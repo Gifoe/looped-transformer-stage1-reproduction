@@ -53,7 +53,7 @@ def prepare(args):
     sources = {"v6": args.v6 / "data_cache", "e7": args.previous / "data" / "e7"}
     teacher = read(args.previous / "data/e4_original_arc/V4_TEACHER_REPLAY.json")
     train = {norm_text(r["question"]) for r in teacher["ordered_rows"][:teacher["train_prefix_size"]]}
-    manifest = {}
+    manifest, expanded = {}, {}
     for task, (folder, file) in SOURCES.items():
         source = read(sources[folder] / f"{file}.json")
         if task.startswith("prontoqa_"):
@@ -69,11 +69,20 @@ def prepare(args):
         rows = sorted(eligible.values(), key=lambda r: order(family, r["id"]))
         if len(rows) < 384:
             raise ValueError(f"Eligible mechanism panel is too small for {task}: {len(rows)}")
-        for stage, selected in (("discovery", rows[:128]), ("confirmation", rows[128:384])):
+        registered={r["id"] for r in rows}
+        prohibited={norm_text(r["question"]) for r in rows[:128]}|train
+        extra=[r for r in source if r["id"] not in registered and norm_text(r["question"]) not in prohibited
+               and 0 <= r["gold"] < len(r["options"])]
+        complete=rows[128:]+sorted(extra,key=lambda r:order(family,r["id"]))
+        for stage, selected in (("discovery", rows[:128]), ("confirmation", rows[128:384]),
+                                ("full_confirmation", complete)):
             save(args.output / "panels" / stage / f"{task}.json", selected)
         manifest[task] = {"source": file, "eligible": len(rows), "history": "benchmark replay",
                           "discovery": [r["id"] for r in rows[:128]],
                           "confirmation": [r["id"] for r in rows[128:384]]}
+        expanded[task] = {**manifest[task], "confirmation": [r["id"] for r in complete],
+                          "eligible":128+len(complete),"raw_candidates": len(source),
+                          "additional_same_stem_versions_in_confirmation":len(extra)}
     wiki = args.wiki_parquet or hf_hub_download("Salesforce/wikitext",
              "wikitext-103-raw-v1/validation-00000-of-00001.parquet",
              repo_type="dataset", revision=WIKI_REV, token=False)
@@ -98,13 +107,18 @@ def prepare(args):
     rows = sorted(pool.values(), key=lambda r: order("wiki103", r["id"]))
     if len(rows) < 384:
         raise ValueError("WikiText-103 has insufficient distinct validation paragraphs")
-    for stage, selected in (("discovery", rows[:128]), ("confirmation", rows[128:384])):
+    for stage, selected in (("discovery", rows[:128]), ("confirmation", rows[128:384]),
+                            ("full_confirmation", rows[128:])):
         save(args.output / "panels" / stage / "wiki103.json", selected)
     manifest["wiki103"] = {"source": "Salesforce/wikitext wikitext-103-raw-v1 validation", "revision": WIKI_REV,
                            "no_exact_match_to_v6": len(eligible), "includes_v6_reconfirmation": replayed,
                            "discovery": [r["id"] for r in rows[:128]],
                            "confirmation": [r["id"] for r in rows[128:384]]}
+    expanded["wiki103"] = {**manifest["wiki103"], "confirmation": [r["id"] for r in rows[128:]],
+                           "eligible":len(rows),
+                           "raw_validation_parquet_rows": len(source)}
     save(args.output / "COHORTS.json", manifest)
+    save(args.output / "FULL_COHORTS.json", expanded)
 
 
 def standard_task(task):
@@ -300,6 +314,16 @@ def status(a, b):
             (True, True): "stable_correct", (False, False): "stable_wrong"}[x,y]
 
 
+def reuse_batch(old, out, rows):
+    if not old.exists():
+        return False
+    if read(old)["ids"] != [r["id"] for r in rows]:
+        raise ValueError("Existing completed batch does not match the expanded prefix")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.hardlink_to(old)
+    return True
+
+
 @torch.inference_mode()
 def geometry(args):
     model = Ouro(args.model)
@@ -320,6 +344,10 @@ def geometry(args):
                             if read(path)["ids"] != [r["id"] for r in batch]:
                                 raise ValueError("The M1 saved batch belongs to a different panel")
                             continue
+                        if subset=="full_confirmation" and start<256:
+                            old=args.output/"m1"/"confirmation"/task/f"k{depth}"/scope/path.name
+                            if reuse_batch(old,path,batch):
+                                continue
                         pack = packed(model, batch, task, scope)
                         probe = BatchRun(model, pack, depth)
                         z0, native, _ = probe.run(trace=True)
@@ -387,7 +415,7 @@ def parser():
     for name in ("model", "v6", "previous", "output"):
         p.add_argument(f"--{name}", type=Path, required=True)
     p.add_argument("--task", action="append", choices=(*CHOICES, "wiki103"))
-    p.add_argument("--subset", action="append", choices=("discovery", "confirmation"))
+    p.add_argument("--subset", action="append", choices=("discovery", "confirmation", "full_confirmation"))
     p.add_argument("--depth", action="append", type=int, choices=DEPTHS)
     p.add_argument("--batch", type=int, default=8)
     p.add_argument("--wiki-parquet", type=Path)

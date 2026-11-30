@@ -8,7 +8,7 @@ import time
 import numpy as np
 import torch
 
-from circuits import BEST, PARETO, SEED, BatchRun, describe, margins, objective, packed, read, save, status
+from circuits import BEST, PARETO, SEED, BatchRun, describe, margins, objective, packed, read, reuse_batch, save, status
 from temporal import Ouro, controls
 
 
@@ -358,14 +358,18 @@ def patch(args,model):
         raise ValueError("Confirm frozen components at the registered depth")
     groups=chosen_arms(lock)
     op=controls(args.v6/"weights",model.device)[BEST]
+    name="m3_full" if args.confirmation=="full_confirmation" else "m3"
     for task in args.task:
-        rows=read(args.output/"panels"/"confirmation"/f"{task}.json")
+        rows=read(args.output/"panels"/args.confirmation/f"{task}.json")
         for start in range(0,len(rows),args.batch):
-            out=args.output/"m3"/task/f"batch_{start:06d}.json"
+            out=args.output/name/task/f"batch_{start:06d}.json"
             batch=rows[start:start+args.batch]
             if out.exists():
                 if read(out)["ids"]!=[r["id"] for r in batch]:
                     raise ValueError("M3 confirmation identity changed")
+                continue
+            if args.confirmation=="full_confirmation" and start<256 and reuse_batch(
+                    args.output/"m3"/task/out.name,out,batch):
                 continue
             pack=packed(model,batch,task,"full")
             suffix=LateSuffix(model,pack,depth=args.depth)
@@ -392,7 +396,8 @@ def run(args):
     gpu_start = time.perf_counter()
     model=Ouro(args.model)
     (discover if args.phase=="discover" else patch)(args,model)
-    save(args.output/("m2" if args.phase=="discover" else "m3")/"GPU_RUN.json",
+    phase="m2" if args.phase=="discover" else ("m3_full" if args.confirmation=="full_confirmation" else "m3")
+    save(args.output/phase/"GPU_RUN.json",
          {"phase":args.phase,"wall_gpu_reserved_seconds":time.perf_counter()-gpu_start,
           "gpu":torch.cuda.get_device_name(),"tasks":args.task,"depth":args.depth,"batch":args.batch})
 
@@ -404,6 +409,7 @@ if __name__=="__main__":
         ap.add_argument(f"--{name}",type=Path,required=True)
     ap.add_argument("--task",action="append")
     ap.add_argument("--depth",type=int,default=4)
+    ap.add_argument("--confirmation",choices=("confirmation","full_confirmation"),default="confirmation")
     ap.add_argument("--batch",type=int,default=4)
     args=ap.parse_args()
     args.task=args.task or list(CORE)
