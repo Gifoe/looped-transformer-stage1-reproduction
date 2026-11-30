@@ -540,9 +540,9 @@ def direction_report(args):
     root=args.results/"selectivity"
     lock=read(root/"PROTOCOL_LOCK.json")
     cohort=read(args.results/"FULL_COHORTS.json")
-    milestone=args.phase=="selectivity_arc_c_k2"
+    milestone=args.phase.startswith("selectivity_arc_c_k")
     tasks=["arc_c"] if milestone else lock["tasks"]
-    depths=[2] if milestone else lock["depth"]
+    depths=[int(args.phase[-1])] if milestone else lock["depth"]
     rows, contrasts=[], []
     for task in tasks:
         for depth in depths:
@@ -597,7 +597,7 @@ def direction_report(args):
             "独立预测只使用 Native 置信度、剂量、角度和局部梯度。组件梯度是近似代理。"
             "响应范数与秩只作干预后的解释性比较。"]
     if milestone:
-        lines+=["","这是 K2 的完整独立确认题面，覆盖全部 1,044 道未用于发现的 ARC-C 题。"
+        lines+=["",f"这是 K{depths[0]} 的完整独立确认题面，覆盖全部 1,044 道未用于发现的 ARC-C 题。"
                 "其他深度和任务仍在各自评测。","","| 方向 | Δmargin | Δ正确分数 | Δ干扰项 logsumexp | 末端响应有效秩 | 平均末端响应范数 |",
                 "|---|---:|---:|---:|---:|---:|"]
         by_name={r["arm"]:r for r in rows}
@@ -605,10 +605,28 @@ def direction_report(args):
             r=by_name[name]
             lines.append(f"| {name} | {r['delta']:+.5f} | {r['gold_delta']:+.5f} | "
                          f"{r['distractor_logsumexp_delta']:+.5f} | {r['output_effective_rank']:.3f} | {r['response_norm']:.4f} |")
-        lines+=["","共享读标量下，Pareto 的正效应与 Best 接近，主要来自较大的干扰项抑制。"
-                "Fisher 反方向产生的平均末端响应范数更大，正确答案 margin 下降。"
-                "历史 Rank-1 的读写可同时翻号而保持原算子，独立换写后符号会影响结果。"
+        lines+=["","历史 Rank-1 的读写可同时翻号而保持原算子，独立换写后符号会影响结果。"
                 "后续分别复核所有训练轴的原符号与反号。"]
+        plot=plt.subplots(1,2,figsize=(7.8,2.85),layout="constrained")
+        fig,axs=plot
+        order=("best","pareto_axis","late_curriculum","fisher_positive","fisher_negative","best_opposite")
+        labels={"best":"Best","pareto_axis":"Pareto","late_curriculum":"Late curriculum",
+                "fisher_positive":"Fisher +","fisher_negative":"Fisher −","best_opposite":"Reverse Best"}
+        for axis,key,description in zip(axs,("response_norm","output_effective_rank"),
+                ("Mean final response norm","Final effective rank"),strict=True):
+            for i,name in enumerate(order):
+                r=by_name[name]
+                axis.scatter(r[key],r["delta"],s=27,color=PALETTE[i if i<4 else 4],
+                             label=labels[name],marker="^" if i>=3 else "o")
+            rng=[v for k,v in by_name.items() if k.startswith("random_fixed_")]
+            axis.scatter([r[key] for r in rng],[r["delta"] for r in rng],s=22,facecolors="none",
+                         edgecolors=".35",label="Four fixed random axes")
+            axis.axhline(0,color=".6",lw=.7)
+            axis.set(xlabel=description,ylabel="ARC-C mean margin change")
+        axs[1].legend(frameon=False,ncols=2,fontsize=6.5,loc="best")
+        fig.savefig(args.dest/"functional_selectivity.pdf")
+        fig.savefig(args.dest/"functional_selectivity.png",dpi=300)
+        plt.close(fig)
     (args.dest/"LEARNED_VS_RANDOM_DIRECTION.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
 
 
@@ -757,7 +775,8 @@ if __name__=="__main__":
     ap.add_argument("phase",choices=("m1_core","m1_geometry","m1_full_core","m1_full_all","m2",
                                     "m3_components","m3_full_core","m3_full_all","m3_routing","m4_state",
                                     "m1_generation","m5_geometry","m3_semantic","selectivity","ica_basis","ica_causal",
-                                    "ica_alignment","ica_basis_polar","selectivity_arc_c_k2","selectivity_polarity"))
+                                    "ica_alignment","ica_basis_polar","selectivity_arc_c_k2","selectivity_arc_c_k4",
+                                    "selectivity_polarity"))
     ap.add_argument("--results",type=Path,required=True)
     args=ap.parse_args()
     args.dest=args.results/"releases"/args.phase
@@ -778,7 +797,7 @@ if __name__=="__main__":
         cross_geometry(args)
     elif args.phase=="m3_semantic":
         m3_semantic(args)
-    elif args.phase in ("selectivity","selectivity_arc_c_k2"):
+    elif args.phase in ("selectivity","selectivity_arc_c_k2","selectivity_arc_c_k4"):
         direction_report(args)
     elif args.phase in ("ica_basis","ica_basis_polar"):
         ica_basis(args)
