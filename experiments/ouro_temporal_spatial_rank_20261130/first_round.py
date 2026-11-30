@@ -163,6 +163,16 @@ def synthesize(published,stage):
         weakest=min(OFFICIAL7,key=lambda t:matched[t]["delta_pp"])
         pairs.append(f"| {reference} | {macro['delta_pp']:+.3f} [{lo:+.3f}, {hi:+.3f}] | {rescued} | {damaged} | "
                      f"{weakest} {matched[weakest]['delta_pp']:+.3f} |")
+    spatial_rows=["| K4 单站点对照 | 参数量 | Official7 | 候选减对照（pp，配对 95% 区间） | 实写峰值（Official7） |",
+                  "| --- | ---: | ---: | ---: | ---: |"]
+    for reference in ("Single_Site_Rank2","Single_Site_Rank4","Single_Site_Rank8"):
+        arm=e7_core["arms"][reference]
+        macro=e7_core["paired"][f"Temporal_Rank1_vs_{reference}"]["Official7_macro"]
+        lo,hi=macro["stratified_paired_ci95_pp"]
+        peak=max(arm["tasks"][t]["physical_dose_total_token_peak"] for t in OFFICIAL7)
+        spatial_rows.append(f"| {reference} | {arm['deployed_parameters']:,} | {100*arm['official7_macro']:.3f}% | "
+                            f"{macro['delta_pp']:+.3f} [{lo:+.3f}, {hi:+.3f}] | {peak:.5f} |")
+    candidate_peak=max(e7_core["arms"]["Temporal_Rank1"]["tasks"][t]["physical_dose_total_token_peak"] for t in OFFICIAL7)
     text=["# E1–E8 首轮总报告", "",
           f"冻结候选 `{selection['key']}`，版本 `{selection['variant']}`，K4 活跃站点数 {selection['q']}。"
           f"开发集最大实写剂量 {selection['dev_physical_total_token_peak']:.7f}。"
@@ -198,6 +208,9 @@ def synthesize(published,stage):
                      f"正确率差为 {accuracy['delta_pp']:+.2f} pp，配对区间 [{accuracy_lo:+.2f}, {accuracy_hi:+.2f}]。"
                      f"留出样本的平均实际剂量差占共同目标 {dose_gap:+.2f}%，2% 公差"
                      f"{mark(row['within_held_development_dose_tolerance'])}。{citations[3]}", ""])
+    text.extend([*spatial_rows,"",f"E7 此处使用各臂的冻结部署配置。K4 训练均为 860 道 ARC 题和 840 次更新。"
+                 f"候选在同一 Official7 题集上的实写峰值为 {candidate_peak:.5f}。"
+                 f"等剂量结论以 E4 的留出剂量检查为准。{citations[6]}",""])
     text.extend(["## 未见深度和逐题预测", ""])
     for bank,attempts in e5.items():
         n=sum(r["n"] for r in attempts)
