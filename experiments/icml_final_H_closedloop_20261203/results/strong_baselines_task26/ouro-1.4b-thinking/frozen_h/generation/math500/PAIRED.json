@@ -1,0 +1,44 @@
+{
+  "n": 500,
+  "accuracy": {
+    "task22": 0.484,
+    "native": 0.466
+  },
+  "against": {
+    "native": {
+      "mean_difference": 0.018,
+      "ci95": [
+        -0.012,
+        0.05
+      ],
+      "wins_candidate": 36,
+      "wins_baseline": 27,
+      "mcnemar_p": 0.31350305329645284
+    }
+  },
+  "archives": {
+    "task22": {
+      "path": "stage3_strong_baselines_2026/ouro-1.4b-thinking/frozen_h/generation/math500/Champion.jsonl.gz",
+      "sha256": "c1bfa8b8a708b72b35c24067587ab98aede8897796f43384e7a6c795809914de"
+    },
+    "native": {
+      "path": "stage3_strong_baselines_2026/ouro-1.4b-thinking/native/generation/math500/Champion.jsonl.gz",
+      "sha256": "48d1027c7f865c5e5f779bc8f1255be0bdd29e4bf0f0ee84ba4b701eb0264566"
+    }
+  },
+  "unavailable_reference_arms": [],
+  "generation_diagnostics": {
+    "task22": {
+      "parseable": 1.0,
+      "hit_eos": 0.062,
+      "n_tokens": 311.528,
+      "at_cap_without_eos": 0.938
+    },
+    "native": {
+      "parseable": 1.0,
+      "hit_eos": 0.004,
+      "n_tokens": 319.854,
+      "at_cap_without_eos": 0.996
+    }
+  }
+}

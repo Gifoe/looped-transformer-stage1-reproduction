@@ -1,0 +1,153 @@
+{
+  "models": {
+    "ouro-1.4b": {
+      "beta": 0.42,
+      "within_threshold": true,
+      "controller_sha256": "4dda82a8fcf1811e5b568026802dad5f586fee25b3972f469c9b85be608f88e7",
+      "sealed_benchmarks": 20,
+      "receipts": [
+        "COMPLETE.json",
+        "WAVE2A_COMPLETE.json",
+        "WAVE2B_COMPLETE.json"
+      ]
+    },
+    "ouro-1.4b-thinking": {
+      "beta": 0.45,
+      "within_threshold": true,
+      "controller_sha256": "f09e042961968f396648bbb5345c99f2588a57c3ddd7ed8787311c7c1bff6a23",
+      "sealed_benchmarks": 20,
+      "receipts": [
+        "COMPLETE.json",
+        "WAVE2A_COMPLETE.json",
+        "WAVE2B_COMPLETE.json"
+      ]
+    },
+    "ouro-2.6b": {
+      "beta": 0.29,
+      "within_threshold": true,
+      "controller_sha256": "1076b7d2847f15bb97602ccfd1463264962e1548afd19f2c1ad79881d06cd5cb",
+      "sealed_benchmarks": 20,
+      "receipts": [
+        "COMPLETE.json",
+        "WAVE2A_COMPLETE.json",
+        "WAVE2B_COMPLETE.json"
+      ]
+    },
+    "ouro-2.6b-thinking": {
+      "beta": 0.28,
+      "within_threshold": true,
+      "controller_sha256": "3888707364725bd98deb3e0aef6a10a2c3e822e89b5cf4b1e78a16c42770c0de",
+      "sealed_benchmarks": 20,
+      "receipts": [
+        "COMPLETE.json",
+        "WAVE2A_COMPLETE.json",
+        "WAVE2B_COMPLETE.json"
+      ]
+    },
+    "qwen2.5-7b": {
+      "beta": 0.18,
+      "within_threshold": false,
+      "controller_sha256": "3745b229d0176bea4b94e9fc22fd597a2d89248753a06fa38f112dc3bb610d04",
+      "sealed_benchmarks": 11,
+      "receipts": [
+        "COMPLETE.json"
+      ]
+    },
+    "llama-3.1-8b": {
+      "beta": 0.45,
+      "within_threshold": true,
+      "controller_sha256": "ab716316cecb7b2013001f4305fa202d10baef1c6e1896ebd1714fde9d871dcd",
+      "sealed_benchmarks": 11,
+      "receipts": [
+        "COMPLETE.json"
+      ]
+    },
+    "huginn-0125_v2_step24": {
+      "beta": 0.38,
+      "within_threshold": true,
+      "controller_sha256": "c760d847313a3bf67203e36f4a53e5f7c4d003b66e16afa9557b05a7f1c2e005",
+      "sealed_benchmarks": 11,
+      "receipts": [
+        "GENERATION_COMPLETE.json",
+        "MATH_GSM_COMPLETE.json",
+        "pass0/FIT_COMPLETE.json",
+        "pass0/wiki/K32/WIKITEXT_PAIR.json",
+        "generation/gsm8k/TASK22_PAIRED.json",
+        "generation/gsm8k/NATIVE_REUSE.json",
+        "generation/math500/TASK22_PAIRED.json",
+        "generation/math500/NATIVE_REUSE.json",
+        "generation/prontoqa_12/TASK22_PAIRED.json",
+        "generation/prontoqa_6/TASK22_PAIRED.json",
+        "generation/prontoqa_8/TASK22_PAIRED.json",
+        "core5/arc_challenge/Native.json",
+        "core5/arc_challenge/Champion.json",
+        "core5/arc_challenge/NATIVE_REUSE.json",
+        "core5/arc_easy/Native.json",
+        "core5/arc_easy/Champion.json",
+        "core5/arc_easy/NATIVE_REUSE.json",
+        "core5/sciq/Native.json",
+        "core5/sciq/Champion.json",
+        "core5/sciq/NATIVE_REUSE.json",
+        "core5/hellaswag/Native.json",
+        "core5/hellaswag/Champion.json",
+        "core5/hellaswag/NATIVE_REUSE.json",
+        "core5/piqa/Native.json",
+        "core5/piqa/Champion.json",
+        "core5/piqa/NATIVE_REUSE.json",
+        "COMPLETE.json"
+      ]
+    }
+  },
+  "task24": {
+    "spherical": "sealed",
+    "alphasteer": "sealed",
+    "angular": "sealed",
+    "one_shot_em": "sealed"
+  },
+  "task26": {
+    "loreft_r1": {
+      "status": "no_feasible_point",
+      "paired_lane": "C",
+      "lr": 0.001,
+      "evaluation_sha256_original": "3facf5cb2c15e83036ca5406616f7d6d5a9df97cf8bbb8dac85f819f2da240b6"
+    },
+    "baft_r1": {
+      "status": "within_budget",
+      "paired_lane": "C",
+      "lr": 0.0003,
+      "evaluation_sha256_original": "56a012194693e7ccc9c6ccfb90515bafcdf530653188ff4e8d38f1fd382551a6"
+    },
+    "loft_r1": {
+      "status": "within_budget",
+      "paired_lane": "C",
+      "lr": 0.001,
+      "evaluation_sha256_original": "a1068b4f3ab58889e1d91ccf84d083fcaf3809696b1dfa0b150869bb829f0ec1"
+    },
+    "fura_b4": {
+      "status": "within_budget",
+      "paired_lane": "C",
+      "lr": 0.0003,
+      "evaluation_sha256_original": "70f96a7b064143e77a44dee15d2033dc4bad0b5c39bd9aec0a9dc265b9b4dcb6"
+    },
+    "boa_single": {
+      "status": "within_budget",
+      "paired_lane": "C",
+      "lr": 0.0003,
+      "evaluation_sha256_original": "b23e34e7e2184799f51131abf92ce8e2f1902cce10611e7d71359e8d561ec3c4"
+    }
+  },
+  "known_running": [
+    "Huginn step24 Wave 2A / Wave 2B",
+    "Qwen2.5-7B / Llama-3.1-8B Wave 2A/2B",
+    "Qwen2.5-7B TASK-26"
+  ],
+  "stage1_main_counts": {
+    "ouro-1.4b": 20,
+    "ouro-1.4b-thinking": 20,
+    "ouro-2.6b": 20,
+    "ouro-2.6b-thinking": 20,
+    "qwen2.5-7b": 11,
+    "llama-3.1-8b": 11,
+    "huginn-0125_v2_step24": 11
+  }
+}

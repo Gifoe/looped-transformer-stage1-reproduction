@@ -1,0 +1,103 @@
+{
+  "parameters": {
+    "gsm8k": [
+      0,
+      0.3
+    ],
+    "math500": [
+      1,
+      0.1
+    ],
+    "alpha_plaus": 0.1
+  },
+  "results": {
+    "gsm8k": {
+      "n": 1319,
+      "accuracy": {
+        "task22": 0.8438210765731615,
+        "native": 0.8248673237300985
+      },
+      "against": {
+        "native": {
+          "mean_difference": 0.018953752843062926,
+          "ci95": [
+            0.0,
+            0.037149355572403335
+          ],
+          "wins_candidate": 90,
+          "wins_baseline": 65,
+          "mcnemar_p": 0.05353757584043604
+        }
+      },
+      "archives": {
+        "task22": {
+          "path": "stage3_strong_baselines_2026/ouro-1.4b-thinking/lanes/B1/track_b/loopcd/gsm8k/Champion.jsonl.gz",
+          "sha256": "385e22eb0e6753ce77ab345872db75917a9bfc0354fb47e0d805ebf457614cb9"
+        },
+        "native": {
+          "path": "stage3_strong_baselines_2026/ouro-1.4b-thinking/lanes/B1/native/generation/gsm8k/Champion.jsonl.gz",
+          "sha256": "71426de4dbe5e91d18d150d7272961310dd396f8a53d7ee5c3fde6c5c4941ef9"
+        }
+      },
+      "unavailable_reference_arms": [],
+      "generation_diagnostics": {
+        "task22": {
+          "parseable": 1.0,
+          "hit_eos": 0.0,
+          "n_tokens": 256.0,
+          "at_cap_without_eos": 1.0
+        },
+        "native": {
+          "parseable": 1.0,
+          "hit_eos": 0.0,
+          "n_tokens": 256.0,
+          "at_cap_without_eos": 1.0
+        }
+      }
+    },
+    "math500": {
+      "n": 500,
+      "accuracy": {
+        "task22": 0.474,
+        "native": 0.466
+      },
+      "against": {
+        "native": {
+          "mean_difference": 0.008,
+          "ci95": [
+            -0.014,
+            0.03
+          ],
+          "wins_candidate": 17,
+          "wins_baseline": 13,
+          "mcnemar_p": 0.5846647117286922
+        }
+      },
+      "archives": {
+        "task22": {
+          "path": "stage3_strong_baselines_2026/ouro-1.4b-thinking/lanes/B1/track_b/loopcd/math500/Champion.jsonl.gz",
+          "sha256": "2afa96a066ff9135c585733844fccf8afca376b005f74c11badfa97ce42ccfaa"
+        },
+        "native": {
+          "path": "stage3_strong_baselines_2026/ouro-1.4b-thinking/lanes/B1/native/generation/math500/Champion.jsonl.gz",
+          "sha256": "ab41187ae9a418c285f064795acd6808ec59a6c6724ac0a6d9af7961652bd3e9"
+        }
+      },
+      "unavailable_reference_arms": [],
+      "generation_diagnostics": {
+        "task22": {
+          "parseable": 1.0,
+          "hit_eos": 0.006,
+          "n_tokens": 319.286,
+          "at_cap_without_eos": 0.994
+        },
+        "native": {
+          "parseable": 1.0,
+          "hit_eos": 0.004,
+          "n_tokens": 319.854,
+          "at_cap_without_eos": 0.996
+        }
+      }
+    }
+  }
+}

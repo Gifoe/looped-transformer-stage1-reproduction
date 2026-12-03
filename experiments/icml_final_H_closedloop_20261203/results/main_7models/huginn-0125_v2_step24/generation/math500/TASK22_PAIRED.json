@@ -1,0 +1,76 @@
+{
+  "n": 500,
+  "accuracy": {
+    "task22": 0.16,
+    "native": 0.15,
+    "beta045": 0.128
+  },
+  "against": {
+    "native": {
+      "mean_difference": 0.01,
+      "ci95": [
+        -0.01,
+        0.03
+      ],
+      "wins_candidate": 16,
+      "wins_baseline": 11,
+      "mcnemar_p": 0.44206833839416504
+    },
+    "beta045": {
+      "mean_difference": 0.032,
+      "ci95": [
+        0.006,
+        0.06
+      ],
+      "wins_candidate": 33,
+      "wins_baseline": 17,
+      "mcnemar_p": 0.032839137564268484
+    }
+  },
+  "archives": {
+    "task22": {
+      "path": "stage3_final_H_all8/huginn-0125_v2/step24/generation/math500/Champion.jsonl.gz",
+      "sha256": "83728f7b24a15abeacf595e451195b1af6d6a47bc2596c3b1fb3f222bab610bd"
+    },
+    "native": {
+      "path": "stage3_final_H_all8/huginn-0125_v2/step24/generation/math500/Native.jsonl.gz",
+      "sha256": "afbc7a832b1add8f8e2d2571cdf8fa5aebe91aebd72c06b3a3b2805daaf7a71c"
+    },
+    "beta045": {
+      "path": "stage3/results/huginn-0125/generation/math500/Champion.jsonl.gz",
+      "sha256": "87caf15233e3f49b1b89c65e8703540988649519888cf0caa524f5792060db1a"
+    }
+  },
+  "unavailable_reference_arms": [
+    "ablation2"
+  ],
+  "generation_diagnostics": {
+    "task22": {
+      "parseable": 1.0,
+      "hit_eos": 0.0,
+      "n_tokens": 320.0,
+      "at_cap_without_eos": 1.0
+    },
+    "native": {
+      "parseable": 1.0,
+      "hit_eos": 0.0,
+      "n_tokens": 320.0,
+      "at_cap_without_eos": 1.0
+    },
+    "beta045": {
+      "parseable": 1.0,
+      "hit_eos": 0.0,
+      "n_tokens": 320.0,
+      "at_cap_without_eos": 1.0
+    }
+  },
+  "native_reuse": {
+    "exact_rows": 41,
+    "pilot_n": 64,
+    "batch_size": null,
+    "pilot_trials": [],
+    "reference_sha256": "6b84e5a733fa036e60e0951639e62cc17eca2f204fecab571444bdc1fefdb503",
+    "reused": false
+  },
+  "prior_cache_mode_matched": true
+}

@@ -1,0 +1,76 @@
+{
+  "n": 1319,
+  "accuracy": {
+    "task22": 0.2539802880970432,
+    "native": 0.2623199393479909,
+    "beta045": 0.265352539802881
+  },
+  "against": {
+    "native": {
+      "mean_difference": -0.008339651250947688,
+      "ci95": [
+        -0.022744503411675512,
+        0.006065200909780136
+      ],
+      "wins_candidate": 39,
+      "wins_baseline": 50,
+      "mcnemar_p": 0.2890960806960612
+    },
+    "beta045": {
+      "mean_difference": -0.011372251705837756,
+      "ci95": [
+        -0.0356330553449583,
+        0.014404852160727824
+      ],
+      "wins_candidate": 131,
+      "wins_baseline": 146,
+      "mcnemar_p": 0.4002901309574472
+    }
+  },
+  "archives": {
+    "task22": {
+      "path": "stage3_final_H_all8/huginn-0125_v2/step24/generation/gsm8k/Champion.jsonl.gz",
+      "sha256": "36e14bcd5198b4638e864966acb1ea4f4ef608b292d1b5ce2b5a8d9644e7e4e0"
+    },
+    "native": {
+      "path": "stage3/results/huginn-0125/generation/gsm8k/Native.jsonl.gz",
+      "sha256": "3bed19a9b17344cd2b121dbd00e9453c17a831f9de0581eee787579704d39599"
+    },
+    "beta045": {
+      "path": "stage3/results/huginn-0125/generation/gsm8k/Champion.jsonl.gz",
+      "sha256": "64f7fb0cb48d03de6971ecaf4e489c068b7b601982303f906c883a11ac8071e4"
+    }
+  },
+  "unavailable_reference_arms": [
+    "ablation2"
+  ],
+  "generation_diagnostics": {
+    "task22": {
+      "parseable": 1.0,
+      "hit_eos": 0.0,
+      "n_tokens": 256.0,
+      "at_cap_without_eos": 1.0
+    },
+    "native": {
+      "parseable": 1.0,
+      "hit_eos": 0.0,
+      "n_tokens": 256.0,
+      "at_cap_without_eos": 1.0
+    },
+    "beta045": {
+      "parseable": 1.0,
+      "hit_eos": 0.0,
+      "n_tokens": 256.0,
+      "at_cap_without_eos": 1.0
+    }
+  },
+  "native_reuse": {
+    "exact_rows": 64,
+    "pilot_n": 64,
+    "batch_size": null,
+    "pilot_trials": [],
+    "reference_sha256": "3bed19a9b17344cd2b121dbd00e9453c17a831f9de0581eee787579704d39599",
+    "reused": true
+  },
+  "prior_cache_mode_matched": true
+}

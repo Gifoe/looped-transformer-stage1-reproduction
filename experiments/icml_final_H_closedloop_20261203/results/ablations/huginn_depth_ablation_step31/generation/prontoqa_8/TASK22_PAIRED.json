@@ -1,0 +1,76 @@
+{
+  "n": 500,
+  "accuracy": {
+    "task22": 0.194,
+    "native": 0.576,
+    "beta045": 0.152
+  },
+  "against": {
+    "native": {
+      "mean_difference": -0.382,
+      "ci95": [
+        -0.438,
+        -0.328
+      ],
+      "wins_candidate": 41,
+      "wins_baseline": 232,
+      "mcnemar_p": 1.5393632469495893e-33
+    },
+    "beta045": {
+      "mean_difference": 0.042,
+      "ci95": [
+        0.024,
+        0.062
+      ],
+      "wins_candidate": 23,
+      "wins_baseline": 2,
+      "mcnemar_p": 1.9431114196777344e-05
+    }
+  },
+  "archives": {
+    "task22": {
+      "path": "stage3_final_H_all8/huginn-0125/generation/prontoqa_8/Champion.jsonl.gz",
+      "sha256": "5ab4be93f8b620d7aa8fdee16ba36e212e96b61b188f93b22c1f8c93020b38fb"
+    },
+    "native": {
+      "path": "stage3/results/huginn-0125/generation/prontoqa_8/Native.jsonl.gz",
+      "sha256": "ad6269d2ef9204c2a41b54790734c4109ab3331fa4e70a2ee8b3efeeb3b54caa"
+    },
+    "beta045": {
+      "path": "stage3/results/huginn-0125/generation/prontoqa_8/Champion.jsonl.gz",
+      "sha256": "6abc091879cd0df100c78777cffd1decbb0ce90070e9c1ce6fef1300ba741e59"
+    }
+  },
+  "unavailable_reference_arms": [
+    "ablation2"
+  ],
+  "generation_diagnostics": {
+    "task22": {
+      "parseable": 0.356,
+      "hit_eos": 0.0,
+      "n_tokens": 8.0,
+      "at_cap_without_eos": 1.0
+    },
+    "native": {
+      "parseable": 0.992,
+      "hit_eos": 0.0,
+      "n_tokens": 8.0,
+      "at_cap_without_eos": 1.0
+    },
+    "beta045": {
+      "parseable": 0.292,
+      "hit_eos": 0.0,
+      "n_tokens": 8.0,
+      "at_cap_without_eos": 1.0
+    }
+  },
+  "native_reuse": {
+    "exact_rows": 64,
+    "pilot_n": 64,
+    "batch_size": null,
+    "pilot_trials": [],
+    "reference_sha256": "ad6269d2ef9204c2a41b54790734c4109ab3331fa4e70a2ee8b3efeeb3b54caa",
+    "reused": true
+  },
+  "prior_cache_mode_matched": true
+}

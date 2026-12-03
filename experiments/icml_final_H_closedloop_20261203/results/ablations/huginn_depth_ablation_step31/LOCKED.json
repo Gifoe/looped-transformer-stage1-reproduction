@@ -1,0 +1,49 @@
+{
+  "model": "huginn-0125",
+  "passes": [
+    {
+      "beta": 0.38,
+      "round": 0,
+      "KL_prose": 0.02078117791667569,
+      "KL_CoT": 0.010076844795548823,
+      "KL_max": 0.02078117791667569,
+      "prose_n": 1024,
+      "cot_n": 64,
+      "cot_generated_tokens": 8192,
+      "threshold": 0.01639,
+      "anchor": 0.0149,
+      "controller": "stage3_final_H_all8/huginn-0125/pass0/s840.pt",
+      "controller_sha256": "06a73907fe4991632b823723b513edc4344a8b43b3f975f43be6c3713678d729"
+    },
+    {
+      "beta": 0.32,
+      "round": 1,
+      "KL_prose": 0.01871927125692725,
+      "KL_CoT": 0.009091716878174338,
+      "KL_max": 0.01871927125692725,
+      "prose_n": 1024,
+      "cot_n": 64,
+      "cot_generated_tokens": 8192,
+      "threshold": 0.01639,
+      "anchor": 0.0149,
+      "controller": "stage3_final_H_all8/huginn-0125/pass1/s840.pt",
+      "controller_sha256": "ae4e6c05c1908500e32827f11d168be23caa319d46edc8dffe7eb0167caea88c"
+    }
+  ],
+  "selected": {
+    "beta": 0.32,
+    "round": 1,
+    "KL_prose": 0.01871927125692725,
+    "KL_CoT": 0.009091716878174338,
+    "KL_max": 0.01871927125692725,
+    "prose_n": 1024,
+    "cot_n": 64,
+    "cot_generated_tokens": 8192,
+    "threshold": 0.01639,
+    "anchor": 0.0149,
+    "controller": "stage3_final_H_all8/huginn-0125/pass1/s840.pt",
+    "controller_sha256": "ae4e6c05c1908500e32827f11d168be23caa319d46edc8dffe7eb0167caea88c"
+  },
+  "within_threshold": false,
+  "rule": "unlabeled D0 dual-pool max KL; one optional refit; lock after second pass"
+}

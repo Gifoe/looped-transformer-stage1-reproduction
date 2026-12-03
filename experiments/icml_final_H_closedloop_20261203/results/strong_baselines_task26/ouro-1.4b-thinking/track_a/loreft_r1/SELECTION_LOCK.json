@@ -1,0 +1,203 @@
+{
+  "method": "loreft_r1",
+  "selected": {
+    "lr": 0.001,
+    "index": 0,
+    "status": "measured",
+    "checkpoint_sha256": "03dbf3f3ab3c4fe2a2bb1093c7779ce1d63f2825d26179d40a1f8dc11cda5905",
+    "batch_sha256": "2100268cecd09e1aa7dc54e323d01ae1a2045cf9439a0bc4f01c3e995fe74ce5",
+    "optimizer": {
+      "backbone": "ouro-1.4b-thinking",
+      "operator": "loreft_r1",
+      "site": "model.norm",
+      "lr": 0.001,
+      "seed": 26112702,
+      "code": {
+        "strong_tracks.py": "5ae2f683e704ea03972b953adcae2d3ff3a58170ced419456b2d03be141fd605",
+        "operators.py": "1b254c6d68fb1afd6107467098a2d99651d9854d9892016e8a8f17e31dea5918",
+        "train_task22.py": "c16b69f50f151c19e8e4980c040191e9ff7091b5156c0403378edaf215685e95",
+        "task23_blind.py": "25a9771157f995c6f40eef2cecc2df12599a7054e3c581eb7e716d5220a16df2"
+      },
+      "batch_sha256": "2100268cecd09e1aa7dc54e323d01ae1a2045cf9439a0bc4f01c3e995fe74ce5",
+      "inputs": {
+        "teacher_sha256": "2c960615024f1877882d57206b65cc6f5120901a0e3819e5bdfa1b8525b39018",
+        "training_qa_sha256": "fa45e4712db84e852642109f68a14476342a54ed1a40d286b78e17a960ef2a4c",
+        "training_prose_sha256": "40fffacf759cb3a0719cb6dafe2fd1103f170d9649e0c833c795e8ec8c1fb561",
+        "rollout": {
+          "train": {
+            "n": 128,
+            "generated_tokens": 16384,
+            "sha256": "4336e883c75704c7f55183e0bcb9b86f4ce21e769920df3b4722e1dcfb6cd908"
+          },
+          "val": {
+            "n": 64,
+            "generated_tokens": 8192,
+            "sha256": "9f0effb26a815376f9c482155b429b20a8ce6a88bbb7664370169bafda7bc98d"
+          }
+        }
+      },
+      "parameters": 4097,
+      "weight_decay_arg": 0.03,
+      "global_grad_clip": 1.0,
+      "token_write_cap": null,
+      "outer_beta_refit": false,
+      "author_loft_revision": null
+    },
+    "d1_teacher_cross_entropy": 0.6388395881310137,
+    "KL_prose": 0.021862011882407727,
+    "KL_CoT": 0.008034562027245732,
+    "KL_max": 0.021862011882407727,
+    "qualifies": false
+  },
+  "threshold": 0.01639,
+  "budget_status": "no_feasible_point",
+  "candidates": [
+    {
+      "lr": 0.001,
+      "index": 0,
+      "status": "measured",
+      "checkpoint_sha256": "03dbf3f3ab3c4fe2a2bb1093c7779ce1d63f2825d26179d40a1f8dc11cda5905",
+      "batch_sha256": "2100268cecd09e1aa7dc54e323d01ae1a2045cf9439a0bc4f01c3e995fe74ce5",
+      "optimizer": {
+        "backbone": "ouro-1.4b-thinking",
+        "operator": "loreft_r1",
+        "site": "model.norm",
+        "lr": 0.001,
+        "seed": 26112702,
+        "code": {
+          "strong_tracks.py": "5ae2f683e704ea03972b953adcae2d3ff3a58170ced419456b2d03be141fd605",
+          "operators.py": "1b254c6d68fb1afd6107467098a2d99651d9854d9892016e8a8f17e31dea5918",
+          "train_task22.py": "c16b69f50f151c19e8e4980c040191e9ff7091b5156c0403378edaf215685e95",
+          "task23_blind.py": "25a9771157f995c6f40eef2cecc2df12599a7054e3c581eb7e716d5220a16df2"
+        },
+        "batch_sha256": "2100268cecd09e1aa7dc54e323d01ae1a2045cf9439a0bc4f01c3e995fe74ce5",
+        "inputs": {
+          "teacher_sha256": "2c960615024f1877882d57206b65cc6f5120901a0e3819e5bdfa1b8525b39018",
+          "training_qa_sha256": "fa45e4712db84e852642109f68a14476342a54ed1a40d286b78e17a960ef2a4c",
+          "training_prose_sha256": "40fffacf759cb3a0719cb6dafe2fd1103f170d9649e0c833c795e8ec8c1fb561",
+          "rollout": {
+            "train": {
+              "n": 128,
+              "generated_tokens": 16384,
+              "sha256": "4336e883c75704c7f55183e0bcb9b86f4ce21e769920df3b4722e1dcfb6cd908"
+            },
+            "val": {
+              "n": 64,
+              "generated_tokens": 8192,
+              "sha256": "9f0effb26a815376f9c482155b429b20a8ce6a88bbb7664370169bafda7bc98d"
+            }
+          }
+        },
+        "parameters": 4097,
+        "weight_decay_arg": 0.03,
+        "global_grad_clip": 1.0,
+        "token_write_cap": null,
+        "outer_beta_refit": false,
+        "author_loft_revision": null
+      },
+      "d1_teacher_cross_entropy": 0.6388395881310137,
+      "KL_prose": 0.021862011882407727,
+      "KL_CoT": 0.008034562027245732,
+      "KL_max": 0.021862011882407727,
+      "qualifies": false
+    },
+    {
+      "lr": 0.0003,
+      "index": 1,
+      "status": "measured",
+      "checkpoint_sha256": "c7176573ed17777c9cf1673d416df0c18a0f2785b47ea1d3b733cfe2a53d27d8",
+      "batch_sha256": "2100268cecd09e1aa7dc54e323d01ae1a2045cf9439a0bc4f01c3e995fe74ce5",
+      "optimizer": {
+        "backbone": "ouro-1.4b-thinking",
+        "operator": "loreft_r1",
+        "site": "model.norm",
+        "lr": 0.0003,
+        "seed": 26112702,
+        "code": {
+          "strong_tracks.py": "5ae2f683e704ea03972b953adcae2d3ff3a58170ced419456b2d03be141fd605",
+          "operators.py": "1b254c6d68fb1afd6107467098a2d99651d9854d9892016e8a8f17e31dea5918",
+          "train_task22.py": "c16b69f50f151c19e8e4980c040191e9ff7091b5156c0403378edaf215685e95",
+          "task23_blind.py": "25a9771157f995c6f40eef2cecc2df12599a7054e3c581eb7e716d5220a16df2"
+        },
+        "batch_sha256": "2100268cecd09e1aa7dc54e323d01ae1a2045cf9439a0bc4f01c3e995fe74ce5",
+        "inputs": {
+          "teacher_sha256": "2c960615024f1877882d57206b65cc6f5120901a0e3819e5bdfa1b8525b39018",
+          "training_qa_sha256": "fa45e4712db84e852642109f68a14476342a54ed1a40d286b78e17a960ef2a4c",
+          "training_prose_sha256": "40fffacf759cb3a0719cb6dafe2fd1103f170d9649e0c833c795e8ec8c1fb561",
+          "rollout": {
+            "train": {
+              "n": 128,
+              "generated_tokens": 16384,
+              "sha256": "4336e883c75704c7f55183e0bcb9b86f4ce21e769920df3b4722e1dcfb6cd908"
+            },
+            "val": {
+              "n": 64,
+              "generated_tokens": 8192,
+              "sha256": "9f0effb26a815376f9c482155b429b20a8ce6a88bbb7664370169bafda7bc98d"
+            }
+          }
+        },
+        "parameters": 4097,
+        "weight_decay_arg": 0.03,
+        "global_grad_clip": 1.0,
+        "token_write_cap": null,
+        "outer_beta_refit": false,
+        "author_loft_revision": null
+      },
+      "d1_teacher_cross_entropy": 0.6537925884764421,
+      "KL_prose": 0.03977354562490039,
+      "KL_CoT": 0.013586036171993693,
+      "KL_max": 0.03977354562490039,
+      "qualifies": false
+    },
+    {
+      "lr": 0.003,
+      "index": 2,
+      "status": "measured",
+      "checkpoint_sha256": "d43f8017c15ba540b5b20c142267a4038e5cd3350d066f8dd1c69cd8b72206bf",
+      "batch_sha256": "2100268cecd09e1aa7dc54e323d01ae1a2045cf9439a0bc4f01c3e995fe74ce5",
+      "optimizer": {
+        "backbone": "ouro-1.4b-thinking",
+        "operator": "loreft_r1",
+        "site": "model.norm",
+        "lr": 0.003,
+        "seed": 26112702,
+        "code": {
+          "strong_tracks.py": "5ae2f683e704ea03972b953adcae2d3ff3a58170ced419456b2d03be141fd605",
+          "operators.py": "1b254c6d68fb1afd6107467098a2d99651d9854d9892016e8a8f17e31dea5918",
+          "train_task22.py": "c16b69f50f151c19e8e4980c040191e9ff7091b5156c0403378edaf215685e95",
+          "task23_blind.py": "25a9771157f995c6f40eef2cecc2df12599a7054e3c581eb7e716d5220a16df2"
+        },
+        "batch_sha256": "2100268cecd09e1aa7dc54e323d01ae1a2045cf9439a0bc4f01c3e995fe74ce5",
+        "inputs": {
+          "teacher_sha256": "2c960615024f1877882d57206b65cc6f5120901a0e3819e5bdfa1b8525b39018",
+          "training_qa_sha256": "fa45e4712db84e852642109f68a14476342a54ed1a40d286b78e17a960ef2a4c",
+          "training_prose_sha256": "40fffacf759cb3a0719cb6dafe2fd1103f170d9649e0c833c795e8ec8c1fb561",
+          "rollout": {
+            "train": {
+              "n": 128,
+              "generated_tokens": 16384,
+              "sha256": "4336e883c75704c7f55183e0bcb9b86f4ce21e769920df3b4722e1dcfb6cd908"
+            },
+            "val": {
+              "n": 64,
+              "generated_tokens": 8192,
+              "sha256": "9f0effb26a815376f9c482155b429b20a8ce6a88bbb7664370169bafda7bc98d"
+            }
+          }
+        },
+        "parameters": 4097,
+        "weight_decay_arg": 0.03,
+        "global_grad_clip": 1.0,
+        "token_write_cap": null,
+        "outer_beta_refit": false,
+        "author_loft_revision": null
+      },
+      "d1_teacher_cross_entropy": 0.626134530829784,
+      "KL_prose": 0.05115297044513897,
+      "KL_CoT": 0.012418028342938604,
+      "KL_max": 0.05115297044513897,
+      "qualifies": false
+    }
+  ]
+}

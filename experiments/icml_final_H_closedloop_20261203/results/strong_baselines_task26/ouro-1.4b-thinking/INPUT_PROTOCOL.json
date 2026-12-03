@@ -1,0 +1,109 @@
+{
+  "physical_depth": 4,
+  "kind": "ouro",
+  "model_sha256": {
+    "config.json": "44e42ec2ed97f49f20f87985688b6e1be9dd61bbfe9f8a349daac192126e2c55",
+    "configuration_ouro.py": "950443e32929047aa08d02abad2e1888bc1914b3db988d3d675f70787f65dafb",
+    "merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+    "model.safetensors": "6730581fd366f6d1689728c61637520228385cdfc17c0b24f19aa840b00565fb",
+    "modeling_ouro.py": "cb8c980b016ae8ae35b6c1193633b9b4496e89993e3a0e8c7853324f01904b30",
+    "special_tokens_map.json": "688ac94df221b18a4d2d4579dfa3c4f0fd5ca3e394da46cd0a317fb5d57d4685",
+    "tokenizer.json": "fcb808fe5e7642f5299be28aea07fc7f6d4f4364c3ac5e408e15a772cbc8fa8d",
+    "tokenizer_config.json": "e41eafc6bf7269d6f90f2531124949073a57965f5f0765238a744c1c528e2448",
+    "vocab.json": "7b9de3f47796abf8d00ab96be299fea0dc9afdf1827f34e7e0b9fb44593efe5c"
+  },
+  "tokenizer_class": "GPT2TokenizerFast",
+  "gpu_name": "NVIDIA GeForce RTX 4090",
+  "gpu_uuid": "redacted-device-id",
+  "torch": "2.8.0+cu128",
+  "transformers": "4.55.0",
+  "cuda": "12.8",
+  "dtype": "torch.bfloat16",
+  "attention": "sdpa",
+  "tf32_matmul": false,
+  "sources": {
+    "phase2_eval.py": "2db6422a064f9ff29459887359ba6d184255d87b9af9395c85e7427206609c36",
+    "v6_wave3_generation_and_12bench.py": "7d383185cea7a191e1cd50b70927f2c63e274d087e41b1ca599d76376fd6e73a",
+    "v6_core.py": "c8aafe11a06a2e38eadb3d5df23cebea69ac389d72ecbc9565deab39534b7fc0",
+    "eval_task22.py": "bc6f5fac2abd6bb100ea58199fb0b84db27586029f58ac928ca2b4cd531d92cd"
+  },
+  "inputs": {
+    "arc_challenge": {
+      "dataset": "icml_v6/data_cache/arc_challenge_test.json",
+      "sha256": "585975dd39057ae13b9aa4f036d18e8a7e73d86e29cc449e36f8317e37d7166f",
+      "n": 1172,
+      "batch": 32,
+      "mode": "qa",
+      "position": "predictor for each option token",
+      "normalization": "logp sum / candidate characters"
+    },
+    "arc_easy": {
+      "dataset": "icml_v6/data_cache/arc_easy_test.json",
+      "sha256": "7cdf19172ccc9e1984715d64b168a8d5cc69c764ed7f8017374b6d3ff77b367a",
+      "n": 2376,
+      "batch": 32,
+      "mode": "qa",
+      "position": "predictor for each option token",
+      "normalization": "logp sum / candidate characters"
+    },
+    "sciq": {
+      "dataset": "icml_v6/data_cache/sciq_test.json",
+      "sha256": "ddb713adc9b8793681ef9378cb1e1b78f5d973f987dc8f311330a3b2356106e1",
+      "n": 1000,
+      "batch": 32,
+      "mode": "qa",
+      "position": "predictor for each option token",
+      "normalization": "logp sum / candidate characters"
+    },
+    "hellaswag": {
+      "dataset": "icml_v6/data_cache/hellaswag_validation.json",
+      "sha256": "f6abfff63dcc05cdebc025c19a5e03d94a1f8b1dab0a97ce82c754104f8e5827",
+      "n": 10042,
+      "batch": 32,
+      "mode": "raw_ctx",
+      "position": "predictor for each option token",
+      "normalization": "logp sum / candidate characters"
+    },
+    "piqa": {
+      "dataset": "icml_v6/data_cache/piqa_validation.json",
+      "sha256": "d92cca71c9e2e2813aff052be93ac56480293b15605954d2369529965fc70bed",
+      "n": 1838,
+      "batch": 32,
+      "mode": "qa",
+      "position": "predictor for each option token",
+      "normalization": "logp sum / candidate characters"
+    },
+    "gsm8k": {
+      "dataset": "icml_v6/data_cache/gsm8k_test.json",
+      "sha256": "5e7f2604badfd1ba99f3957749bc8024cdc94ded9ee6c94454b4ecdfc03de917",
+      "n": 1319,
+      "batch": 64,
+      "cache": true,
+      "cap": 256,
+      "stop_strings": [
+        "\nQuestion:"
+      ],
+      "dtype": "bfloat16"
+    },
+    "math500": {
+      "dataset": "icml_v6/data_cache/math500_test.json",
+      "sha256": "84d7d1f23f2f6abc3ef9cf169045c3b9d4aea627e76112129ef942172de9de96",
+      "n": 500,
+      "batch": 16,
+      "cache": true,
+      "cap": 320,
+      "stop_strings": [
+        "\nProblem:"
+      ],
+      "dtype": "bfloat16"
+    },
+    "wikitext2": {
+      "dataset": "icml_v6/data_cache/wikitext_audit.json",
+      "sha256": "bf3626226484b37b51d7f6f443125aaa843ab9a693fe5028f95479e15a0ea511",
+      "n": 1024,
+      "batch": 4,
+      "max_tokens": 192,
+      "first_target_position": 1
+    }
+  }
+}

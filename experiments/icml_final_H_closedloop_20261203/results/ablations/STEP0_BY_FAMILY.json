@@ -1,0 +1,96 @@
+{
+  "training": false,
+  "source": "old frozen beta=.45 control without L_CoT",
+  "metrics": "KL(Native || old) exact full vocabulary; delta_NLL = old minus Native; generation tokens only incl first",
+  "original_aggregate_sha256": "05b22f0c6d0a7e62397f85a2378ae2a1ea186cb94d82a9404d5e7ed77a907f67",
+  "results": {
+    "ouro-1.4b-thinking": {
+      "depth": 4,
+      "beta": 0.45,
+      "family": {
+        "arith_multistep": {
+          "n": 16,
+          "n_tokens": 2048,
+          "KL": 0.07669463679633148,
+          "delta_NLL": 0.09253937559364012
+        },
+        "algebra_symbolic": {
+          "n": 16,
+          "n_tokens": 2048,
+          "KL": 0.06993122120378892,
+          "delta_NLL": 0.08732800519417605
+        },
+        "logic_multihop": {
+          "n": 16,
+          "n_tokens": 2048,
+          "KL": 0.07260419031566034,
+          "delta_NLL": 0.09499384669050626
+        },
+        "code_trace": {
+          "n": 16,
+          "n_tokens": 2048,
+          "KL": 0.060546064014103784,
+          "delta_NLL": 0.09773502836894177
+        }
+      },
+      "reproduced_groups": {
+        "logic": {
+          "n": 16,
+          "n_tokens": 2048,
+          "KL": 0.07260419031566034,
+          "delta_NLL": 0.09499384669050626
+        },
+        "non_logic": {
+          "n": 48,
+          "n_tokens": 6144,
+          "KL": 0.06905730733807473,
+          "delta_NLL": 0.09253413638558598
+        }
+      }
+    },
+    "ouro-1.4b": {
+      "depth": 4,
+      "beta": 0.45,
+      "family": {
+        "arith_multistep": {
+          "n": 16,
+          "n_tokens": 2048,
+          "KL": 0.024481466757827006,
+          "delta_NLL": 0.026441427979377402
+        },
+        "algebra_symbolic": {
+          "n": 16,
+          "n_tokens": 2048,
+          "KL": 0.01651785394182518,
+          "delta_NLL": 0.015065991429875511
+        },
+        "logic_multihop": {
+          "n": 16,
+          "n_tokens": 2048,
+          "KL": 0.040924990451848366,
+          "delta_NLL": 0.041974165414481845
+        },
+        "code_trace": {
+          "n": 16,
+          "n_tokens": 2048,
+          "KL": 0.03600603017181101,
+          "delta_NLL": 0.05332335940139536
+        }
+      },
+      "reproduced_groups": {
+        "logic": {
+          "n": 16,
+          "n_tokens": 2048,
+          "KL": 0.040924990451848366,
+          "delta_NLL": 0.041974165414481845
+        },
+        "non_logic": {
+          "n": 48,
+          "n_tokens": 6144,
+          "KL": 0.02566845029048773,
+          "delta_NLL": 0.03161025960354943
+        }
+      }
+    }
+  }
+}
