@@ -1,0 +1,369 @@
+{
+  "label": "frozen_H_replay",
+  "plan": "qwen",
+  "mode": "standard",
+  "seed": 26112702,
+  "calibration": {
+    "mode": "standard",
+    "seed": 26112702,
+    "passes": [
+      {
+        "beta": 0.18,
+        "controller_sha256": "3745b229d0176bea4b94e9fc22fd597a2d89248753a06fa38f112dc3bb610d04",
+        "within_threshold": false,
+        "KL_prose": 0.018518469367717363,
+        "KL_CoT": 0.0033616882658478848,
+        "KL_max": 0.018518469367717363,
+        "prose_n": 1024,
+        "cot_n": 64,
+        "cot_generated_tokens": 8147,
+        "threshold": 0.01639,
+        "anchor": 0.0149
+      }
+    ],
+    "selected": {
+      "beta": 0.18,
+      "controller_sha256": "3745b229d0176bea4b94e9fc22fd597a2d89248753a06fa38f112dc3bb610d04",
+      "within_threshold": false,
+      "KL_prose": 0.018518469367717363,
+      "KL_CoT": 0.0033616882658478848,
+      "KL_max": 0.018518469367717363,
+      "prose_n": 1024,
+      "cot_n": 64,
+      "cot_generated_tokens": 8147,
+      "threshold": 0.01639,
+      "anchor": 0.0149
+    },
+    "within_threshold": false,
+    "base_beta": 0.18,
+    "frozen_reference": true
+  },
+  "endpoints": {
+    "endpoints": {
+      "arc_challenge": {
+        "n": 1172,
+        "accuracy": {
+          "task22": 0.6612627986348123,
+          "native": 0.514505119453925
+        },
+        "against": {
+          "native": {
+            "mean_difference": 0.14675767918088736,
+            "ci95": [
+              0.12286689419795221,
+              0.16981655290102357
+            ],
+            "wins_candidate": 200,
+            "wins_baseline": 28,
+            "mcnemar_p": 3.296688688454126e-33
+          }
+        },
+        "archives": {
+          "task22": {
+            "path": "scratch/pareto2_plan_b_qwen/qwen_frozen_H_replay/evaluation/core5/arc_challenge/Champion.jsonl.gz",
+            "sha256": "4aaadb8b6a278bd8769ca48f7808b97ec0d754af4b8ffba3a5c60f7c2aa97b48"
+          },
+          "native": {
+            "path": "stage3_strong_baselines_2026/qwen2.5-7b/lanes/C/native/core5/arc_challenge/Champion.jsonl.gz",
+            "sha256": "c493b4817c1dee371f4b39b44eb7d09a4295f0597c96798ccd94b4b3831e3782"
+          }
+        },
+        "unavailable_reference_arms": [],
+        "generation_diagnostics": {}
+      },
+      "arc_easy": {
+        "n": 2376,
+        "accuracy": {
+          "task22": 0.8846801346801347,
+          "native": 0.7765151515151515
+        },
+        "against": {
+          "native": {
+            "mean_difference": 0.10816498316498316,
+            "ci95": [
+              0.09427609427609428,
+              0.12247474747474747
+            ],
+            "wins_candidate": 292,
+            "wins_baseline": 35,
+            "mcnemar_p": 1.243281533824871e-51
+          }
+        },
+        "archives": {
+          "task22": {
+            "path": "scratch/pareto2_plan_b_qwen/qwen_frozen_H_replay/evaluation/core5/arc_easy/Champion.jsonl.gz",
+            "sha256": "950e595b260dc4f84d4c04424441897393a35a043b1327c8ace96a38aeb22968"
+          },
+          "native": {
+            "path": "stage3_strong_baselines_2026/qwen2.5-7b/lanes/C/native/core5/arc_easy/Champion.jsonl.gz",
+            "sha256": "eb3a3460e89507407730305b377ef7d8d5426b40ea84f36b00f2f62488132ad2"
+          }
+        },
+        "unavailable_reference_arms": [],
+        "generation_diagnostics": {}
+      },
+      "sciq": {
+        "n": 1000,
+        "accuracy": {
+          "task22": 0.924,
+          "native": 0.793
+        },
+        "against": {
+          "native": {
+            "mean_difference": 0.131,
+            "ci95": [
+              0.108,
+              0.155
+            ],
+            "wins_candidate": 147,
+            "wins_baseline": 16,
+            "mcnemar_p": 1.0626966311362292e-27
+          }
+        },
+        "archives": {
+          "task22": {
+            "path": "scratch/pareto2_plan_b_qwen/qwen_frozen_H_replay/evaluation/core5/sciq/Champion.jsonl.gz",
+            "sha256": "639c109d8e7cce523ee44ddde6b41ccd258f9b35c8f312cdcb87a0338cc685b1"
+          },
+          "native": {
+            "path": "stage3_strong_baselines_2026/qwen2.5-7b/lanes/C/native/core5/sciq/Champion.jsonl.gz",
+            "sha256": "0f7df767c66c1b7bcab4b847ef31fd2f255846e8df6d2bc07512980f0895ed24"
+          }
+        },
+        "unavailable_reference_arms": [],
+        "generation_diagnostics": {}
+      },
+      "hellaswag": {
+        "n": 10042,
+        "accuracy": {
+          "task22": 0.7849034056960765,
+          "native": 0.7815176259709221
+        },
+        "against": {
+          "native": {
+            "mean_difference": 0.0033857797251543517,
+            "ci95": [
+              0.0011949810794662419,
+              0.005576578370842461
+            ],
+            "wins_candidate": 80,
+            "wins_baseline": 46,
+            "mcnemar_p": 0.0031256110662748384
+          }
+        },
+        "archives": {
+          "task22": {
+            "path": "scratch/pareto2_plan_b_qwen/qwen_frozen_H_replay/evaluation/core5/hellaswag/Champion.jsonl.gz",
+            "sha256": "453c910716c1de3a7c39c02669d952923642722976f1dd04f7d94e95c5310f3b"
+          },
+          "native": {
+            "path": "stage3_strong_baselines_2026/qwen2.5-7b/lanes/C/native/core5/hellaswag/Champion.jsonl.gz",
+            "sha256": "fd7a890b726f0e4fc7c0174dbf0170fcf734d835144731d57fcfe9c8adde4970"
+          }
+        },
+        "unavailable_reference_arms": [],
+        "generation_diagnostics": {}
+      },
+      "piqa": {
+        "n": 1838,
+        "accuracy": {
+          "task22": 0.8117519042437432,
+          "native": 0.7986942328618063
+        },
+        "against": {
+          "native": {
+            "mean_difference": 0.013057671381936888,
+            "ci95": [
+              0.004896626768226333,
+              0.02176278563656148
+            ],
+            "wins_candidate": 43,
+            "wins_baseline": 19,
+            "mcnemar_p": 0.0031560602510210594
+          }
+        },
+        "archives": {
+          "task22": {
+            "path": "scratch/pareto2_plan_b_qwen/qwen_frozen_H_replay/evaluation/core5/piqa/Champion.jsonl.gz",
+            "sha256": "b2f3393c688baf3ca11425c8a71668b370e8158dc7935b848e62147e502d0f9d"
+          },
+          "native": {
+            "path": "stage3_strong_baselines_2026/qwen2.5-7b/lanes/C/native/core5/piqa/Champion.jsonl.gz",
+            "sha256": "79f0c0483bbee0d45572f87efa17d5f2e4ebf81809babe09e3ac2fe191363647"
+          }
+        },
+        "unavailable_reference_arms": [],
+        "generation_diagnostics": {}
+      },
+      "gsm8k": {
+        "n": 1319,
+        "accuracy": {
+          "task22": 0.8021228203184231,
+          "native": 0.8165276724791509
+        },
+        "against": {
+          "native": {
+            "mean_difference": -0.014404852160727824,
+            "ci95": [
+              -0.03335860500379075,
+              0.004548900682335102
+            ],
+            "wins_candidate": 74,
+            "wins_baseline": 93,
+            "mcnemar_p": 0.1634586699591323
+          }
+        },
+        "archives": {
+          "task22": {
+            "path": "scratch/pareto2_plan_b_qwen/qwen_frozen_H_replay/evaluation/generation/gsm8k/Champion.jsonl.gz",
+            "sha256": "d6809236cf7b06003be3a7a5c68e66a8b01e1619f47303e4cac16954cc5a9cd9"
+          },
+          "native": {
+            "path": "stage3_strong_baselines_2026/qwen2.5-7b/lanes/C/native/generation/gsm8k/Champion.jsonl.gz",
+            "sha256": "5a40ca43dc996b3c3ff1857b3e4ec69fa4fe7ff90f5742e9e4273cd1391d6913"
+          }
+        },
+        "unavailable_reference_arms": [],
+        "generation_diagnostics": {
+          "task22": {
+            "parseable": 1.0,
+            "hit_eos": 0.10159211523881728,
+            "n_tokens": 244.6770280515542,
+            "at_cap_without_eos": 0.8984078847611827
+          },
+          "native": {
+            "parseable": 1.0,
+            "hit_eos": 0.0,
+            "n_tokens": 256.0,
+            "at_cap_without_eos": 1.0
+          }
+        }
+      },
+      "math500": {
+        "n": 500,
+        "accuracy": {
+          "task22": 0.422,
+          "native": 0.462
+        },
+        "against": {
+          "native": {
+            "mean_difference": -0.04,
+            "ci95": [
+              -0.074,
+              -0.008
+            ],
+            "wins_candidate": 27,
+            "wins_baseline": 47,
+            "mcnemar_p": 0.02651683255068482
+          }
+        },
+        "archives": {
+          "task22": {
+            "path": "scratch/pareto2_plan_b_qwen/qwen_frozen_H_replay/evaluation/generation/math500/Champion.jsonl.gz",
+            "sha256": "000ce76aa35a0adbc3c7c923312a96e0f1b94515f7d32c90934b5b11c80df9bd"
+          },
+          "native": {
+            "path": "stage3_strong_baselines_2026/qwen2.5-7b/lanes/C/native/generation/math500/Champion.jsonl.gz",
+            "sha256": "f95c9d6e2b4bb277a8b2598690a43545dd7ae7c0c505c9672869744c2732b117"
+          }
+        },
+        "unavailable_reference_arms": [],
+        "generation_diagnostics": {
+          "task22": {
+            "parseable": 1.0,
+            "hit_eos": 0.362,
+            "n_tokens": 265.876,
+            "at_cap_without_eos": 0.638
+          },
+          "native": {
+            "parseable": 1.0,
+            "hit_eos": 0.338,
+            "n_tokens": 270.174,
+            "at_cap_without_eos": 0.662
+          }
+        }
+      }
+    },
+    "core5": {
+      "task22": 0.8133196486509535,
+      "native": 0.732846425960361
+    },
+    "core5_ci95": [
+      0.07309047723496694,
+      0.08799353879223475
+    ],
+    "wiki": {
+      "docs": 1024,
+      "tokens": 145702,
+      "KL": 0.018518469586644618,
+      "PPL": 11.879530817042097,
+      "PPL_ratio": 0.9951048314631461,
+      "delta_NLL": -0.004907189118917188,
+      "archive_sha256": "64af74d28da22772c671cbf674910f49bcc5626de0c3aec5d01a1bbca8b9c34a",
+      "delta_NLL_ci95": {
+        "mean_difference": -0.004907189118916886,
+        "ci95": [
+          -0.006001531573843813,
+          -0.003785519331390534
+        ]
+      },
+      "KL_ci95": {
+        "mean_difference": 0.018518469586644618,
+        "ci95": [
+          0.018041847083067112,
+          0.019008255150089068
+        ]
+      }
+    },
+    "wikitext2_role": "D0 calibration",
+    "independent": {
+      "prose": {
+        "docs": 256,
+        "tokens": 37022,
+        "KL": 0.016726502532759088,
+        "PPL": 10.840671632443868,
+        "PPL_ratio": 1.0045980789982842,
+        "delta_NLL": 0.004587540126408829,
+        "archive_sha256": "99d9db055f9608fbe22773c6ded3928bd659ad943d85c44bf2383b81ef1b0924",
+        "delta_NLL_ci95": {
+          "mean_difference": 0.004587540126408682,
+          "ci95": [
+            0.0020433049939970085,
+            0.0072134999471125385
+          ]
+        },
+        "KL_ci95": {
+          "mean_difference": 0.016726502532759088,
+          "ci95": [
+            0.015551617644207445,
+            0.018015297041277554
+          ]
+        }
+      },
+      "cot": {
+        "docs": 64,
+        "tokens": 8026,
+        "KL": 0.0040681029122747285,
+        "PPL": 1.2126503183863915,
+        "PPL_ratio": 1.0066837984922146,
+        "delta_NLL": 0.006661560943607425,
+        "archive_sha256": "9fbf6892055c4f18f22651c28a776304ae90ed03f86c507aaae8b09b7ba96a3b",
+        "delta_NLL_ci95": {
+          "mean_difference": 0.006661560943607426,
+          "ci95": [
+            0.005022210917798168,
+            0.008233795600798333
+          ]
+        },
+        "KL_ci95": {
+          "mean_difference": 0.0040681029122747285,
+          "ci95": [
+            0.0034392828301847843,
+            0.004795973535693232
+          ]
+        }
+      }
+    }
+  },
+  "storage": "only compact receipts and checkpoints retained; per-item candidates were transient"
+}
